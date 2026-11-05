@@ -112,8 +112,8 @@ namespace Kmpleete
         , windowedSize(settings.windowedSize)
         , cursorPosition(settings.cursorPosition)
         , dpi(settings.dpi)
+        , iconified(settings.iconified)
         , contentScale(settings.contentScale)
-        , iconified(false)
         , framebufferSize(size)
     {}
     //--------------------------------------------------------------------------
@@ -266,8 +266,7 @@ namespace Kmpleete
 
     bool WindowGlfw::IsIconified() const
     {
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        return userData->iconified;
+        return _settings.iconified;
     }
     //--------------------------------------------------------------------------
 

@@ -86,9 +86,9 @@ namespace Kmpleete
             Math::Point2I& cursorPosition;
             UInt32& dpi;
             float& contentScale;
+            bool& iconified;
 
             EventCallbackFn eventCallback;
-            bool iconified;
             Math::Size2I framebufferSize;
         };
 

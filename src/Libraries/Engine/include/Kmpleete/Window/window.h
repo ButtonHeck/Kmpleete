@@ -74,6 +74,7 @@ namespace Kmpleete
             bool alwaysOnTop = false;
             UInt32 dpi = 96;
             float contentScale = 1.0f;
+            bool iconified = false;
 
             KMP_NODISCARD bool IsFullscreen() const noexcept;
             KMP_NODISCARD bool IsWindowed() const noexcept;
