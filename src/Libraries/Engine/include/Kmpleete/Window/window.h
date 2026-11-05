@@ -63,26 +63,33 @@ namespace Kmpleete
             static constexpr auto DefaultWidth = 1920;
             static constexpr auto DefaultHeight = 1080;
 
-            String name = "";
-            Math::Point2I position = Math::Point2I(DefaultX, DefaultY);
-            Math::Size2I size = Math::Size2I(DefaultWidth, DefaultHeight);
-            Math::Size2I windowedSize = Math::Size2I(DefaultWidth, DefaultHeight);
-            ScreenMode screenMode = ScreenMode::Windowed;
-            CursorMode cursorMode = CursorMode::Default;
-            Math::Point2I cursorPosition = Math::Point2I(0, 0);
-            bool updateContinuously = true;
-            bool alwaysOnTop = false;
-            UInt32 dpi = 96;
-            float contentScale = 1.0f;
-            bool iconified = false;
-
             KMP_NODISCARD bool IsFullscreen() const noexcept;
             KMP_NODISCARD bool IsWindowed() const noexcept;
             KMP_NODISCARD bool IsWindowedFullscreen() const noexcept;
 
             void SaveSettings(SettingsDocument& settings) const;
             void LoadSettings(SettingsDocument& settings);
+
+            // Serializable
+
+            String name = "";
+            Math::Point2I position = Math::Point2I(DefaultX, DefaultY);
+            Math::Size2I size = Math::Size2I(DefaultWidth, DefaultHeight);
+            Math::Size2I windowedSize = Math::Size2I(DefaultWidth, DefaultHeight);
+            ScreenMode screenMode = ScreenMode::Windowed;
+            bool updateContinuously = true;
+            bool alwaysOnTop = false;
+            float contentScale = 1.0f;
+
+            // Non-serializable
+
+            CursorMode cursorMode = CursorMode::Default;
+            Math::Point2I cursorPosition = Math::Point2I(0, 0);
+            UInt32 dpi = 96;
+            bool iconified = false;
+            Math::Size2I framebufferSize = Math::Size2I(DefaultWidth, DefaultHeight);
         };
+        //--------------------------------------------------------------------------
 
     public:
         Window(WindowSettings& settings, Graphics::GraphicsBackendType graphicsBackendType, WindowNativePlatformType nativePlatformType);
@@ -97,9 +104,9 @@ namespace Kmpleete
         KMP_NODISCARD bool IsWaylandWindow() const noexcept;
         KMP_NODISCARD bool IsCocoaWindow() const noexcept;
 
-        KMP_NODISCARD virtual Math::Size2I GetSize() const = 0;
-        KMP_NODISCARD virtual Math::Size2I GetWindowedSize() const = 0;
-        KMP_NODISCARD virtual Math::Size2I GetFramebufferSize() const = 0;
+        KMP_NODISCARD virtual const Math::Size2I& GetSize() const = 0;
+        KMP_NODISCARD virtual const Math::Size2I& GetWindowedSize() const = 0;
+        KMP_NODISCARD virtual const Math::Size2I& GetFramebufferSize() const = 0;
 
         KMP_NODISCARD virtual float GetWindowAspectRatio() const = 0;
         KMP_NODISCARD virtual float GetWindowFramebufferAspectRatio() const = 0;
@@ -131,7 +138,7 @@ namespace Kmpleete
         virtual void SetCursor(const WindowCursor& cursor) const = 0;
         virtual void SetCursorMode(CursorMode cursorMode) = 0;
         KMP_NODISCARD virtual CursorMode GetCursorMode() const = 0;
-        KMP_NODISCARD virtual Math::Point2I GetCursorPosition() const = 0;
+        KMP_NODISCARD virtual const Math::Point2I& GetCursorPosition() const = 0;
 
         virtual void SetUpdatedContinuously(bool updatedContinuously) = 0;
         KMP_NODISCARD virtual bool IsUpdatedContinuously() const = 0;

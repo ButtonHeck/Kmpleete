@@ -23,9 +23,9 @@ namespace Kmpleete
         WindowGlfw(WindowSettings& settings, Graphics::GraphicsBackendType graphicsBackendType, WindowNativePlatformType nativePlatformType);
         ~WindowGlfw();
 
-        KMP_NODISCARD Math::Size2I GetSize() const override;
-        KMP_NODISCARD Math::Size2I GetWindowedSize() const override;
-        KMP_NODISCARD Math::Size2I GetFramebufferSize() const override;
+        KMP_NODISCARD const Math::Size2I& GetSize() const override;
+        KMP_NODISCARD const Math::Size2I& GetWindowedSize() const override;
+        KMP_NODISCARD const Math::Size2I& GetFramebufferSize() const override;
 
         KMP_NODISCARD float GetWindowAspectRatio() const override;
         KMP_NODISCARD float GetWindowFramebufferAspectRatio() const override;
@@ -53,7 +53,7 @@ namespace Kmpleete
         void SetCursor(const WindowCursor& cursor) const override;
         void SetCursorMode(CursorMode cursorMode) override;
         KMP_NODISCARD CursorMode GetCursorMode() const override;
-        KMP_NODISCARD Math::Point2I GetCursorPosition() const override;
+        KMP_NODISCARD const Math::Point2I& GetCursorPosition() const override;
 
         void SetUpdatedContinuously(bool updatedContinuously) override;
         KMP_NODISCARD bool IsUpdatedContinuously() const override;
@@ -83,13 +83,13 @@ namespace Kmpleete
             Math::Point2I& position;
             Math::Size2I& size;
             Math::Size2I& windowedSize;
+            Math::Size2I& framebufferSize;
             Math::Point2I& cursorPosition;
             UInt32& dpi;
             float& contentScale;
             bool& iconified;
 
             EventCallbackFn eventCallback;
-            Math::Size2I framebufferSize;
         };
 
         KMP_NODISCARD static NonNull<_UserData*> _GetUserPointer(const NonNull<GLFWwindow*> window);

@@ -110,11 +110,11 @@ namespace Kmpleete
         , position(settings.position)
         , size(settings.size)
         , windowedSize(settings.windowedSize)
+        , framebufferSize(settings.framebufferSize)
         , cursorPosition(settings.cursorPosition)
         , dpi(settings.dpi)
         , iconified(settings.iconified)
         , contentScale(settings.contentScale)
-        , framebufferSize(size)
     {}
     //--------------------------------------------------------------------------
 
@@ -201,31 +201,22 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    Math::Size2I WindowGlfw::GetSize() const KMP_PROFILING(ProfileLevelMinorVerbose)
+    const Math::Size2I& WindowGlfw::GetSize() const
     {
-        KMP_ASSERT(_window);
-
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        return userData->size;
-    }}
+        return _settings.size;
+    }
     //--------------------------------------------------------------------------
 
-    Math::Size2I WindowGlfw::GetWindowedSize() const KMP_PROFILING(ProfileLevelMinorVerbose)
+    const Math::Size2I& WindowGlfw::GetWindowedSize() const
     {
-        KMP_ASSERT(_window);
-
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        return userData->windowedSize;
-    }}
+        return _settings.windowedSize;
+    }
     //--------------------------------------------------------------------------
 
-    Math::Size2I WindowGlfw::GetFramebufferSize() const KMP_PROFILING(ProfileLevelMinorVerbose)
+    const Math::Size2I& WindowGlfw::GetFramebufferSize() const
     {
-        KMP_ASSERT(_window);
-
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        return userData->framebufferSize;
-    }}
+        return _settings.framebufferSize;
+    }
     //--------------------------------------------------------------------------
 
     float WindowGlfw::GetWindowAspectRatio() const KMP_PROFILING(ProfileLevelMinorVerbose)
@@ -370,14 +361,12 @@ namespace Kmpleete
         const auto [isFound, currentMonitor] = _GetSuitableMonitor(Math::Rect2I(_settings.position, _settings.size));
         const auto monitorRectangle = _GetMonitorRectangle(currentMonitor);
         const auto monitorCenter = monitorRectangle.GetCenter();
-
-        const auto windowedSize = GetWindowedSize();
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
+        const auto& windowedSize = GetWindowedSize();
 
         glfwSetWindowMonitor(_window, nullptr,
             monitorCenter.x - windowedSize.x / 2,
             monitorCenter.y - windowedSize.y / 2,
-            userData->windowedSize.x, userData->windowedSize.y, GLFW_DONT_CARE); 
+            _settings.windowedSize.x, _settings.windowedSize.y, GLFW_DONT_CARE);
     }}
     //--------------------------------------------------------------------------
 
@@ -399,18 +388,12 @@ namespace Kmpleete
 
     void WindowGlfw::SetScreenMode(ScreenMode screenMode) KMP_PROFILING(ProfileLevelMinor)
     {
-        if (IsWaylandWindow())
+        if (IsWaylandWindow() || (_settings.screenMode == screenMode))
         {
             return;
         }
 
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        if (userData->screenMode == screenMode)
-        {
-            return;
-        }
-
-        userData->screenMode = screenMode;
+        _settings.screenMode = screenMode;
 
         const auto [isFound, monitor] = _GetSuitableMonitor(Math::Rect2I(_settings.position, _settings.size));
         const auto videoMode = glfwGetVideoMode(monitor);
@@ -437,8 +420,7 @@ namespace Kmpleete
 
     Window::ScreenMode WindowGlfw::GetScreenMode() const
     {
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        return userData->screenMode;
+        return _settings.screenMode;
     }
     //--------------------------------------------------------------------------
 
@@ -457,14 +439,17 @@ namespace Kmpleete
         _settings.cursorMode = cursorMode;
         if (cursorMode == CursorMode::Default)
         {
+            KMP_LOG_INFO("window '{}' set cursor mode to normal", _settings.name);
             glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         }
         else if (cursorMode == CursorMode::Hidden)
         {
+            KMP_LOG_INFO("window '{}' set cursor mode to hidden", _settings.name);
             glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
         }
         else if (cursorMode == CursorMode::Disabled)
         {
+            KMP_LOG_INFO("window '{}' set cursor mode to disabled", _settings.name);
             glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         }
     }}
@@ -476,7 +461,7 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    Math::Point2I WindowGlfw::GetCursorPosition() const
+    const Math::Point2I& WindowGlfw::GetCursorPosition() const
     {
         return _settings.cursorPosition;
     }
@@ -868,10 +853,12 @@ namespace Kmpleete
     {
         KMP_ASSERT(_window);
 
-        const NonNull<_UserData*> userData = _GetUserPointer(_window);
-        glfwGetFramebufferSize(_window, &userData->framebufferSize.x, &userData->framebufferSize.y);
-        glfwGetWindowSize(_window, &userData->size.x, &userData->size.y);
-        glfwGetWindowSize(_window, &userData->windowedSize.x, &userData->windowedSize.y);
+        glfwGetFramebufferSize(_window, &_settings.framebufferSize.x, &_settings.framebufferSize.y);
+        glfwGetWindowSize(_window, &_settings.size.x, &_settings.size.y);
+        if (_settings.IsWindowed())
+        {
+            _settings.windowedSize = _settings.size;
+        }
     }}
     //--------------------------------------------------------------------------
 }
