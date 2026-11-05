@@ -23,18 +23,9 @@ namespace Kmpleete
         WindowGlfw(WindowSettings& settings, Graphics::GraphicsBackendType graphicsBackendType, WindowNativePlatformType nativePlatformType);
         ~WindowGlfw();
 
-        KMP_NODISCARD const Math::Size2I& GetSize() const override;
-        KMP_NODISCARD const Math::Size2I& GetWindowedSize() const override;
-        KMP_NODISCARD const Math::Size2I& GetFramebufferSize() const override;
-
         KMP_NODISCARD float GetWindowAspectRatio() const override;
         KMP_NODISCARD float GetWindowFramebufferAspectRatio() const override;
         KMP_NODISCARD Math::Size2F GetFramebufferSizeToWindowSizeRatio() const override;
-
-        KMP_NODISCARD bool IsIconified() const override;
-
-        KMP_NODISCARD UInt32 GetDPI() const override;
-        KMP_NODISCARD float GetContentScale() const override;
 
         void SetTitle(const char* title) override;
         void SetIcon(const Graphics::Image& image) override;
@@ -48,15 +39,9 @@ namespace Kmpleete
         KMP_NODISCARD bool ShouldClose() const override;
 
         void SetScreenMode(ScreenMode screenMode) override;
-        KMP_NODISCARD ScreenMode GetScreenMode() const override;
 
         void SetCursor(const WindowCursor& cursor) const override;
         void SetCursorMode(CursorMode cursorMode) override;
-        KMP_NODISCARD CursorMode GetCursorMode() const override;
-        KMP_NODISCARD const Math::Point2I& GetCursorPosition() const override;
-
-        void SetUpdatedContinuously(bool updatedContinuously) override;
-        KMP_NODISCARD bool IsUpdatedContinuously() const override;
 
         void SetResizable(bool resizable) override;
         KMP_NODISCARD bool IsResizable() const override;
@@ -65,7 +50,6 @@ namespace Kmpleete
         KMP_NODISCARD bool IsDecorated() const override;
 
         void SetAlwaysOnTop(bool alwaysOnTop) override;
-        KMP_NODISCARD bool IsAlwaysOnTop() const override;
 
         void FetchEvents() override;
         void SwapBuffers() const override;

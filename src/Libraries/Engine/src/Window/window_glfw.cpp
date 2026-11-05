@@ -201,27 +201,9 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    const Math::Size2I& WindowGlfw::GetSize() const
-    {
-        return _settings.size;
-    }
-    //--------------------------------------------------------------------------
-
-    const Math::Size2I& WindowGlfw::GetWindowedSize() const
-    {
-        return _settings.windowedSize;
-    }
-    //--------------------------------------------------------------------------
-
-    const Math::Size2I& WindowGlfw::GetFramebufferSize() const
-    {
-        return _settings.framebufferSize;
-    }
-    //--------------------------------------------------------------------------
-
     float WindowGlfw::GetWindowAspectRatio() const KMP_PROFILING(ProfileLevelMinorVerbose)
     {
-        const auto windowSize = GetSize();
+        const auto& windowSize = GetSize();
         if (windowSize.y > 0)
         {
             return float(windowSize.x) / float(windowSize.y);
@@ -233,7 +215,7 @@ namespace Kmpleete
 
     float WindowGlfw::GetWindowFramebufferAspectRatio() const KMP_PROFILING(ProfileLevelMinorVerbose)
     {
-        const auto windowFramebufferSize = GetFramebufferSize();
+        const auto& windowFramebufferSize = GetFramebufferSize();
         if (windowFramebufferSize.y > 0)
         {
             return float(windowFramebufferSize.x) / float(windowFramebufferSize.y);
@@ -245,32 +227,14 @@ namespace Kmpleete
 
     Math::Size2F WindowGlfw::GetFramebufferSizeToWindowSizeRatio() const KMP_PROFILING(ProfileLevelMinorVerbose)
     {
-        const auto windowFramebufferSize = GetFramebufferSize();
-        const auto windowSize = GetSize();
+        const auto& windowFramebufferSize = GetFramebufferSize();
+        const auto& windowSize = GetSize();
 
         return Math::Size2F(
             float(windowFramebufferSize.x) / float(windowSize.x), 
             float(windowFramebufferSize.y) / float(windowSize.y)
         );
     }}
-    //--------------------------------------------------------------------------
-
-    bool WindowGlfw::IsIconified() const
-    {
-        return _settings.iconified;
-    }
-    //--------------------------------------------------------------------------
-
-    UInt32 WindowGlfw::GetDPI() const
-    {
-        return _settings.dpi;
-    }
-    //--------------------------------------------------------------------------
-
-    float WindowGlfw::GetContentScale() const
-    {
-        return _settings.contentScale;
-    }
     //--------------------------------------------------------------------------
 
     void WindowGlfw::SetTitle(const char* title) KMP_PROFILING(ProfileLevelMinor)
@@ -418,12 +382,6 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
-    Window::ScreenMode WindowGlfw::GetScreenMode() const
-    {
-        return _settings.screenMode;
-    }
-    //--------------------------------------------------------------------------
-
     void WindowGlfw::SetCursor(const WindowCursor& cursor) const KMP_PROFILING(ProfileLevelMinor)
     {
         KMP_ASSERT(cursor.GetImplPointer() && _window);
@@ -453,30 +411,6 @@ namespace Kmpleete
             glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         }
     }}
-    //--------------------------------------------------------------------------
-
-    Window::CursorMode WindowGlfw::GetCursorMode() const
-    {
-        return _settings.cursorMode;
-    }
-    //--------------------------------------------------------------------------
-
-    const Math::Point2I& WindowGlfw::GetCursorPosition() const
-    {
-        return _settings.cursorPosition;
-    }
-    //--------------------------------------------------------------------------
-
-    void WindowGlfw::SetUpdatedContinuously(bool updatedContinuously)
-    {
-        _settings.updateContinuously = updatedContinuously;
-    }
-    //--------------------------------------------------------------------------
-
-    bool WindowGlfw::IsUpdatedContinuously() const
-    {
-        return _settings.updateContinuously;
-    }
     //--------------------------------------------------------------------------
 
     void WindowGlfw::SetResizable(bool resizable)
@@ -522,12 +456,6 @@ namespace Kmpleete
 
         _settings.alwaysOnTop = alwaysOnTop;
         glfwSetWindowAttrib(_window, GLFW_FLOATING, alwaysOnTop ? GLFW_TRUE : GLFW_FALSE);
-    }
-    //--------------------------------------------------------------------------
-
-    bool WindowGlfw::IsAlwaysOnTop() const
-    {
-        return _settings.alwaysOnTop;
     }
     //--------------------------------------------------------------------------
 
@@ -583,7 +511,7 @@ namespace Kmpleete
         glfwWindowHint(GLFW_MAXIMIZED, GLFW_FALSE);
         glfwWindowHint(GLFW_FLOATING, _settings.alwaysOnTop ? GLFW_TRUE : GLFW_FALSE);
 
-        if (_nativePlatformType == WindowNativePlatformType::Win32 || _nativePlatformType == WindowNativePlatformType::X11)
+        if (IsWindowsWindow() || IsX11Window())
         {
             glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
         }

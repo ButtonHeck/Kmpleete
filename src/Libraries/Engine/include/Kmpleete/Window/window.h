@@ -104,18 +104,17 @@ namespace Kmpleete
         KMP_NODISCARD bool IsWaylandWindow() const noexcept;
         KMP_NODISCARD bool IsCocoaWindow() const noexcept;
 
-        KMP_NODISCARD virtual const Math::Size2I& GetSize() const = 0;
-        KMP_NODISCARD virtual const Math::Size2I& GetWindowedSize() const = 0;
-        KMP_NODISCARD virtual const Math::Size2I& GetFramebufferSize() const = 0;
+        KMP_NODISCARD const Math::Size2I& GetSize() const noexcept;
+        KMP_NODISCARD const Math::Size2I& GetWindowedSize() const noexcept;
+        KMP_NODISCARD const Math::Size2I& GetFramebufferSize() const noexcept;
+
+        KMP_NODISCARD bool IsIconified() const noexcept;
+        KMP_NODISCARD UInt32 GetDPI() const noexcept;
+        KMP_NODISCARD float GetContentScale() const noexcept;
 
         KMP_NODISCARD virtual float GetWindowAspectRatio() const = 0;
         KMP_NODISCARD virtual float GetWindowFramebufferAspectRatio() const = 0;
         KMP_NODISCARD virtual Math::Size2F GetFramebufferSizeToWindowSizeRatio() const = 0;
-
-        KMP_NODISCARD virtual bool IsIconified() const = 0;
-
-        KMP_NODISCARD virtual UInt32 GetDPI() const = 0;
-        KMP_NODISCARD virtual float GetContentScale() const = 0;
 
         virtual void SetTitle(const char* title) = 0;
         virtual void SetIcon(const Graphics::Image& image) = 0;
@@ -129,7 +128,7 @@ namespace Kmpleete
         KMP_NODISCARD virtual bool ShouldClose() const = 0;
 
         virtual void SetScreenMode(ScreenMode mode) = 0;
-        KMP_NODISCARD virtual ScreenMode GetScreenMode() const = 0;
+        KMP_NODISCARD ScreenMode GetScreenMode() const noexcept;
 
         KMP_NODISCARD bool IsFullscreen() const noexcept;
         KMP_NODISCARD bool IsWindowed() const noexcept;
@@ -137,11 +136,11 @@ namespace Kmpleete
 
         virtual void SetCursor(const WindowCursor& cursor) const = 0;
         virtual void SetCursorMode(CursorMode cursorMode) = 0;
-        KMP_NODISCARD virtual CursorMode GetCursorMode() const = 0;
-        KMP_NODISCARD virtual const Math::Point2I& GetCursorPosition() const = 0;
+        KMP_NODISCARD CursorMode GetCursorMode() const noexcept;
+        KMP_NODISCARD const Math::Point2I& GetCursorPosition() const noexcept;
 
-        virtual void SetUpdatedContinuously(bool updatedContinuously) = 0;
-        KMP_NODISCARD virtual bool IsUpdatedContinuously() const = 0;
+        void SetUpdatedContinuously(bool updatedContinuously) noexcept;
+        KMP_NODISCARD bool IsUpdatedContinuously() const noexcept;
 
         virtual void SetResizable(bool resizable) = 0;
         KMP_NODISCARD virtual bool IsResizable() const = 0;
@@ -150,7 +149,7 @@ namespace Kmpleete
         KMP_NODISCARD virtual bool IsDecorated() const = 0;
 
         virtual void SetAlwaysOnTop(bool alwaysOnTop) = 0;
-        KMP_NODISCARD virtual bool IsAlwaysOnTop() const = 0;
+        KMP_NODISCARD bool IsAlwaysOnTop() const noexcept;
 
         virtual void FetchEvents() = 0;
         virtual void SwapBuffers() const = 0;

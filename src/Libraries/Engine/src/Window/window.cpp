@@ -54,6 +54,7 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
+
     bool Window::IsWindowsWindow() const noexcept
     {
         return _nativePlatformType == WindowNativePlatformType::Win32;
@@ -77,6 +78,45 @@ namespace Kmpleete
         return _nativePlatformType == WindowNativePlatformType::Cocoa;
     }
     //--------------------------------------------------------------------------
+
+
+    const Math::Size2I& Window::GetSize() const noexcept
+    {
+        return _settings.size;
+    }
+    //--------------------------------------------------------------------------
+
+    const Math::Size2I& Window::GetWindowedSize() const noexcept
+    {
+        return _settings.windowedSize;
+    }
+    //--------------------------------------------------------------------------
+
+    const Math::Size2I& Window::GetFramebufferSize() const noexcept
+    {
+        return _settings.framebufferSize;
+    }
+    //--------------------------------------------------------------------------
+
+
+    bool Window::IsIconified() const noexcept
+    {
+        return _settings.iconified;
+    }
+    //--------------------------------------------------------------------------
+
+    UInt32 Window::GetDPI() const noexcept
+    {
+        return _settings.dpi;
+    }
+    //--------------------------------------------------------------------------
+
+    float Window::GetContentScale() const noexcept
+    {
+        return _settings.contentScale;
+    }
+    //--------------------------------------------------------------------------
+
 
     String Window::ScreenModeToString(ScreenMode screenMode) noexcept KMP_PROFILING(ProfileLevelMinorVerbose)
     {
@@ -122,6 +162,13 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
+    Window::ScreenMode Window::GetScreenMode() const noexcept
+    {
+        return _settings.screenMode;
+    }
+    //--------------------------------------------------------------------------
+
+
     bool Window::IsFullscreen() const noexcept
     {
         return _settings.IsFullscreen();
@@ -137,6 +184,39 @@ namespace Kmpleete
     bool Window::IsWindowedFullscreen() const noexcept
     {
         return _settings.IsWindowedFullscreen();
+    }
+    //--------------------------------------------------------------------------
+
+
+    Window::CursorMode Window::GetCursorMode() const noexcept
+    {
+        return _settings.cursorMode;
+    }
+    //--------------------------------------------------------------------------
+
+    const Math::Point2I& Window::GetCursorPosition() const noexcept
+    {
+        return _settings.cursorPosition;
+    }
+    //--------------------------------------------------------------------------
+
+
+    void Window::SetUpdatedContinuously(bool updatedContinuously) noexcept
+    {
+        _settings.updateContinuously = updatedContinuously;
+    }
+    //--------------------------------------------------------------------------
+
+    bool Window::IsUpdatedContinuously() const noexcept
+    {
+        return _settings.updateContinuously;
+    }
+    //--------------------------------------------------------------------------
+
+
+    bool Window::IsAlwaysOnTop() const noexcept
+    {
+        return _settings.alwaysOnTop;
     }
     //--------------------------------------------------------------------------
 
@@ -158,6 +238,7 @@ namespace Kmpleete
         return screenMode == Window::ScreenMode::WindowedFullscreen;
     }
     //--------------------------------------------------------------------------
+
 
     void Window::WindowSettings::SaveSettings(SettingsDocument& settings) const KMP_PROFILING(ProfileLevelImportant)
     {
