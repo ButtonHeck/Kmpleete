@@ -99,6 +99,13 @@ namespace Kmpleete
     //--------------------------------------------------------------------------
 
 
+    Math::Vec2F Window::ToNDC(float x, float y) const
+    {
+        return Math::ToNDC(x, y, GetFramebufferSize());
+    }
+    //--------------------------------------------------------------------------
+
+
     bool Window::IsIconified() const noexcept
     {
         return _settings.iconified;

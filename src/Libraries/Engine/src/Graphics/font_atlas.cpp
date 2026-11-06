@@ -43,7 +43,6 @@ namespace Kmpleete
             Vector<FontCharacterVertex> vertices;
             vertices.reserve(6 * text.size());
 
-            const auto framebufferSize = window.GetFramebufferSize();
             const auto scale = pixelSize / float(_parameters.sizeMetrics.xPixelsPerEM) * window.GetContentScale();
             const auto offsetToTop = scale * float(_parameters.sizeMetrics.boundingBoxMaxY);
             const auto alignedScaledHeight = float(_parameters.sizeMetrics.alignedHeight) * scale;
@@ -66,17 +65,17 @@ namespace Kmpleete
                 float w = fontChar.size.x * scale;
                 float h = fontChar.size.y * scale;
 
-                const auto p1 = Math::ToNDC(xpos, ypos - h, framebufferSize);
-                const auto p2 = Math::ToNDC(xpos, ypos, framebufferSize);
-                const auto p3 = Math::ToNDC(xpos + w, ypos, framebufferSize);
-                const auto p4 = Math::ToNDC(xpos + w, ypos - h, framebufferSize);
+                const auto p1 = window.ToNDC(xpos, ypos - h);
+                const auto p2 = window.ToNDC(xpos, ypos);
+                const auto p3 = window.ToNDC(xpos + w, ypos);
+                const auto p4 = window.ToNDC(xpos + w, ypos - h);
 
-                vertices.push_back({ p1, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMin.y) });
+                vertices.push_back({ p1, fontChar.uvMin });
                 vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y) });
-                vertices.push_back({ p3, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMax.y) });
+                vertices.push_back({ p3, fontChar.uvMax });
 
-                vertices.push_back({ p1, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMin.y) });
-                vertices.push_back({ p3, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMax.y) });
+                vertices.push_back({ p1, fontChar.uvMin });
+                vertices.push_back({ p3, fontChar.uvMax });
                 vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y) });
 
                 x += (fontChar.advance >> 6) * scale;
