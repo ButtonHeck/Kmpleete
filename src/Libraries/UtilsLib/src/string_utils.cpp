@@ -163,6 +163,8 @@ namespace Kmpleete
             result = Utils::RegexReplace(result, " \\*", "*");
             result = Utils::RegexReplace(result, "  ", " ");
             result = Utils::RegexReplace(result, " ,", ", ");
+            result = Utils::RegexReplace(result, "FT_FaceRec_ \\*", "FT_Face");
+            result = Utils::RegexReplace(result, "FT_LibraryRec_", "FT_Library");
             return result;
         }
         //--------------------------------------------------------------------------
