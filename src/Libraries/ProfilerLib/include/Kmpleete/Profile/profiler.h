@@ -226,17 +226,37 @@ namespace Kmpleete
     , _constructorProfilerTimer(CreatePtr<ProfilerTimer>(""))
 
 
-//! Analogous to _KMP_PROFILE_SCOPE_LINE2 macro for non-copyable objects' constructors
-#define KMP_PROFILE_CONSTRUCTOR_END() \
-    _KMP_PROFILE_STRING_REPLACE(KMP_FUNC_SIG, line)\
+
+#define _KMP_PROFILE_CONSTRUCTOR_END(line) \
+    _KMP_PROFILE_STRING_REPLACE(KMP_FUNC_SIG, line)
+
+#define _KMP_PROFILE_CONSTRUCTOR_END_TIMER(line) \
     _constructorProfilerTimer->SetName(fixedNamePtrPreSpace##line.data);\
     _constructorProfilerTimer.reset(nullptr);
 
-//! Analogous to _KMP_PROFILE_SCOPE_LINE2 macro for copyable objects' constructors
-#define KMP_PROFILE_CONSTRUCTOR_END_COPYABLE() \
-    _KMP_PROFILE_STRING_REPLACE(KMP_FUNC_SIG, line)\
+#define _KMP_PROFILE_CONSTRUCTOR_END_TIMER_EXPAND(line) \
+    _KMP_PROFILE_CONSTRUCTOR_END_TIMER(line)
+
+//! Analogous to _KMP_PROFILE_SCOPE_LINE2 macro for non-copyable objects' constructors
+#define KMP_PROFILE_CONSTRUCTOR_END() \
+    _KMP_PROFILE_CONSTRUCTOR_END(__LINE__) \
+    _KMP_PROFILE_CONSTRUCTOR_END_TIMER_EXPAND(__LINE__)
+
+
+#define _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE(line) \
+    _KMP_PROFILE_STRING_REPLACE(KMP_FUNC_SIG, line)
+
+#define _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE_TIMER(line) \
     _constructorProfilerTimer->SetName(fixedNamePtrPreSpace##line.data);\
     _constructorProfilerTimer.reset();
+
+#define _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE_TIMER_EXPAND(line) \
+    _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE_TIMER(line)
+
+//! Analogous to _KMP_PROFILE_SCOPE_LINE2 macro for copyable objects' constructors
+#define KMP_PROFILE_CONSTRUCTOR_END_COPYABLE() \
+    _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE(__LINE__) \
+    _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE_TIMER_EXPAND(__LINE__)
 
 #else
 #define KMP_PROFILE_BEGIN_SESSION(name, filepath, storageSize)
