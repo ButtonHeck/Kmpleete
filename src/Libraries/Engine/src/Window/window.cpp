@@ -105,6 +105,12 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
+    Math::Vec2F Window::FromNDC(float x, float y) const
+    {
+        return Math::FromNDC(x, y, GetFramebufferSize());
+    }
+    //--------------------------------------------------------------------------
+
 
     bool Window::IsIconified() const noexcept
     {

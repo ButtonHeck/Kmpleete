@@ -147,6 +147,6 @@ namespace Kmpleete
 
 
         KMP_NODISCARD KMP_API Vec2F ToNDC(float px, float py, const Vec2F& framebufferSize);
-        //--------------------------------------------------------------------------
+        KMP_NODISCARD KMP_API Vec2F FromNDC(float nx, float ny, const Vec2F& framebufferSize);
     }
 }
