@@ -125,6 +125,7 @@ namespace Kmpleete
     //--------------------------------------------------------------------------
 
 
+    /*static*/
     String Window::ScreenModeToString(ScreenMode screenMode) noexcept KMP_PROFILING(ProfileLevelMinorVerbose)
     {
         switch (screenMode)
@@ -147,6 +148,7 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
+    /*static*/
     Window::ScreenMode Window::StringToScreenMode(const String& screenModeStr) noexcept KMP_PROFILING(ProfileLevelMinorVerbose)
     {
         if (screenModeStr == FullscreenModeStr)

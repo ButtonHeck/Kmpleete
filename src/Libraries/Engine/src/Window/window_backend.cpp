@@ -5,6 +5,7 @@
 
 namespace Kmpleete
 {
+    /*static*/
     UPtr<WindowBackend> WindowBackend::Create(Graphics::GraphicsBackendType graphicsBackendType) KMP_PROFILING(ProfileLevelAlways)
     {
 #if defined (KMP_WINDOW_BACKEND_GLFW)

@@ -11,6 +11,7 @@ namespace Kmpleete
         /*static*/ HashMap<LocaleStrSID, CodepointVector> UnicodeMap::_localeCodepointRanges;
 
 
+        /*static*/
         bool UnicodeMap::Initialize() KMP_PROFILING(ProfileLevelAlways)
         {
             if (_initialized)
@@ -37,6 +38,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        /*static*/
         const CodepointVector& UnicodeMap::GetCodepointVector(const LocaleStrSID& localeSid)
         {
             static const CodepointVector invalidVector{};
@@ -51,6 +53,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+        /*static*/
         bool UnicodeMap::_InitializeEn()
         {
             CodepointVector localeCodes;
@@ -62,6 +65,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+        /*static*/
         bool UnicodeMap::_InitializeRu()
         {
             CodepointVector localeCodes;
@@ -85,6 +89,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+        /*static*/
         void UnicodeMap::_addASCIITable(CodepointVector& codepoints)
         {
             static constexpr wchar_t basicLatinCapitalLettersStart = 0x0041;

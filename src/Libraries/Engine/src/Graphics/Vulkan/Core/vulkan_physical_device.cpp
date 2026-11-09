@@ -185,6 +185,7 @@ namespace Kmpleete
         }
 
 
+        /*static*/
         const Vector<const char*>& VulkanPhysicalDevice::GetEnabledDeviceExtensions()
         {
             static const Vector<const char*> deviceExtensions =

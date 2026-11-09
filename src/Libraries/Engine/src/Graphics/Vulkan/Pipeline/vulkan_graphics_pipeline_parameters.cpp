@@ -15,6 +15,7 @@ namespace Kmpleete
         using namespace VKBits;
 
 
+        /*static*/
         VulkanGraphicsPipelineParameters VulkanGraphicsPipelineParameters::CopyFrom(const VulkanGraphicsPipelineParameters& source, int copyParametersMask /*= OnlyParameters*/) noexcept
         {
             VulkanGraphicsPipelineParameters copy{};

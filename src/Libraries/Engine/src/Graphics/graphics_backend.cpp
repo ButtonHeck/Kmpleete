@@ -11,6 +11,7 @@ namespace Kmpleete
 {
     namespace Graphics
     {
+        /*static*/
         UPtr<GraphicsBackend> GraphicsBackend::Create(Window& window) KMP_PROFILING(ProfileLevelAlways)
         {
             const auto graphicsBackendType = window.GetGraphicsBackendType();

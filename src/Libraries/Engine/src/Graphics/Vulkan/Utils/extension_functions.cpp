@@ -22,38 +22,39 @@ namespace Kmpleete
 
 
 #if not defined (KMP_CONFIG_TYPE_PRODUCTION)
-        PFN_vkCreateDebugUtilsMessengerEXT VKCommands::CreateDebugUtilsMessengerEXT = nullptr;
-        PFN_vkDestroyDebugUtilsMessengerEXT VKCommands::DestroyDebugUtilsMessengerEXT = nullptr;
+        /*static*/ PFN_vkCreateDebugUtilsMessengerEXT VKCommands::CreateDebugUtilsMessengerEXT = nullptr;
+        /*static*/ PFN_vkDestroyDebugUtilsMessengerEXT VKCommands::DestroyDebugUtilsMessengerEXT = nullptr;
 #endif
-        PFN_vkCmdSetRasterizationSamplesEXT VKCommands::CmdSetRasterizationSamplesEXT = nullptr;
-        PFN_vkCmdSetDepthClampEnableEXT VKCommands::CmdSetDepthClampEnableEXT = nullptr;
-        PFN_vkCmdSetDepthClipEnableEXT VKCommands::CmdSetDepthClipEnableEXT = nullptr;
-        PFN_vkCmdSetDepthClampRangeEXT VKCommands::CmdSetDepthClampRangeEXT = nullptr;
-        PFN_vkCmdSetLineStippleEnableEXT VKCommands::CmdSetLineStippleEnableEXT = nullptr;
-        PFN_vkCmdSetLineRasterizationModeEXT VKCommands::CmdSetLineRasterizationModeEXT = nullptr;
-        PFN_vkCmdSetDiscardRectangleEnableEXT VKCommands::CmdSetDiscardRectangleEnableEXT = nullptr;
-        PFN_vkCmdSetDiscardRectangleEXT VKCommands::CmdSetDiscardRectangleEXT = nullptr;
-        PFN_vkCmdSetDiscardRectangleModeEXT VKCommands::CmdSetDiscardRectangleModeEXT = nullptr;
-        PFN_vkCmdSetSampleLocationsEnableEXT VKCommands::CmdSetSampleLocationsEnableEXT = nullptr;
-        PFN_vkCmdSetSampleLocationsEXT VKCommands::CmdSetSampleLocationsEXT = nullptr;
-        PFN_vkCmdSetSampleMaskEXT VKCommands::CmdSetSampleMaskEXT = nullptr;
-        PFN_vkCmdSetFragmentShadingRateKHR VKCommands::CmdSetFragmentShadingRateKHR = nullptr;
-        PFN_vkCmdSetColorWriteEnableEXT VKCommands::CmdSetColorWriteEnableEXT = nullptr;
-        PFN_vkCmdSetColorWriteMaskEXT VKCommands::CmdSetColorWriteMaskEXT = nullptr;
-        PFN_vkCmdSetColorBlendEnableEXT VKCommands::CmdSetColorBlendEnableEXT = nullptr;
-        PFN_vkCmdSetColorBlendEquationEXT VKCommands::CmdSetColorBlendEquationEXT = nullptr;
-        PFN_vkCmdSetPolygonModeEXT VKCommands::CmdSetPolygonModeEXT = nullptr;
-        PFN_vkCmdSetAlphaToCoverageEnableEXT VKCommands::CmdSetAlphaToCoverageEnableEXT = nullptr;
-        PFN_vkCmdSetAlphaToOneEnableEXT VKCommands::CmdSetAlphaToOneEnableEXT = nullptr;
-        PFN_vkCmdSetLogicOpEnableEXT VKCommands::CmdSetLogicOpEnableEXT = nullptr;
-        PFN_vkCmdSetLogicOpEXT VKCommands::CmdSetLogicOpEXT = nullptr;
-        PFN_vkCmdSetProvokingVertexModeEXT VKCommands::CmdSetProvokingVertexModeEXT = nullptr;
-        PFN_vkCmdSetVertexInputEXT VKCommands::CmdSetVertexInputEXT = nullptr;
-        PFN_vkCreateShadersEXT VKCommands::CreateShadersEXT = nullptr;
-        PFN_vkDestroyShaderEXT VKCommands::DestroyShaderEXT = nullptr;
-        PFN_vkCmdBindShadersEXT VKCommands::CmdBindShadersEXT = nullptr;
+        /*static*/ PFN_vkCmdSetRasterizationSamplesEXT VKCommands::CmdSetRasterizationSamplesEXT = nullptr;
+        /*static*/ PFN_vkCmdSetDepthClampEnableEXT VKCommands::CmdSetDepthClampEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetDepthClipEnableEXT VKCommands::CmdSetDepthClipEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetDepthClampRangeEXT VKCommands::CmdSetDepthClampRangeEXT = nullptr;
+        /*static*/ PFN_vkCmdSetLineStippleEnableEXT VKCommands::CmdSetLineStippleEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetLineRasterizationModeEXT VKCommands::CmdSetLineRasterizationModeEXT = nullptr;
+        /*static*/ PFN_vkCmdSetDiscardRectangleEnableEXT VKCommands::CmdSetDiscardRectangleEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetDiscardRectangleEXT VKCommands::CmdSetDiscardRectangleEXT = nullptr;
+        /*static*/ PFN_vkCmdSetDiscardRectangleModeEXT VKCommands::CmdSetDiscardRectangleModeEXT = nullptr;
+        /*static*/ PFN_vkCmdSetSampleLocationsEnableEXT VKCommands::CmdSetSampleLocationsEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetSampleLocationsEXT VKCommands::CmdSetSampleLocationsEXT = nullptr;
+        /*static*/ PFN_vkCmdSetSampleMaskEXT VKCommands::CmdSetSampleMaskEXT = nullptr;
+        /*static*/ PFN_vkCmdSetFragmentShadingRateKHR VKCommands::CmdSetFragmentShadingRateKHR = nullptr;
+        /*static*/ PFN_vkCmdSetColorWriteEnableEXT VKCommands::CmdSetColorWriteEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetColorWriteMaskEXT VKCommands::CmdSetColorWriteMaskEXT = nullptr;
+        /*static*/ PFN_vkCmdSetColorBlendEnableEXT VKCommands::CmdSetColorBlendEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetColorBlendEquationEXT VKCommands::CmdSetColorBlendEquationEXT = nullptr;
+        /*static*/ PFN_vkCmdSetPolygonModeEXT VKCommands::CmdSetPolygonModeEXT = nullptr;
+        /*static*/ PFN_vkCmdSetAlphaToCoverageEnableEXT VKCommands::CmdSetAlphaToCoverageEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetAlphaToOneEnableEXT VKCommands::CmdSetAlphaToOneEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetLogicOpEnableEXT VKCommands::CmdSetLogicOpEnableEXT = nullptr;
+        /*static*/ PFN_vkCmdSetLogicOpEXT VKCommands::CmdSetLogicOpEXT = nullptr;
+        /*static*/ PFN_vkCmdSetProvokingVertexModeEXT VKCommands::CmdSetProvokingVertexModeEXT = nullptr;
+        /*static*/ PFN_vkCmdSetVertexInputEXT VKCommands::CmdSetVertexInputEXT = nullptr;
+        /*static*/ PFN_vkCreateShadersEXT VKCommands::CreateShadersEXT = nullptr;
+        /*static*/ PFN_vkDestroyShaderEXT VKCommands::DestroyShaderEXT = nullptr;
+        /*static*/ PFN_vkCmdBindShadersEXT VKCommands::CmdBindShadersEXT = nullptr;
 
 
+        /*static*/
         bool VKCommands::LoadExtensionFunctions(VkInstance instance) KMP_PROFILING(ProfileLevelAlways)
         {
 #if not defined (KMP_CONFIG_TYPE_PRODUCTION)

@@ -11,30 +11,35 @@ namespace Kmpleete
     /*static*/ Filepath ApplicationContext::_logPath;
 
 
+    /*static*/
     const String& ApplicationContext::GetApplicationName() noexcept
     {
         return _applicationName;
     }
     //--------------------------------------------------------------------------
 
+    /*static*/
     const Filepath& ApplicationContext::GetApplicationPath() noexcept
     {
         return _applicationPath;
     }
     //--------------------------------------------------------------------------
 
+    /*static*/
     const Filepath& ApplicationContext::GetApplicationDataPath() noexcept
     {
         return _dataPath;
     }
     //--------------------------------------------------------------------------
 
+    /*static*/
     const Filepath& ApplicationContext::GetApplicationLogPath() noexcept
     {
         return _logPath;
     }
     //--------------------------------------------------------------------------
 
+    /*static*/
     void ApplicationContext::_Initialize(const ApplicationParameters& parameters)
     {
         _applicationName = parameters.applicationName;

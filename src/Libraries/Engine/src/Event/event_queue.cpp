@@ -6,6 +6,7 @@ namespace Kmpleete
 {
     namespace Events
     {
+        /*static*/
         EventQueue& EventQueue::Get()
         {
             static EventQueue queue;

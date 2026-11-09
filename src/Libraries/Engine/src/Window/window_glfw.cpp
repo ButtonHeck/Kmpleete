@@ -16,6 +16,7 @@
 
 namespace Kmpleete
 {
+    /*static*/
     NonNull<WindowGlfw::_UserData*> WindowGlfw::_GetUserPointer(const NonNull<GLFWwindow*> window)
     {
         auto userData = glfwGetWindowUserPointer(window);
@@ -25,6 +26,7 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
+    /*static*/
     Pair<bool, NonNull<GLFWmonitor*>> WindowGlfw::_GetSuitableMonitor(const Math::Rect2I& windowRectangle) KMP_PROFILING(ProfileLevelImportantVerbose)
     {
         const auto windowCenter = windowRectangle.GetCenter();
@@ -54,6 +56,7 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
+    /*static*/
     Math::Rect2I WindowGlfw::_GetMonitorRectangle(const NonNull<GLFWmonitor*> monitor) KMP_PROFILING(ProfileLevelMinor)
     {
         const auto videoMode = glfwGetVideoMode(monitor);
@@ -69,6 +72,7 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
+    /*static*/
     void WindowGlfw::_UpdateDPI(const NonNull<GLFWwindow*> window) KMP_PROFILING(ProfileLevelMinor)
     {
         const NonNull<_UserData*> userData = _GetUserPointer(window);
@@ -94,6 +98,7 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
+    /*static*/
     void WindowGlfw::_UpdateContentScale(const NonNull<GLFWwindow*> window) KMP_PROFILING(ProfileLevelMinor)
     {
         const NonNull<_UserData*> userData = _GetUserPointer(window);
