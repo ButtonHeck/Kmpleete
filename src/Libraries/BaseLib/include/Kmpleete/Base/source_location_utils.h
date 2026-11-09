@@ -18,32 +18,36 @@ namespace Kmpleete
         template<size_t lengthSrc, size_t lengthRemove, size_t lengthReplace>
         consteval auto ReplaceString(const char(&src)[lengthSrc], const char(&remove)[lengthRemove], const char(&replace)[lengthReplace])
         {
-            ReplaceResult<lengthSrc> result = {};
+            constexpr auto removeLen  = lengthRemove - 1;
+            constexpr auto replaceLen = lengthReplace - 1;
+            static_assert(removeLen > 0, "ReplaceString: 'remove' must not be an empty string");
+
+            constexpr auto srcLengthReadable = lengthSrc - 1;
+            constexpr auto maxMatches = srcLengthReadable / removeLen;
+            constexpr auto outLength = srcLengthReadable + maxMatches * (replaceLen > removeLen ? replaceLen - removeLen : 0) + 1;
+            ReplaceResult<outLength> result = {};
 
             size_t srcIndex = 0;
             size_t dstIndex = 0;
-            while (srcIndex < lengthSrc)
+            while (srcIndex < srcLengthReadable)
             {
                 size_t matchIndex = 0;
-                while ((matchIndex < lengthRemove - 1) && (srcIndex + matchIndex < lengthSrc - 1) && (src[srcIndex + matchIndex] == remove[matchIndex]))
+                while ((matchIndex < removeLen) && (srcIndex + matchIndex < srcLengthReadable) && (src[srcIndex + matchIndex] == remove[matchIndex]))
                 {
-                    matchIndex++;
+                    ++matchIndex;
                 }
 
-                if (matchIndex == lengthRemove - 1)
+                if (matchIndex == removeLen)
                 {
-                    size_t replaceIndex = 0;
-                    while (replaceIndex < lengthReplace - 1)
+                    for (size_t i = 0; i < replaceLen; ++i)
                     {
-                        result.data[dstIndex++] = replace[replaceIndex++];
+                        result.data[dstIndex++] = replace[i];
                     }
-
-                    srcIndex += matchIndex;
+                    srcIndex += removeLen;
                 }
                 else
                 {
-                    result.data[dstIndex++] = src[srcIndex];
-                    srcIndex++;
+                    result.data[dstIndex++] = src[srcIndex++];
                 }
             }
 

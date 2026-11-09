@@ -181,12 +181,13 @@ namespace Kmpleete
     constexpr auto fixedNameEnum##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameOptional##line.data, "enum ", "");\
     constexpr auto fixedNameRValuePreSpace##line    = ::Kmpleete::SourceLocation::ReplaceString(fixedNameEnum##line.data, " &&", "&&");\
     constexpr auto fixedNameLValuePreSpace##line    = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRValuePreSpace##line.data, " &", "&");\
-    constexpr auto fixedNamePtrPreSpace##line       = ::Kmpleete::SourceLocation::ReplaceString(fixedNameLValuePreSpace##line.data, " *", "*");
+    constexpr auto fixedNamePtrPreSpace##line       = ::Kmpleete::SourceLocation::ReplaceString(fixedNameLValuePreSpace##line.data, " *", "*");\
+    constexpr auto fixedNameCommaSpace##line        = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePtrPreSpace##line.data, ",", ", ");
 
 //! Function signature formatter macro, for constructors use KMP_PROFILE_CONSTRUCTOR_END or KMP_PROFILE_CONSTRUCTOR_END_COPYABLE
 #define _KMP_PROFILE_SCOPE_LINE2(name, line, level) \
     _KMP_PROFILE_STRING_REPLACE(name, line)\
-    ::Kmpleete::ProfilerTimer timer##line(fixedNamePtrPreSpace##line.data, level)
+    ::Kmpleete::ProfilerTimer timer##line(fixedNameCommaSpace##line.data, level)
 
 #define _KMP_PROFILE_SCOPE_LINE(name, line, level) _KMP_PROFILE_SCOPE_LINE2(name, line, level)
 #define KMP_PROFILE_SCOPE(name, level) _KMP_PROFILE_SCOPE_LINE(name, __LINE__, level)
@@ -231,7 +232,7 @@ namespace Kmpleete
     _KMP_PROFILE_STRING_REPLACE(KMP_FUNC_SIG, line)
 
 #define _KMP_PROFILE_CONSTRUCTOR_END_TIMER(line) \
-    _constructorProfilerTimer->SetName(fixedNamePtrPreSpace##line.data);\
+    _constructorProfilerTimer->SetName(fixedNameCommaSpace##line.data);\
     _constructorProfilerTimer.reset(nullptr);
 
 #define _KMP_PROFILE_CONSTRUCTOR_END_TIMER_EXPAND(line) \
@@ -247,7 +248,7 @@ namespace Kmpleete
     _KMP_PROFILE_STRING_REPLACE(KMP_FUNC_SIG, line)
 
 #define _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE_TIMER(line) \
-    _constructorProfilerTimer->SetName(fixedNamePtrPreSpace##line.data);\
+    _constructorProfilerTimer->SetName(fixedNameCommaSpace##line.data);\
     _constructorProfilerTimer.reset();
 
 #define _KMP_PROFILE_CONSTRUCTOR_END_COPYABLE_TIMER_EXPAND(line) \
