@@ -4,9 +4,9 @@
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Base/optional.h"
-#include "Kmpleete/Graphics/font_parameters.h"
-#include "Kmpleete/Graphics/font_character.h"
-#include "Kmpleete/Graphics/font_atlas.h"
+#include "Kmpleete/Graphics/Text/font_parameters.h"
+#include "Kmpleete/Graphics/Text/font_character.h"
+#include "Kmpleete/Graphics/Text/font_atlas.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Profile/profiler.h"
 

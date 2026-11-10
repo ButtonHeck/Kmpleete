@@ -5,7 +5,7 @@
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Base/string_id.h"
 #include "Kmpleete/Base/optional.h"
-#include "Kmpleete/Graphics/font.h"
+#include "Kmpleete/Graphics/Text/font.h"
 #include "Kmpleete/Graphics/texture.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Assets/asset.h"

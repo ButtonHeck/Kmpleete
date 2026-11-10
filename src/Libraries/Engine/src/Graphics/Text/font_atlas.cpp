@@ -1,4 +1,4 @@
-#include "Kmpleete/Graphics/font_atlas.h"
+#include "Kmpleete/Graphics/Text/font_atlas.h"
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Math/math.h"

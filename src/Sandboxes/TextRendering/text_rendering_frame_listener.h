@@ -4,7 +4,7 @@
 #include "Kmpleete/Application/frame_listener.h"
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
-#include "Kmpleete/Graphics/font_character.h"
+#include "Kmpleete/Graphics/Text/font_character.h"
 #include "Kmpleete/ImGui/implementation.h"
 #include "Kmpleete/Event/event_handler_guard.h"
 #include "Kmpleete/Event/window_events.h"

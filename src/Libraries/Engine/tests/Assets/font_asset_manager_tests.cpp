@@ -1,5 +1,5 @@
 #include "Kmpleete/Assets/font_asset_manager.h"
-#include "Kmpleete/Graphics/font.h"
+#include "Kmpleete/Graphics/Text/font.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Base/string_id.h"
