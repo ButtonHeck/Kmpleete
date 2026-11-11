@@ -85,5 +85,20 @@ namespace Kmpleete
             return (value - lower < higher - value) ? lower : higher;
         }
         //--------------------------------------------------------------------------
+
+        template<typename ValueType> requires (IsArithmetic<ValueType>::value)
+        KMP_NODISCARD ValueType MapValue(ValueType value, ValueType fromMin, ValueType fromMax, ValueType toMin, ValueType toMax, bool clamp = false)
+        {
+            if (fromMax == fromMin)
+            {
+                return value;
+            }
+
+            const auto mapped = toMin + (value - fromMin) * (toMax - toMin) / (fromMax - fromMin);
+            return clamp
+                ? Clamp(mapped, toMin, toMax)
+                : mapped;
+        }
+        //--------------------------------------------------------------------------
     }
 }

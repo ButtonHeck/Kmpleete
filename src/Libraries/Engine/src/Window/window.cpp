@@ -2,6 +2,7 @@
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Core/settings_document.h"
 #include "Kmpleete/Base/exception.h"
+#include "Kmpleete/Math/math.h"
 #include "Kmpleete/Log/log.h"
 
 
@@ -101,13 +102,21 @@ namespace Kmpleete
 
     Math::Vec2F Window::ToNDC(float x, float y) const
     {
-        return Math::ToNDC(x, y, GetFramebufferSize());
+        const auto& framebufferSize = GetFramebufferSize();
+        return Math::Vec2F{
+            Math::MapValue(x, 0.0f, float(framebufferSize.x), -1.0f, 1.0f),
+            Math::MapValue(y, 0.0f, float(framebufferSize.y), -1.0f, 1.0f)
+        };
     }
     //--------------------------------------------------------------------------
 
     Math::Vec2F Window::FromNDC(float x, float y) const
     {
-        return Math::FromNDC(x, y, GetFramebufferSize());
+        const auto& framebufferSize = GetFramebufferSize();
+        return Math::Vec2F{
+            Math::MapValue(x, -1.0f, 1.0f, 0.0f, float(framebufferSize.x)),
+            Math::MapValue(y, -1.0f, 1.0f, 0.0f, float(framebufferSize.y))
+        };
     }
     //--------------------------------------------------------------------------
 
