@@ -30,15 +30,20 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, float x, float y, const Window& window) const
+        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const WindowCoordinate& coordinates, const Window& window) const
         {
-            return GenerateTextVertices(text, x, y, window, float(_parameters.sizeMetrics.xPixelsPerEM));
+            return GenerateTextVertices(text, coordinates, window, float(_parameters.sizeMetrics.xPixelsPerEM));
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, float x, float y, const Window& window, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
+        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const WindowCoordinate& coordinates, const Window& window, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
+
+            WindowCoordinate framebufferCoordinate = coordinates;
+            framebufferCoordinate.ToFramebuffer(window);
+            float x = framebufferCoordinate.GetCoordinate().x;
+            float y = framebufferCoordinate.GetCoordinate().y;
 
             Vector<FontCharacterVertex> vertices;
             vertices.reserve(6 * text.size());

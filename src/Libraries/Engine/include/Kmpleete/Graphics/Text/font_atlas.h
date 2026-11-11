@@ -6,6 +6,7 @@
 #include "Kmpleete/Graphics/Text/font_parameters.h"
 #include "Kmpleete/Graphics/Text/font_character.h"
 #include "Kmpleete/Graphics/image.h"
+#include "Kmpleete/Window/window_coordinate.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Math/geometry.h"
 #include "Kmpleete/Profile/profiler.h"
@@ -31,8 +32,8 @@ namespace Kmpleete
             FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints);
             ~FontAtlas() = default;
 
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, float x, float y, const Window& window) const;
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, float x, float y, const Window& window, float pixelSize) const;
+            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, const WindowCoordinate& coordinates, const Window& window) const;
+            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, const WindowCoordinate& coordinates, const Window& window, float pixelSize) const;
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
         private:
