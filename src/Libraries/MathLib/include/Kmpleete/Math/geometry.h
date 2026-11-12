@@ -144,5 +144,9 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         static constexpr Mat4 IdentityMatrix = Mat4(1.0f);
+
+
+        KMP_API void MapPoint(Vec2F& point, const Vec2F& fromMin, const Vec2F& fromMax, const Vec2F& toMin, const Vec2F& toMax, bool clamp = false);
+        KMP_NODISCARD KMP_API Vec2F MappedPoint(const Vec2F& point, const Vec2F& fromMin, const Vec2F& fromMax, const Vec2F& toMin, const Vec2F& toMax, bool clamp = false);
     }
 }
