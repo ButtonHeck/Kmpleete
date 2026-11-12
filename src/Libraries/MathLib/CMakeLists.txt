@@ -10,7 +10,9 @@ AddTargetSourcesGroup(MathLib "Math"
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Math/math.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Math/geometry.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Math/rng.h
+    ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Math/viewport_coordinate.h
     ${CMAKE_CURRENT_LIST_DIR}/src/geometry.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/src/viewport_coordinate.cpp
 )
 
 SetupCompilerOptions(MathLib)

@@ -1,0 +1,49 @@
+#pragma once
+
+#include "Kmpleete/Base/kmpleete_api.h"
+#include "Kmpleete/Base/type_traits.h"
+#include "Kmpleete/Math/geometry.h"
+
+
+namespace Kmpleete
+{
+    namespace Math
+    {
+        //! TODO: comments
+        class KMP_API ViewportCoordinate
+        {
+        public:
+            enum class Mode
+            {
+                Absolute,
+                NDC
+            };
+
+        public:
+            ViewportCoordinate() = default;
+            ViewportCoordinate(float x, float y, Mode mode) noexcept;
+            ViewportCoordinate(const Point2F& coordinate, Mode mode) noexcept;
+
+            KMP_NODISCARD const Point2F& GetCoordinate() const noexcept;
+            KMP_NODISCARD Mode GetMode() const noexcept;
+            KMP_NODISCARD bool IsInAbsolute() const noexcept;
+            KMP_NODISCARD bool IsInNDC() const noexcept;
+
+            ViewportCoordinate& ToAbsolute(const Rect2F& rect) noexcept;
+            ViewportCoordinate& ToNDC(const Rect2F& rect) noexcept;
+
+        private:
+            Point2F _coordinate;
+            Mode _mode;
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<ViewportCoordinate>::value);
+        static_assert(IsCopyAssignable<ViewportCoordinate>::value);
+        static_assert(IsTriviallyCopyable<ViewportCoordinate>::value);
+        static_assert(IsMoveConstructible<ViewportCoordinate>::value);
+        static_assert(IsMoveAssignable<ViewportCoordinate>::value);
+        static_assert(IsTriviallyMoveConstructible<ViewportCoordinate>::value);
+        static_assert(IsTriviallyMoveAssignable<ViewportCoordinate>::value);
+    }
+}
