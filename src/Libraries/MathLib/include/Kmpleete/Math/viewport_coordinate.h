@@ -29,8 +29,8 @@ namespace Kmpleete
             KMP_NODISCARD bool IsInAbsolute() const noexcept;
             KMP_NODISCARD bool IsInNDC() const noexcept;
 
-            ViewportCoordinate& ToAbsolute(const Rect2F& rect) noexcept;
-            ViewportCoordinate& ToNDC(const Rect2F& rect) noexcept;
+            ViewportCoordinate& ToAbsolute(const Size2F& destination) noexcept;
+            ViewportCoordinate& ToNDC(const Size2F& source) noexcept;
 
         private:
             Point2F _coordinate;

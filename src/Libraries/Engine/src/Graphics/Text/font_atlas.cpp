@@ -30,20 +30,23 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const WindowCoordinate& coordinates, const Window& window) const
+        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window) const
         {
-            return GenerateTextVertices(text, coordinates, window, float(_parameters.sizeMetrics.xPixelsPerEM));
+            return GenerateTextVertices(text, coordinate, window, float(_parameters.sizeMetrics.xPixelsPerEM));
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const WindowCoordinate& coordinates, const Window& window, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
+        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
 
-            WindowCoordinate framebufferCoordinate = coordinates;
-            framebufferCoordinate.ToFramebuffer(window);
-            float x = framebufferCoordinate.GetCoordinate().x;
-            float y = framebufferCoordinate.GetCoordinate().y;
+            const auto& framebufferSize = window.GetFramebufferSize();
+            const Math::Size2F windowRect = Math::Size2F{ float(framebufferSize.x), float(framebufferSize.y) };
+
+            Math::ViewportCoordinate absoluteCoordinate = coordinate;
+            absoluteCoordinate.ToAbsolute(windowRect);
+            float x = absoluteCoordinate.GetCoordinate().x;
+            float y = absoluteCoordinate.GetCoordinate().y;
 
             Vector<FontCharacterVertex> vertices;
             vertices.reserve(6 * text.size());

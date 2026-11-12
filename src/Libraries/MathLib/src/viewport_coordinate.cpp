@@ -40,7 +40,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        ViewportCoordinate& ViewportCoordinate::ToAbsolute(const Rect2F& rect) noexcept
+        ViewportCoordinate& ViewportCoordinate::ToAbsolute(const Size2F& destination) noexcept
         {
             if (IsInAbsolute())
             {
@@ -50,14 +50,14 @@ namespace Kmpleete
             _mode = Mode::Absolute;
             MapPoint(_coordinate, 
                 { -1.0f, -1.0f }, { 1.0f, 1.0f }, 
-                { 0.0f, 0.0f }, { rect.size.x, rect.size.y }
+                { 0.0f, 0.0f }, { destination.x, destination.y }
             );
 
             return *this;
         }
         //--------------------------------------------------------------------------
 
-        ViewportCoordinate& ViewportCoordinate::ToNDC(const Rect2F& rect) noexcept
+        ViewportCoordinate& ViewportCoordinate::ToNDC(const Size2F& source) noexcept
         {
             if (IsInNDC())
             {
@@ -66,7 +66,7 @@ namespace Kmpleete
 
             _mode = Mode::NDC;
             MapPoint(_coordinate, 
-                { 0.0f, 0.0f }, { rect.size.x, rect.size.y }, 
+                { 0.0f, 0.0f }, { source.x, source.y },
                 { -1.0f, -1.0f }, { 1.0f, 1.0f }
             );
 

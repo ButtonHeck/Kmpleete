@@ -25,7 +25,6 @@
 #include "Kmpleete/Graphics/Vulkan/Utils/initializers.h"
 #include "Kmpleete/Graphics/Vulkan/Utils/presets.h"
 #include "Kmpleete/Graphics/Vulkan/Utils/bits_aliases.h"
-#include "Kmpleete/Window/window_coordinate.h"
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/named_bool.h"
 #include "Kmpleete/ImGui/helper_functions.h"
@@ -392,28 +391,28 @@ namespace Kmpleete
 
         const auto& alphabet = _localizationManager.Translation(TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid);
         const auto wideAlphabet = Utils::NarrowToWide(Utils::Utf8ToNarrow(alphabet));
-        const auto alphabetBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAlphabet, { -1.0f, -0.9f, WindowCoordinate::Mode::NDC }, _mainWindow, 32.0f);
+        const auto alphabetBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAlphabet, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC }, _mainWindow, 32.0f);
         _verticesCount += UInt32(alphabetBuffer.vertices.size());
         _textBuffers["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid] = alphabetBuffer;
 
         const auto untranslated = Utils::NarrowToWide(Utils::Utf8ToNarrow("untranslated"));
-        const auto untranslatedBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, untranslated, { 20.0f, 200.0f, WindowCoordinate::Mode::Framebuffer }, _mainWindow);
+        const auto untranslatedBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, untranslated, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, _mainWindow);
         _verticesCount += UInt32(untranslatedBuffer.vertices.size());
         _textBuffers["untranslated"_sid] = untranslatedBuffer;
 
         const auto govern = Utils::NarrowToWide(Utils::Utf8ToNarrow("govern"));
-        const auto governBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, govern, { 500.0f, 200.0f, WindowCoordinate::Mode::Framebuffer }, _mainWindow);
+        const auto governBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, govern, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, _mainWindow);
         _verticesCount += UInt32(governBuffer.vertices.size());
         _textBuffers["govern"_sid] = governBuffer;
 
         const auto& asciiChars = _localizationManager.Translation(TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid);
         const auto wideAsciiChars = Utils::NarrowToWide(Utils::Utf8ToNarrow(asciiChars));
-        const auto asciiCharsBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAsciiChars, { 0.0f, 280.0f, WindowCoordinate::Mode::Framebuffer }, _mainWindow);
+        const auto asciiCharsBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAsciiChars, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute }, _mainWindow);
         _verticesCount += UInt32(asciiCharsBuffer.vertices.size());
         _textBuffers["0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid] = asciiCharsBuffer;
 
         const auto textInParentheses = Utils::NarrowToWide(Utils::Utf8ToNarrow("(0 text in parentheses 1)"));
-        const auto textInParenthesesBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, textInParentheses, { 0.0f, 350.0f, WindowCoordinate::Mode::Framebuffer }, _mainWindow);
+        const auto textInParenthesesBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, textInParentheses, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }, _mainWindow);
         _verticesCount += UInt32(textInParenthesesBuffer.vertices.size());
         _textBuffers["(0 text in parentheses 1)"_sid] = textInParenthesesBuffer;
     }
