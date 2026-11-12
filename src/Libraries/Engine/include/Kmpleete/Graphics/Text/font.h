@@ -7,6 +7,7 @@
 #include "Kmpleete/Graphics/Text/font_parameters.h"
 #include "Kmpleete/Graphics/Text/font_character.h"
 #include "Kmpleete/Graphics/Text/font_atlas.h"
+#include "Kmpleete/Math/geometry.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Profile/profiler.h"
@@ -18,9 +19,6 @@ struct FT_FaceRec_;
 
 namespace Kmpleete
 {
-    class Window;
-
-
     namespace Graphics
     {
         //! Font object class, wrapper for FreeType library "Face" type, can be created both from
@@ -45,8 +43,10 @@ namespace Kmpleete
             KMP_NODISCARD const FontParameters& GetParameters() const noexcept;
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window) const;
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window, float pixelSize) const;
+            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+                                                                  const Math::Rect2F& viewport, float scale) const;
+            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+                                                                  const Math::Rect2F& viewport, float scale, float pixelSize) const;
 
         private:
             void _UpdateParameters() noexcept;

@@ -2,7 +2,6 @@
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Math/math.h"
-#include "Kmpleete/Window/window.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -30,34 +29,37 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window) const
+        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+                                                           const Math::Rect2F& viewport, float scale) const
         {
-            return GenerateTextVertices(text, coordinate, window, float(_parameters.sizeMetrics.xPixelsPerEM));
+            return GenerateTextVertices(text, coordinate, viewport, scale, float(_parameters.sizeMetrics.xPixelsPerEM));
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
+        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+                                                           const Math::Rect2F& viewport, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
 
-            const auto& framebufferSize = window.GetFramebufferSize();
-            const Math::Size2F windowRect = Math::Size2F{ float(framebufferSize.x), float(framebufferSize.y) };
-
             Math::ViewportCoordinate absoluteCoordinate = coordinate;
-            absoluteCoordinate.ToAbsolute(windowRect);
+            absoluteCoordinate.ToAbsolute(viewport.size);
             float x = absoluteCoordinate.GetCoordinate().x;
             float y = absoluteCoordinate.GetCoordinate().y;
 
-            Vector<FontCharacterVertex> vertices;
-            vertices.reserve(6 * text.size());
-
-            const auto scale = pixelSize / float(_parameters.sizeMetrics.xPixelsPerEM) * window.GetContentScale();
-            const auto offsetToTop = scale * float(_parameters.sizeMetrics.boundingBoxMaxY);
-            const auto alignedScaledHeight = float(_parameters.sizeMetrics.alignedHeight) * scale;
+            const auto fontReferenceScale = pixelSize / float(_parameters.sizeMetrics.xPixelsPerEM);
+            const auto overallScale = fontReferenceScale * scale;
+            const auto topOffset = overallScale * float(_parameters.sizeMetrics.boundingBoxMaxY);
+            const auto alignedScaledHeight = float(_parameters.sizeMetrics.alignedHeight) * overallScale;
+            const auto ndcMin = Math::Point2F{ -1.0f, -1.0f };
+            const auto ndcMax = Math::Point2F{ 1.0f, 1.0f };
+            const auto viewportCoordinateMin = Math::Point2F{ 0.0f, 0.0f };
             Math::Rect2F boundingBox = { 
-                { x, y - offsetToTop },
+                { x, y - topOffset },
                 { 0, alignedScaledHeight }
             };
+
+            Vector<FontCharacterVertex> vertices;
+            vertices.reserve(6 * text.size());
 
             for (const auto& c : text)
             {
@@ -68,15 +70,15 @@ namespace Kmpleete
                 }
 
                 const auto& fontChar = fontCharIter->second;
-                float xpos = x + fontChar.bearing.x * scale;
-                float ypos = y + (fontChar.size.y - fontChar.bearing.y) * scale;
-                float w = fontChar.size.x * scale;
-                float h = fontChar.size.y * scale;
+                float xpos = x + fontChar.bearing.x * overallScale;
+                float ypos = y + (fontChar.size.y - fontChar.bearing.y) * overallScale;
+                float w = fontChar.size.x * overallScale;
+                float h = fontChar.size.y * overallScale;
 
-                const auto p1 = window.ToNDC(xpos, ypos - h);
-                const auto p2 = window.ToNDC(xpos, ypos);
-                const auto p3 = window.ToNDC(xpos + w, ypos);
-                const auto p4 = window.ToNDC(xpos + w, ypos - h);
+                const auto p1 = Math::MappedPoint({ xpos, ypos - h },     viewportCoordinateMin, viewport.size, ndcMin, ndcMax);
+                const auto p2 = Math::MappedPoint({ xpos, ypos },         viewportCoordinateMin, viewport.size, ndcMin, ndcMax);
+                const auto p3 = Math::MappedPoint({ xpos + w, ypos },     viewportCoordinateMin, viewport.size, ndcMin, ndcMax);
+                const auto p4 = Math::MappedPoint({ xpos + w, ypos - h }, viewportCoordinateMin, viewport.size, ndcMin, ndcMax);
 
                 vertices.push_back({ p1, fontChar.uvMin });
                 vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y) });
@@ -86,7 +88,7 @@ namespace Kmpleete
                 vertices.push_back({ p3, fontChar.uvMax });
                 vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y) });
 
-                x += (fontChar.advance >> 6) * scale;
+                x += (fontChar.advance >> 6) * overallScale;
 
                 boundingBox.size.x = Math::Max(boundingBox.size.x, x - boundingBox.position.x);
             }

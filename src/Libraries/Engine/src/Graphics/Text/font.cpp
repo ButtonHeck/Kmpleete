@@ -113,7 +113,8 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window) const KMP_PROFILING(ProfileLevelImportant)
+        FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+                                                      const Math::Rect2F& viewport, float scale) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
@@ -123,11 +124,12 @@ namespace Kmpleete
             }
 
             const auto& atlas = atlasOptional.value().get();
-            return atlas.GenerateTextVertices(text, coordinate, window);
+            return atlas.GenerateTextVertices(text, coordinate, viewport, scale);
         }}
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, const Window& window, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
+        FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+                                                      const Math::Rect2F& viewport, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
@@ -137,7 +139,7 @@ namespace Kmpleete
             }
 
             const auto& atlas = atlasOptional.value().get();
-            return atlas.GenerateTextVertices(text, coordinate, window, pixelSize);
+            return atlas.GenerateTextVertices(text, coordinate, viewport, scale, pixelSize);
         }}
         //--------------------------------------------------------------------------
 

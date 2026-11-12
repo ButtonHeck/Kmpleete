@@ -98,6 +98,15 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
+    Math::Rect2F Window::GetViewport() const noexcept
+    {
+        return Math::Rect2F{
+            { 0.0f, 0.0f }, 
+            { _settings.framebufferSize.x, _settings.framebufferSize.y }
+        };
+    }
+    //--------------------------------------------------------------------------
+
 
     Math::Vec2F Window::ToNDC(float x, float y) const
     {

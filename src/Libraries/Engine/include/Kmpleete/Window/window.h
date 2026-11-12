@@ -107,6 +107,7 @@ namespace Kmpleete
         KMP_NODISCARD const Math::Size2I& GetSize() const noexcept;
         KMP_NODISCARD const Math::Size2I& GetWindowedSize() const noexcept;
         KMP_NODISCARD const Math::Size2I& GetFramebufferSize() const noexcept;
+        KMP_NODISCARD Math::Rect2F GetViewport() const noexcept;
 
         KMP_NODISCARD Math::Vec2F ToNDC(float x, float y) const;
         KMP_NODISCARD Math::Vec2F FromNDC(float x, float y) const;
