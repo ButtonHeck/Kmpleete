@@ -44,9 +44,9 @@ namespace Kmpleete
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
             KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Rect2F& viewport, float scale) const;
+                                                                  const Math::Size2F& viewportSize, float scale) const;
             KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Rect2F& viewport, float scale, float pixelSize) const;
+                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize) const;
 
         private:
             void _UpdateParameters() noexcept;

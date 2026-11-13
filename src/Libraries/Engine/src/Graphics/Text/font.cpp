@@ -114,7 +114,7 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                      const Math::Rect2F& viewport, float scale) const KMP_PROFILING(ProfileLevelImportant)
+                                                      const Math::Size2F& viewportSize, float scale) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
@@ -124,12 +124,12 @@ namespace Kmpleete
             }
 
             const auto& atlas = atlasOptional.value().get();
-            return atlas.GenerateTextVertices(text, coordinate, viewport, scale);
+            return atlas.GenerateTextVertices(text, coordinate, viewportSize, scale);
         }}
         //--------------------------------------------------------------------------
 
         FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                      const Math::Rect2F& viewport, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
+                                                      const Math::Size2F& viewportSize, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
@@ -139,7 +139,7 @@ namespace Kmpleete
             }
 
             const auto& atlas = atlasOptional.value().get();
-            return atlas.GenerateTextVertices(text, coordinate, viewport, scale, pixelSize);
+            return atlas.GenerateTextVertices(text, coordinate, viewportSize, scale, pixelSize);
         }}
         //--------------------------------------------------------------------------
 

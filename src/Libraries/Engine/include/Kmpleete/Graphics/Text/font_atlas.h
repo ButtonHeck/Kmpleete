@@ -30,9 +30,9 @@ namespace Kmpleete
             ~FontAtlas() = default;
 
             KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Rect2F& viewport, float scale) const;
+                                                                  const Math::Size2F& viewportSize, float scale) const;
             KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Rect2F& viewport, float scale, float pixelSize) const;
+                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize) const;
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
         private:
