@@ -51,13 +51,12 @@ namespace Kmpleete
             const auto topOffset = overallScale * float(_parameters.sizeMetrics.boundingBoxMaxY);
             const auto alignedScaledHeight = float(_parameters.sizeMetrics.alignedHeight) * overallScale;
             const auto viewportCoordinateMin = Math::Point2F{ 0.0f, 0.0f };
-            Math::Rect2F boundingBox = { 
-                { x, y - topOffset },
-                { 0, alignedScaledHeight }
-            };
 
-            Vector<FontCharacterVertex> vertices;
-            vertices.reserve(6 * text.size());
+            FontVerticesBuffer textBuffer{
+                Vector<FontCharacterVertex>(),
+                Math::Rect2F{ { x, y - topOffset }, { 0, alignedScaledHeight } }
+            };
+            textBuffer.vertices.reserve(6 * text.size());
 
             for (const auto& c : text)
             {
@@ -78,20 +77,20 @@ namespace Kmpleete
                 const auto p3 = Math::MappedPoint({ xpos + w, ypos },     viewportCoordinateMin, viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
                 const auto p4 = Math::MappedPoint({ xpos + w, ypos - h }, viewportCoordinateMin, viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
 
-                vertices.push_back({ p1, fontChar.uvMin });
-                vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y) });
-                vertices.push_back({ p3, fontChar.uvMax });
+                textBuffer.vertices.push_back({ p1, fontChar.uvMin });
+                textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y) });
+                textBuffer.vertices.push_back({ p3, fontChar.uvMax });
 
-                vertices.push_back({ p1, fontChar.uvMin });
-                vertices.push_back({ p3, fontChar.uvMax });
-                vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y) });
+                textBuffer.vertices.push_back({ p1, fontChar.uvMin });
+                textBuffer.vertices.push_back({ p3, fontChar.uvMax });
+                textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y) });
 
                 x += (fontChar.advance >> 6) * overallScale;
 
-                boundingBox.size.x = Math::Max(boundingBox.size.x, x - boundingBox.position.x);
+                textBuffer.boundingBox.size.x = Math::Max(textBuffer.boundingBox.size.x, x - textBuffer.boundingBox.position.x);
             }
 
-            return { vertices, boundingBox };
+            return textBuffer;
         }}
         //--------------------------------------------------------------------------
 
