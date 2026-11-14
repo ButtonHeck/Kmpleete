@@ -40,6 +40,8 @@ namespace Kmpleete
             void _CreateImage(const Localization::CodepointVector& codepoints);
 
             KMP_NODISCARD bool _RenderGlyph(const Localization::Codepoint& codepoint);
+            void _GenerateTextVertex(const wchar_t& c, float& x, float& y, FontVerticesBuffer& textBuffer, float scale, 
+                                     const Math::Point2F& viewportMin, const Math::Size2F& viewportSize) const;
 
         private:
             FT_FaceRec_* _freetypeFace;
