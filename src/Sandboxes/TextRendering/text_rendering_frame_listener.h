@@ -4,7 +4,7 @@
 #include "Kmpleete/Application/frame_listener.h"
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
-#include "Kmpleete/Graphics/Text/font_character.h"
+#include "Kmpleete/Graphics/Text/text_character.h"
 #include "Kmpleete/ImGui/implementation.h"
 #include "Kmpleete/Event/event_handler_guard.h"
 #include "Kmpleete/Event/window_events.h"
@@ -66,7 +66,7 @@ namespace Kmpleete
         Localization::LocalizationManager& _localizationManager;
         UPtr<ImGuiUtils::ImGuiImplementation> _imguiImpl;
         UInt32 _verticesCount;
-        HashMap<StringID, Graphics::FontVerticesBuffer> _textBuffers;
+        HashMap<StringID, Graphics::TextVerticesBuffer> _textBuffers;
 
         Events::EventHandlerGuard<Events::WindowContentScaleEvent> _windowContentScaleHandler;
         Events::EventHandlerGuard<Events::WindowFramebufferResizeEvent> _windowFramebufferResizeHandler;

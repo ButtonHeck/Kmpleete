@@ -113,14 +113,14 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+        TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                       const Math::Size2F& viewportSize, float scale) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
             {
                 KMP_LOG_ERROR("cannot find atlas for locale '{}' to generate text vertices", localeSid);
-                return FontVerticesBuffer();
+                return TextVerticesBuffer();
             }
 
             const auto& atlas = atlasOptional.value().get();
@@ -128,14 +128,14 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+        TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                       const Math::Size2F& viewportSize, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
             {
                 KMP_LOG_ERROR("cannot find atlas for locale '{}' to generate text vertices", localeSid);
-                return FontVerticesBuffer();
+                return TextVerticesBuffer();
             }
 
             const auto& atlas = atlasOptional.value().get();

@@ -5,8 +5,8 @@
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Base/optional.h"
 #include "Kmpleete/Graphics/Text/font_parameters.h"
-#include "Kmpleete/Graphics/Text/font_character.h"
 #include "Kmpleete/Graphics/Text/font_atlas.h"
+#include "Kmpleete/Graphics/Text/text_character.h"
 #include "Kmpleete/Math/geometry.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Localization/localization_base.h"
@@ -43,9 +43,9 @@ namespace Kmpleete
             KMP_NODISCARD const FontParameters& GetParameters() const noexcept;
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                                   const Math::Size2F& viewportSize, float scale) const;
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                                   const Math::Size2F& viewportSize, float scale, float pixelSize) const;
 
         private:

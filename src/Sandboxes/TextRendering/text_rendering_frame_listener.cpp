@@ -354,12 +354,12 @@ namespace Kmpleete
         const auto& vulkanRenderer = vulkanDevice.GetRenderer();
 
         _GenerateTextVertices();
-        Vector<Graphics::FontCharacterVertex> vertices;
+        Vector<Graphics::TextCharacterVertex> vertices;
         for (const auto& [bufferSid, textBuffer] : _textBuffers)
         {
             Utils::AppendVectors(textBuffer.vertices, vertices);
         }
-        const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::FontCharacterVertex));
+        const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::TextCharacterVertex));
 
         if (create)
         {

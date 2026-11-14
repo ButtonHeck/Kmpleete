@@ -4,7 +4,7 @@
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Graphics/Text/font_parameters.h"
-#include "Kmpleete/Graphics/Text/font_character.h"
+#include "Kmpleete/Graphics/Text/text_character.h"
 #include "Kmpleete/Graphics/image.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Math/geometry.h"
@@ -29,9 +29,9 @@ namespace Kmpleete
             FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints);
             ~FontAtlas() = default;
 
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                                   const Math::Size2F& viewportSize, float scale) const;
-            KMP_NODISCARD FontVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                                   const Math::Size2F& viewportSize, float scale, float pixelSize) const;
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
@@ -40,7 +40,7 @@ namespace Kmpleete
             void _CreateImage(const Localization::CodepointVector& codepoints);
 
             KMP_NODISCARD bool _RenderGlyph(const Localization::Codepoint& codepoint);
-            void _GenerateTextVertex(const wchar_t& c, float& x, float& y, FontVerticesBuffer& textBuffer, float scale, 
+            void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
                                      const Math::Point2F& viewportMin, const Math::Size2F& viewportSize) const;
 
         private:
@@ -48,7 +48,7 @@ namespace Kmpleete
             const FontParameters& _parameters;
             unsigned int _width;
             unsigned int _height;
-            HashMap<Localization::Codepoint, FontCharacter> _fontCharacters;
+            HashMap<Localization::Codepoint, TextCharacter> _textCharacters;
             UPtr<Image> _atlasImage;
         };
         //--------------------------------------------------------------------------

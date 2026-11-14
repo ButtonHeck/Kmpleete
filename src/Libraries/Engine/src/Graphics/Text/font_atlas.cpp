@@ -29,14 +29,14 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                            const Math::Size2F& viewportSize, float scale) const
         {
             return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM));
         }
         //--------------------------------------------------------------------------
 
-        FontVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
                                                            const Math::Size2F& viewportSize, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
@@ -52,8 +52,8 @@ namespace Kmpleete
             const auto alignedScaledHeight = float(_parameters.sizeMetrics.alignedHeight) * overallScale;
             const auto viewportCoordinateMin = Math::Point2F{ 0.0f, 0.0f };
 
-            FontVerticesBuffer textBuffer{
-                Vector<FontCharacterVertex>(),
+            TextVerticesBuffer textBuffer{
+                Vector<TextCharacterVertex>(),
                 Math::Rect2F{ { x, y - topOffset }, { 0, alignedScaledHeight } }
             };
             textBuffer.vertices.reserve(6 * text.size());
@@ -96,7 +96,7 @@ namespace Kmpleete
 
             BinaryBuffer atlasBuffer(_width * _height, 0);
             unsigned int offsetX = 0;
-            _fontCharacters.reserve(codepoints.size());
+            _textCharacters.reserve(codepoints.size());
 
             for (const auto& codepoint : codepoints)
             {
@@ -116,7 +116,7 @@ namespace Kmpleete
                     }
                 }
 
-                Graphics::FontCharacter character = {
+                Graphics::TextCharacter character = {
                     .uvMin = { float(offsetX) / float(_width), 0.0f },
                     .uvMax = { float(offsetX + bitmap.width) / float(_width), float(bitmap.rows) / float(_height) },
                     .size = { int(bitmap.width), int(bitmap.rows) },
@@ -124,7 +124,7 @@ namespace Kmpleete
                     .advance = static_cast<unsigned int>(_freetypeFace->glyph->advance.x)
                 };
 
-                _fontCharacters[codepoint] = character;
+                _textCharacters[codepoint] = character;
                 offsetX += bitmap.width + 1;
             }
 
@@ -140,11 +140,11 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, FontVerticesBuffer& textBuffer, float scale, 
+        void FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
                                             const Math::Point2F& viewportMin, const Math::Size2F& viewportSize) const
         {
-            const auto fontCharIter = _fontCharacters.find(c);
-            if (fontCharIter == _fontCharacters.cend())
+            const auto fontCharIter = _textCharacters.find(c);
+            if (fontCharIter == _textCharacters.cend())
             {
                 return;
             }
