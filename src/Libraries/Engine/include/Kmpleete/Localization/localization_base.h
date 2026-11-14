@@ -76,6 +76,7 @@ namespace Kmpleete
         struct KMP_API PluralityFormDispatcher
         {
             KMP_NODISCARD virtual PluralityForm GetPluralityForm(int count) const noexcept = 0;
+            KMP_NODISCARD virtual const Vector<Pair<int, PluralityForm>>& GetPluralityDistinctCounts() const noexcept = 0;
         };
         //--------------------------------------------------------------------------
 
@@ -83,6 +84,7 @@ namespace Kmpleete
         struct KMP_API PluralityFormDispatcherEn : public PluralityFormDispatcher
         {
             KMP_NODISCARD PluralityForm GetPluralityForm(int count) const noexcept override;
+            KMP_NODISCARD const Vector<Pair<int, PluralityForm>>& GetPluralityDistinctCounts() const noexcept override;
         };
         //--------------------------------------------------------------------------
 
@@ -90,6 +92,7 @@ namespace Kmpleete
         struct KMP_API PluralityFormDispatcherRu : public PluralityFormDispatcher
         {
             KMP_NODISCARD PluralityForm GetPluralityForm(int count) const noexcept override;
+            KMP_NODISCARD const Vector<Pair<int, PluralityForm>>& GetPluralityDistinctCounts() const noexcept override;
         };
         //--------------------------------------------------------------------------
 

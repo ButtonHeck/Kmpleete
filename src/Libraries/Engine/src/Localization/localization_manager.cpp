@@ -149,7 +149,12 @@ namespace Kmpleete
             const auto sourceSingularSid = ToStringID(KMP_SID_PARAM(sourceSingular));
             const auto sourcePluralSid = ToStringID(KMP_SID_PARAM(sourcePlural));
             const auto& pluralityDispatcher = GetPluralityDispatcher(_currentLocale);
-            _library->Add(domainSid, sourceSingularSid, sourcePluralSid, pluralityDispatcher.GetPluralityForm(count), translation);
+            const auto& pluralityCounts = pluralityDispatcher.GetPluralityDistinctCounts();
+            for (const auto& [distinctCount, pluralityForm] : pluralityCounts)
+            {
+                const auto distinctTranslation = Functions::Translate(domain, sourceSingular, sourcePlural, distinctCount);
+                _library->Add(domainSid, sourceSingularSid, sourcePluralSid, pluralityForm, distinctTranslation);
+            }
 
             return translation;
         }}
@@ -180,7 +185,12 @@ namespace Kmpleete
             const auto sourcePluralSid = ToStringID(KMP_SID_PARAM(sourcePlural));
             const auto contextSid = ToStringID(KMP_SID_PARAM(context));
             const auto& pluralityDispatcher = GetPluralityDispatcher(_currentLocale);
-            _library->Add(domainSid, sourceSingularSid, sourcePluralSid, pluralityDispatcher.GetPluralityForm(count), contextSid, translation);
+            const auto& pluralityCounts = pluralityDispatcher.GetPluralityDistinctCounts();
+            for (const auto& [distinctCount, pluralityForm] : pluralityCounts)
+            {
+                const auto distinctTranslation = Functions::TranslateCtx(domain, sourceSingular, sourcePlural, distinctCount, context);
+                _library->Add(domainSid, sourceSingularSid, sourcePluralSid, pluralityForm, contextSid, distinctTranslation);
+            }
 
             return translation;
         }}

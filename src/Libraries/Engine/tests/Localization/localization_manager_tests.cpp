@@ -751,9 +751,7 @@ TEST_CASE("Localization manager dictionaries without context plural", "[localiza
     TranslationStr appleStr11;
     TranslationStr appleStr21;
 
-    // create only two forms for russian
     REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 1));
-    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 5));
 
     REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
     REQUIRE(Utils::Utf8ToNarrow(appleStr0) == "0 €блок");
@@ -785,27 +783,16 @@ TEST_CASE("Localization manager dictionaries without context plural", "[localiza
     REQUIRE_NOTHROW(appleStr21 = Localization::Functions::Format(appleStrUnformatted, 21));
     REQUIRE(Utils::Utf8ToNarrow(appleStr21) == "21 €блоко");
 
-    // try first plural form that not added
-    REQUIRE_NOTHROW(appleStr2 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 2));
-    REQUIRE(appleStr2.empty());
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 2));
-    REQUIRE_NOTHROW(appleStr2 = Localization::Functions::Format(appleStrUnformatted, 2));
-    REQUIRE(appleStr2.empty());
-
-    // add first plural russian
-    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 2));
-
-    // try first plural russian form again
     REQUIRE_NOTHROW(appleStr2 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 2));
     REQUIRE(Utils::Utf8ToNarrow(appleStr2) == "2 €блока");
     REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 2));
     REQUIRE_NOTHROW(appleStr2 = Localization::Functions::Format(appleStrUnformatted, 2));
     REQUIRE(Utils::Utf8ToNarrow(appleStr2) == "2 €блока");
+
 
     // try with english locale
     REQUIRE_NOTHROW(localizationManager.SetLocale(LocaleEnUTF8Keyword));
     REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 1));
-    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 5));
 
     REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
     REQUIRE(appleStr0 == "0 apples");
@@ -858,7 +845,6 @@ TEST_CASE("Localization manager dictionaries with context plural", "[localizatio
 
     // create only two forms for russian
     REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "{1} context", "{1} contexts", 1, "Plural context"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "{1} context", "{1} contexts", 5, "Plural context"));
 
     // test with invalid context
     REQUIRE_NOTHROW(contextStr0 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 0, "CTX"_sid));
@@ -892,17 +878,6 @@ TEST_CASE("Localization manager dictionaries with context plural", "[localizatio
     REQUIRE_NOTHROW(contextStr5 = Localization::Functions::Format(contextStrUnformatted, 5));
     REQUIRE(Utils::Utf8ToNarrow(contextStr5) == "5 контекстов");
 
-    // try valid context but non-added form
-    REQUIRE_NOTHROW(contextStr2 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 2, "Plural context"_sid));
-    REQUIRE(contextStr2.empty());
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 2, "Plural context"_sid));
-    REQUIRE_NOTHROW(contextStr2 = Localization::Functions::Format(contextStrUnformatted, 2));
-    REQUIRE(contextStr2.empty());
-
-    // add other russian form
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "{1} context", "{1} contexts", 2, "Plural context"));
-
-    // try valid context with first russian plural form again
     REQUIRE_NOTHROW(contextStr2 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 2, "Plural context"_sid));
     REQUIRE(Utils::Utf8ToNarrow(contextStr2) == "2 контекста");
     REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 2, "Plural context"_sid));

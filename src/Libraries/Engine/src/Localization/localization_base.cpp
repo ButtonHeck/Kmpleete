@@ -11,6 +11,17 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+        const Vector<Pair<int, PluralityForm>>& PluralityFormDispatcherEn::GetPluralityDistinctCounts() const noexcept
+        {
+            static Vector<Pair<int, PluralityForm>> counts{{
+                { 0, PluralityFormPlural1 },
+                { 1, PluralityFormSingular }
+            }};
+            return counts;
+        }
+        //--------------------------------------------------------------------------
+
+
         PluralityForm PluralityFormDispatcherRu::GetPluralityForm(int count) const noexcept
         {
             if ((count % 10 == 1) && (count % 100 != 11))
@@ -27,6 +38,18 @@ namespace Kmpleete
             }
         }
         //--------------------------------------------------------------------------
+
+        const Vector<Pair<int, PluralityForm>>& PluralityFormDispatcherRu::GetPluralityDistinctCounts() const noexcept
+        {
+            static Vector<Pair<int, PluralityForm>> counts{{
+                { 0, PluralityFormPlural2 },
+                { 1, PluralityFormSingular },
+                { 2, PluralityFormPlural1 }
+            }};
+            return counts;
+        }
+        //--------------------------------------------------------------------------
+
 
         const PluralityFormDispatcher& GetPluralityDispatcher(const LocaleStr& localeStr) noexcept
         {
