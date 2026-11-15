@@ -127,13 +127,13 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        TranslationStr LocalizationManager::Translate(const DomainStr& domain, const SourceStr& source) KMP_PROFILING(ProfileLevelImportantVerbose)
+        TranslationStr LocalizationManager::Translate(const DomainStr& domain, const SourceStr& source, const SourceStrSID& sourceStoreSid /*= 0ULL*/) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
 
             const auto translation = Functions::Translate(domain, source);
             const auto domainSid = ToStringID(KMP_SID_PARAM(domain));
-            const auto sourceSid = ToStringID(KMP_SID_PARAM(source));
+            const auto sourceSid = sourceStoreSid == 0ULL ? ToStringID(KMP_SID_PARAM(source)) : sourceStoreSid;
             _library->Add(domainSid, sourceSid, translation);
 
             return translation;

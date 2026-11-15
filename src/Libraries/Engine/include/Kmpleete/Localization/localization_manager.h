@@ -66,7 +66,7 @@ namespace Kmpleete
             void SaveSettings(SettingsDocument& settings) const;
             void LoadSettings(SettingsDocument& settings);
 
-            TranslationStr Translate(const DomainStr& domain, const SourceStr& source);
+            TranslationStr Translate(const DomainStr& domain, const SourceStr& source, const SourceStrSID& sourceStoreSid = 0ULL);
             TranslationStr Translate(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count);
             TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& source, const ContextStr& context);
             TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const ContextStr& context);
