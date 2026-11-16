@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-06-09 17:34+0300\n"
+"POT-Creation-Date: 2026-11-16 10:55+0300\n"
 "PO-Revision-Date: 2025-02-17 08:22+0300\n"
 "Last-Translator: U-DESKTOP-002D5DN\\sound <EMAIL@ADDRESS>\n"
 "Language-Team: English\n"
@@ -17,92 +17,86 @@ msgstr ""
 "Language: en_US\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:249
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:255
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:260
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:269
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:278
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:349
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:544
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:558
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:939
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:260
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:266
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:271
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:280
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:289
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:358
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:551
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:565
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:916
 msgid "Yes"
 msgstr "Yes"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:262
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:271
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:280
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:350
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:545
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:559
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:273
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:282
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:291
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:359
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:552
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:566
 msgid "No"
 msgstr "No"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:264
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:273
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:282
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:351
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:560
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:275
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:284
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:293
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:360
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:567
 msgid "Untranslated"
 msgstr ""
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:299
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:305
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:310
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:319
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:328
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:425
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:597
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:612
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:636
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:963
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:309
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:315
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:320
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:329
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:338
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:433
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:603
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:618
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:642
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:940
 msgctxt "Verb"
 msgid "Open"
 msgstr "Open"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:312
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:321
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:330
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:426
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:598
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:637
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:322
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:331
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:340
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:434
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:604
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:643
 msgctxt "Adjective"
 msgid "Open"
 msgstr "Open"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:314
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:323
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:332
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:427
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:599
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:638
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:324
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:333
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:342
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:435
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:605
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:644
 msgctxt "Some context"
 msgid "Untranslated"
 msgstr ""
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:686
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:687
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:688
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:709
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:710
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:711
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:751
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:752
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:792
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:803
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:804
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:945
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:946
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:947
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:691
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:692
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:693
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:714
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:715
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:716
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:754
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:795
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:922
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:923
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:924
 msgid "{1} apple"
 msgid_plural "{1} apples"
 msgstr[0] "{1} apple"
 msgstr[1] "{1} apples"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:857
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:858
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:900
-#: D:/workspace/My/Kmplete/Kmplete/src/Engine/tests/Localization\localization_manager_tests.cpp:971
+#: D:/workspace/My/Kmplete/Kmplete/src/Libraries/Engine/tests/Localization\localization_manager_tests.cpp:847
 msgctxt "Plural context"
 msgid "{1} context"
 msgid_plural "{1} contexts"

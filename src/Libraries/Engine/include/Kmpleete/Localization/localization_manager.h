@@ -67,23 +67,18 @@ namespace Kmpleete
             void LoadSettings(SettingsDocument& settings);
 
             TranslationStr Translate(const DomainStr& domain, const SourceStr& source, const SourceStrSID& sourceStoreSid = 0ULL);
-            TranslationStr Translate(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count);
-            TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& source, const ContextStr& context);
-            TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const ContextStr& context);
+            TranslationStr Translate(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const SourceStrSID& sourceStoreSid);
+            TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& source, const ContextStr& context, const SourceStrSID& sourceStoreSid);
+            TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const ContextStr& context, const SourceStrSID& sourceStoreSid);
 
             KMP_NODISCARD const TranslationStr& Translation(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const;
-            KMP_NODISCARD const TranslationStr& Translation(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                            const SourceStrSID& sourceSidPlural, int count) const;
-            KMP_NODISCARD TranslationStr TranslationFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                              const SourceStrSID& sourceSidPlural, int count) const;
-            KMP_NODISCARD const TranslationStr& TranslationCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                               const SourceStrSID& sourceSidPlural, int count, const ContextStrSID& contextSid) const;
-            KMP_NODISCARD TranslationStr TranslationCtxFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                                 const SourceStrSID& sourceSidPlural, int count, const ContextStrSID& contextSid) const;
-            KMP_NODISCARD const TranslationStr& TranslationCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const ContextStrSID& contextSid) const;
+            KMP_NODISCARD const TranslationStr& TranslationPlural(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const;
+            KMP_NODISCARD TranslationStr TranslationPluralFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const;
+            KMP_NODISCARD const TranslationStr& TranslationCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const;
+            KMP_NODISCARD const TranslationStr& TranslationPluralCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const;
+            KMP_NODISCARD TranslationStr TranslationPluralCtxFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const;
             KMP_NODISCARD const TranslationStr& TranslationOrFallback(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& fallback) const;
-            KMP_NODISCARD const TranslationStr& TranslationCtxOrFallback(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, 
-                                                                         const ContextStrSID& contextSid, const TranslationStr& fallback) const;
+            KMP_NODISCARD const TranslationStr& TranslationCtxOrFallback(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& fallback) const;
 
             KMP_NODISCARD TranslationStr Translation(const DomainStr& domain, const SourceStr& source, const LocaleStr& localeString);
             KMP_NODISCARD TranslationStr Translation(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const LocaleStr& localeString);

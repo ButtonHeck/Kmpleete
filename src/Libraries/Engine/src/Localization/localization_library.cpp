@@ -84,6 +84,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         void LocalizationLibrary::Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
@@ -98,8 +99,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void LocalizationLibrary::Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, 
-                                      PluralityForm pluralityForm, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
+        void LocalizationLibrary::AddPlural(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
             if (dictionaryIter != _dictionaryMap.cend())
@@ -107,13 +107,13 @@ namespace Kmpleete
                 auto& dictionary = dictionaryIter->second;
                 if (dictionary)
                 {
-                    dictionary->Add(sourceSidSingular, sourceSidPlural, pluralityForm, translation);
+                    dictionary->AddPlural(sourceSid, pluralityForm, translation);
                 }
             }
         }}
         //--------------------------------------------------------------------------
 
-        void LocalizationLibrary::Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const ContextStrSID& contextSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
+        void LocalizationLibrary::AddCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
             if (dictionaryIter != _dictionaryMap.cend())
@@ -121,14 +121,13 @@ namespace Kmpleete
                 auto& dictionary = dictionaryIter->second;
                 if (dictionary)
                 {
-                    dictionary->Add(sourceSid, contextSid, translation);
+                    dictionary->AddCtx(sourceSid, translation);
                 }
             }
         }}
         //--------------------------------------------------------------------------
 
-        void LocalizationLibrary::Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, 
-                                      PluralityForm pluralityForm, const ContextStrSID& contextSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
+        void LocalizationLibrary::AddPluralCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm, const TranslationStr& translation) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
             if (dictionaryIter != _dictionaryMap.cend())
@@ -136,11 +135,12 @@ namespace Kmpleete
                 auto& dictionary = dictionaryIter->second;
                 if (dictionary)
                 {
-                    dictionary->Add(sourceSidSingular, sourceSidPlural, pluralityForm, contextSid, translation);
+                    dictionary->AddPluralCtx(sourceSid, pluralityForm, translation);
                 }
             }
         }}
         //--------------------------------------------------------------------------
+
 
         const TranslationStr& LocalizationLibrary::Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const KMP_PROFILING(ProfileLevelMinorVerbose)
         {
@@ -158,8 +158,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationLibrary::Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                       const SourceStrSID& sourceSidPlural, PluralityForm pluralityForm) const KMP_PROFILING(ProfileLevelMinorVerbose)
+        const TranslationStr& LocalizationLibrary::GetPlural(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm) const KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
             if (dictionaryIter != _dictionaryMap.cend())
@@ -167,7 +166,7 @@ namespace Kmpleete
                 auto& dictionary = dictionaryIter->second;
                 if (dictionary)
                 {
-                    return dictionary->Get(sourceSidSingular, sourceSidPlural, pluralityForm);
+                    return dictionary->GetPlural(sourceSid, pluralityForm);
                 }
             }
 
@@ -175,7 +174,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationLibrary::Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const ContextStrSID& contextSid) const KMP_PROFILING(ProfileLevelMinorVerbose)
+        const TranslationStr& LocalizationLibrary::GetCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
             if (dictionaryIter != _dictionaryMap.cend())
@@ -183,7 +182,7 @@ namespace Kmpleete
                 auto& dictionary = dictionaryIter->second;
                 if (dictionary)
                 {
-                    return dictionary->Get(sourceSid, contextSid);
+                    return dictionary->GetCtx(sourceSid);
                 }
             }
 
@@ -191,8 +190,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationLibrary::Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, 
-                                                       PluralityForm pluralityForm, const ContextStrSID& contextSid) const KMP_PROFILING(ProfileLevelMinorVerbose)
+        const TranslationStr& LocalizationLibrary::GetPluralCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm) const KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             const auto dictionaryIter = _dictionaryMap.find(domainSid);
             if (dictionaryIter != _dictionaryMap.cend())
@@ -200,7 +198,7 @@ namespace Kmpleete
                 auto& dictionary = dictionaryIter->second;
                 if (dictionary)
                 {
-                    return dictionary->Get(sourceSidSingular, sourceSidPlural, pluralityForm, contextSid);
+                    return dictionary->GetPluralCtx(sourceSid, pluralityForm);
                 }
             }
 

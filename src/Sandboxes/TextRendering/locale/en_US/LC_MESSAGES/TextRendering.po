@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-04 11:51+0300\n"
+"POT-Creation-Date: 2026-11-16 10:56+0300\n"
 "PO-Revision-Date: 2026-08-04 11:35+0300\n"
 "Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: English\n"
@@ -16,10 +16,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:162
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:345
 msgid "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 msgstr "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:163
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:346
 msgid "0123456789!@#$%^&*()'~`,./<>+-_=;:?"
 msgstr "0123456789!@#$%^&*()'~`,./<>+-_=;:?"

@@ -430,90 +430,90 @@ TEST_CASE("Localization manager Translation functions with context singular", "[
     REQUIRE(ok);
 
     // add existing translations with existing context
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context"));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb", "OpenVerb"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective", "OpenAdjective"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context", "UntranslatedSomeContext"_sid));
 
     // check existing translations with existing context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Verb"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVerb"_sid));
     REQUIRE(Utils::Utf8ToNarrow(openVerbStr) == "ќткрыть");
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Adjective"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenAdjective"_sid));
     REQUIRE(Utils::Utf8ToNarrow(openAdjStr) == "ќткрытый");
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "Untranslated"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UntranslatedSomeContext"_sid));
     REQUIRE(untranslatedStr == "Untranslated");
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "Unknown"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "Unknown_SomeContext"_sid));
     REQUIRE(unknownStr.empty());
 
     // check for invalid domain
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(123, "Open"_sid, "Verb"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(123, "OpenVerb"_sid));
     REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(123, "Open"_sid, "Adjective"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(123, "OpenAdjective"_sid));
     REQUIRE(openAdjStr.empty());
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(123, "Untranslated"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(123, "UntranslatedSomeContext"_sid));
     REQUIRE(untranslatedStr.empty());
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(123, "Unknown"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(123, "Unknown_SomeContext"_sid));
     REQUIRE(unknownStr.empty());
 
     // check with unknown context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "FAILURE"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenFAILURE"_sid));
     REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "FAILURE"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenFAILURE"_sid));
     REQUIRE(openAdjStr.empty());
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "Untranslated"_sid, "FAILURE"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UntranslatedFAILURE"_sid));
     REQUIRE(untranslatedStr.empty());
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "Unknown"_sid, "FAILURE"_sid));
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "UnknownFAILURE"_sid));
     REQUIRE(unknownStr.empty());
 
     // check with valid context and with valid sources
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN"_sid, "Verb"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN_Verb"_sid));
     REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN"_sid, "Adjective"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN_Adjective"_sid));
     REQUIRE(openAdjStr.empty());
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UNTRANSLATED"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UNTRANSLATED_Some context"_sid));
     REQUIRE(untranslatedStr.empty());
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "UNKNOWN"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "UNKNOWN_Some context"_sid));
     REQUIRE(unknownStr.empty());
 
     // check TranslationCtxOrFallback with valid sources and valid contexts
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(Utils::Utf8ToNarrow(openVerbStr) == "ќткрыть");
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "Adjective"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenAdjective"_sid, "FALLBACK"));
     REQUIRE(Utils::Utf8ToNarrow(openAdjStr) == "ќткрытый");
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Untranslated"_sid, "Some context"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "UntranslatedSomeContext"_sid, "FALLBACK"));
     REQUIRE(untranslatedStr == "Untranslated");
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Unknown"_sid, "Some context"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Unknown_Some context"_sid, "FALLBACK"));
     REQUIRE(unknownStr == "FALLBACK");
 
     // check TranslationCtxOrFallback with invalid sources/contexts
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "FAILURE"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open_FAILURE"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPEN"_sid, "Adjective"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPEN_Adjective"_sid, "FALLBACK"));
     REQUIRE(openAdjStr == "FALLBACK");
 
     // check TranslationCtxOrFallback with invalid domain
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "Open"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(123, "Untranslated"_sid, "Some context"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(123, "UntranslatedSomeContext"_sid, "FALLBACK"));
     REQUIRE(untranslatedStr == "FALLBACK");
 
     // check TranslationCtx with all entries valid but without domain
     REQUIRE_NOTHROW(localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Verb"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVerb"_sid));
     REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Adjective"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenAdjective"_sid));
     REQUIRE(openAdjStr.empty());
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "Untranslated"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UntranslatedSomeContext"_sid));
     REQUIRE(untranslatedStr.empty());
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "Unknown"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "Unknown_Some context"_sid));
     REQUIRE(unknownStr.empty());
 
     // check TranslationCtxOrFallback with all entries valid but without domain
     REQUIRE_NOTHROW(localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "Adjective"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenAdjective"_sid, "FALLBACK"));
     REQUIRE(openAdjStr == "FALLBACK");
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Untranslated"_sid, "Some context"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "UntranslatedSomeContext"_sid, "FALLBACK"));
     REQUIRE(untranslatedStr == "FALLBACK");
 }
 //--------------------------------------------------------------------------
@@ -600,29 +600,29 @@ TEST_CASE("Localization manager dictionaries with context singular", "[localizat
     TranslationStr untranslatedStr;
     TranslationStr unknownStr;
 
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context"));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb", "OpenVerb"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective", "OpenAdjective"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context", "UntranslatedSome context"_sid));
 
     // try TranslationCtx valid sources or invalid context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "VERB"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVERB"_sid));
     REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN"_sid, "Verb"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPENVerb"_sid));
     REQUIRE(openVerbStr.empty());
 
     // try TranslationCtx invalid sources and invalid context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN"_sid, "VERB"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPENVERB"_sid));
     REQUIRE(openVerbStr.empty());
 
     // try TranslationCtx valid sources and context but invalid domain
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx("123", "Open", "Verb"));
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(123, "Open"_sid, "Verb"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx("123", "Open", "Verb", "OpenVerb"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(123, "OpenVerb"_sid));
     REQUIRE(openVerbStr.empty());
 
     // try TranslationCtx all valid
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Verb"_sid));
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Adjective"_sid));
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "Untranslated"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVerb"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenAdjective"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UntranslatedSome context"_sid));
     REQUIRE(Utils::Utf8ToNarrow(openVerbStr) == "ќткрыть");
     REQUIRE(Utils::Utf8ToNarrow(openAdjStr) == "ќткрытый");
     REQUIRE(untranslatedStr == "Untranslated");
@@ -630,39 +630,39 @@ TEST_CASE("Localization manager dictionaries with context singular", "[localizat
     // try TranslationCtx after remove "Tests" domain
     REQUIRE_NOTHROW(ok = localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE(ok);
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Verb"_sid));
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "Open"_sid, "Adjective"_sid));
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "Untranslated"_sid, "Some context"_sid));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVerb"_sid));
+    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenAdjective"_sid));
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UntranslatedSome context"_sid));
     REQUIRE(openVerbStr.empty());
     REQUIRE(openAdjStr.empty());
     REQUIRE(untranslatedStr.empty());
 
     REQUIRE_NOTHROW(ok = localizationManager.AddMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE(ok);
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective"));
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context"));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb", "OpenVerb"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective", "OpenAdjective"_sid));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context", "UntranslatedSome context"_sid));
 
     // try TranslationCtxOrFallback invalid sources or invalid context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPEN"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPENVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
 
     // try TranslationCtxOrFallback invalid source and context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPEN"_sid, "VERB"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPENVERB"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
 
     // try TranslationCtxOrFallback invalid domain
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "Open"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
 
     // try TranslationCtxOrFallback all valid
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE_FALSE(openVerbStr == "FALLBACK");
 
     // try TranslationCtxOrFallback after remove "Tests" domain
     REQUIRE_NOTHROW(ok = localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE(ok);
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open"_sid, "Verb"_sid, "FALLBACK"));
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
 }
 //--------------------------------------------------------------------------
@@ -751,64 +751,64 @@ TEST_CASE("Localization manager dictionaries without context plural", "[localiza
     TranslationStr appleStr11;
     TranslationStr appleStr21;
 
-    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 1));
+    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 1, "apples"_sid));
 
-    REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
+    REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 0));
     REQUIRE(Utils::Utf8ToNarrow(appleStr0) == "0 €блок");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 0));
     REQUIRE_NOTHROW(appleStr0 = Localization::Functions::Format(appleStrUnformatted, 0));
     REQUIRE(Utils::Utf8ToNarrow(appleStr0) == "0 €блок");
 
-    REQUIRE_NOTHROW(appleStr5 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 5));
+    REQUIRE_NOTHROW(appleStr5 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 5));
     REQUIRE(Utils::Utf8ToNarrow(appleStr5) == "5 €блок");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 5));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 5));
     REQUIRE_NOTHROW(appleStr5 = Localization::Functions::Format(appleStrUnformatted, 5));
     REQUIRE(Utils::Utf8ToNarrow(appleStr5) == "5 €блок");
 
-    REQUIRE_NOTHROW(appleStr11 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 11));
+    REQUIRE_NOTHROW(appleStr11 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 11));
     REQUIRE(Utils::Utf8ToNarrow(appleStr11) == "11 €блок");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 11));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 11));
     REQUIRE_NOTHROW(appleStr11 = Localization::Functions::Format(appleStrUnformatted, 11));
     REQUIRE(Utils::Utf8ToNarrow(appleStr11) == "11 €блок");
 
-    REQUIRE_NOTHROW(appleStr1 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 1));
+    REQUIRE_NOTHROW(appleStr1 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 1));
     REQUIRE(Utils::Utf8ToNarrow(appleStr1) == "1 €блоко");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 1));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 1));
     REQUIRE_NOTHROW(appleStr1 = Localization::Functions::Format(appleStrUnformatted, 1));
     REQUIRE(Utils::Utf8ToNarrow(appleStr1) == "1 €блоко");
 
-    REQUIRE_NOTHROW(appleStr21 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 21));
+    REQUIRE_NOTHROW(appleStr21 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 21));
     REQUIRE(Utils::Utf8ToNarrow(appleStr21) == "21 €блоко");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 21));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 21));
     REQUIRE_NOTHROW(appleStr21 = Localization::Functions::Format(appleStrUnformatted, 21));
     REQUIRE(Utils::Utf8ToNarrow(appleStr21) == "21 €блоко");
 
-    REQUIRE_NOTHROW(appleStr2 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 2));
+    REQUIRE_NOTHROW(appleStr2 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 2));
     REQUIRE(Utils::Utf8ToNarrow(appleStr2) == "2 €блока");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 2));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 2));
     REQUIRE_NOTHROW(appleStr2 = Localization::Functions::Format(appleStrUnformatted, 2));
     REQUIRE(Utils::Utf8ToNarrow(appleStr2) == "2 €блока");
 
 
     // try with english locale
     REQUIRE_NOTHROW(localizationManager.SetLocale(LocaleEnUTF8Keyword));
-    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 1));
+    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, "{1} apple", "{1} apples", 1, "apples"_sid));
 
-    REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
+    REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 0));
     REQUIRE(appleStr0 == "0 apples");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 0));
     REQUIRE_NOTHROW(appleStr0 = Localization::Functions::Format(appleStrUnformatted, 0));
     REQUIRE(appleStr0 == "0 apples");
 
-    REQUIRE_NOTHROW(appleStr1 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 1));
+    REQUIRE_NOTHROW(appleStr1 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 1));
     REQUIRE(appleStr1 == "1 apple");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 1));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 1));
     REQUIRE_NOTHROW(appleStr1 = Localization::Functions::Format(appleStrUnformatted, 1));
     REQUIRE(appleStr1 == "1 apple");
 
-    REQUIRE_NOTHROW(appleStr11 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 11));
+    REQUIRE_NOTHROW(appleStr11 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 11));
     REQUIRE(appleStr11 == "11 apples");
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 11));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 11));
     REQUIRE_NOTHROW(appleStr11 = Localization::Functions::Format(appleStrUnformatted, 11));
     REQUIRE(appleStr11 == "11 apples");
 
@@ -816,9 +816,9 @@ TEST_CASE("Localization manager dictionaries without context plural", "[localiza
     REQUIRE_NOTHROW(ok = localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE(ok);
 
-    REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationFormatted(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
+    REQUIRE_NOTHROW(appleStr0 = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "apples"_sid, 0));
     REQUIRE(appleStr0.empty());
-    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.Translation(SidTrDomainTests, "{1} apple"_sid, "{1} apples"_sid, 0));
+    REQUIRE_NOTHROW(appleStrUnformatted = localizationManager.TranslationPlural(SidTrDomainTests, "apples"_sid, 0));
     REQUIRE_NOTHROW(appleStr0 = Localization::Functions::Format(appleStrUnformatted, 0));
     REQUIRE(appleStr0.empty());
 }
@@ -844,55 +844,55 @@ TEST_CASE("Localization manager dictionaries with context plural", "[localizatio
     TranslationStr contextStr21;
 
     // create only two forms for russian
-    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "{1} context", "{1} contexts", 1, "Plural context"));
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "{1} context", "{1} contexts", 1, "Plural context", "contexts"_sid));
 
     // test with invalid context
-    REQUIRE_NOTHROW(contextStr0 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 0, "CTX"_sid));
+    REQUIRE_NOTHROW(contextStr0 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "CTX"_sid, 0));
     REQUIRE(contextStr0.empty());
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 0, "CTX"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "CTX"_sid, 0));
     REQUIRE_NOTHROW(contextStr0 = Localization::Functions::Format(contextStrUnformatted, 0));
     REQUIRE(contextStr0.empty());
 
-    REQUIRE_NOTHROW(contextStr1 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 1, "CTX"_sid));
+    REQUIRE_NOTHROW(contextStr1 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "CTX"_sid, 1));
     REQUIRE(contextStr1.empty());
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 1, "CTX"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "CTX"_sid, 1));
     REQUIRE_NOTHROW(contextStr1 = Localization::Functions::Format(contextStrUnformatted, 1));
     REQUIRE(contextStr1.empty());
 
     // test with valid context
-    REQUIRE_NOTHROW(contextStr0 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 0, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStr0 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "contexts"_sid, 0));
     REQUIRE(Utils::Utf8ToNarrow(contextStr0) == "0 контекстов");
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 0, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "contexts"_sid, 0));
     REQUIRE_NOTHROW(contextStr0 = Localization::Functions::Format(contextStrUnformatted, 0));
     REQUIRE(Utils::Utf8ToNarrow(contextStr0) == "0 контекстов");
 
-    REQUIRE_NOTHROW(contextStr1 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 1, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStr1 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "contexts"_sid, 1));
     REQUIRE(Utils::Utf8ToNarrow(contextStr1) == "1 контекст");
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 1, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "contexts"_sid, 1));
     REQUIRE_NOTHROW(contextStr1 = Localization::Functions::Format(contextStrUnformatted, 1));
     REQUIRE(Utils::Utf8ToNarrow(contextStr1) == "1 контекст");
 
-    REQUIRE_NOTHROW(contextStr5 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 5, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStr5 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "contexts"_sid, 5));
     REQUIRE(Utils::Utf8ToNarrow(contextStr5) == "5 контекстов");
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 5, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "contexts"_sid, 5));
     REQUIRE_NOTHROW(contextStr5 = Localization::Functions::Format(contextStrUnformatted, 5));
     REQUIRE(Utils::Utf8ToNarrow(contextStr5) == "5 контекстов");
 
-    REQUIRE_NOTHROW(contextStr2 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 2, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStr2 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "contexts"_sid, 2));
     REQUIRE(Utils::Utf8ToNarrow(contextStr2) == "2 контекста");
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 2, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "contexts"_sid, 2));
     REQUIRE_NOTHROW(contextStr2 = Localization::Functions::Format(contextStrUnformatted, 2));
     REQUIRE(Utils::Utf8ToNarrow(contextStr2) == "2 контекста");
 
-    REQUIRE_NOTHROW(contextStr11 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 11, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStr11 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "contexts"_sid, 11));
     REQUIRE(Utils::Utf8ToNarrow(contextStr11) == "11 контекстов");
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 11, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "contexts"_sid, 11));
     REQUIRE_NOTHROW(contextStr11 = Localization::Functions::Format(contextStrUnformatted, 11));
     REQUIRE(Utils::Utf8ToNarrow(contextStr11) == "11 контекстов");
 
-    REQUIRE_NOTHROW(contextStr21 = localizationManager.TranslationCtxFormatted(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 21, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStr21 = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "contexts"_sid, 21));
     REQUIRE(Utils::Utf8ToNarrow(contextStr21) == "21 контекст");
-    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationCtx(SidTrDomainTests, "{1} context"_sid, "{1} contexts"_sid, 21, "Plural context"_sid));
+    REQUIRE_NOTHROW(contextStrUnformatted = localizationManager.TranslationPluralCtx(SidTrDomainTests, "contexts"_sid, 21));
     REQUIRE_NOTHROW(contextStr21 = Localization::Functions::Format(contextStrUnformatted, 21));
     REQUIRE(Utils::Utf8ToNarrow(contextStr21) == "21 контекст");
 }

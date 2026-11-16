@@ -30,6 +30,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+
         void LocalizationDictionary::Add(const SourceStrSID& sourceSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
         {
             if (_translationMap.contains(sourceSid))
@@ -46,18 +47,16 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void LocalizationDictionary::Add(const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, PluralityForm pluralityForm, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
+        void LocalizationDictionary::AddPlural(const SourceStrSID& sourceSid, PluralityForm pluralityForm, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(pluralityForm >= PluralityFormSingular && pluralityForm < PluralityFormCount);
 
-            const PluralSource&& pluralSource = PluralSource{ sourceSidSingular, sourceSidPlural };
-            const auto isPluralSourceAdded = _translationPluralMap.contains(pluralSource);
+            const auto isPluralSourceAdded = _translationPluralMap.contains(sourceSid);
             if (isPluralSourceAdded && 
-                not _translationPluralMap[pluralSource][pluralityForm].empty() &&
-                _translationPluralMap[pluralSource][pluralityForm] != translation)
+                not _translationPluralMap[sourceSid][pluralityForm].empty() &&
+                _translationPluralMap[sourceSid][pluralityForm] != translation)
             {
-                KMP_LOG_WARN("\"{}\" possible duplicate \"{}\"/\"{}\" (plural form \"{}\")",
-                              _domain, sourceSidSingular, sourceSidPlural, static_cast<int>(pluralityForm));
+                KMP_LOG_WARN("\"{}\" possible duplicate \"{}\" (plural form \"{}\")", _domain, sourceSid, static_cast<int>(pluralityForm));
                 return;
             }
 
@@ -65,45 +64,41 @@ namespace Kmpleete
             {
                 PluralTranslations pluralTranslations;
                 pluralTranslations[pluralityForm] = translation;
-                _translationPluralMap.insert(std::make_pair(pluralSource, pluralTranslations));
+                _translationPluralMap.insert(std::make_pair(sourceSid, pluralTranslations));
             }
             else
             {
-                _translationPluralMap[pluralSource][pluralityForm] = translation;
+                _translationPluralMap[sourceSid][pluralityForm] = translation;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void LocalizationDictionary::Add(const SourceStrSID& sourceSid, const ContextStrSID& contextSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
+        void LocalizationDictionary::AddCtx(const SourceStrSID& sourceSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
         {
-            const ContextedSource&& contextedSource = ContextedSource{ sourceSid, contextSid };
-            if (_translationCtxMap.contains(contextedSource))
+            if (_translationCtxMap.contains(sourceSid))
             {
-                if (_translationCtxMap[contextedSource] != translation)
+                if (_translationCtxMap[sourceSid] != translation)
                 {
-                    KMP_LOG_WARN("\"{}\" possible duplicate \"{}\" (context \"{}\")", _domain, sourceSid, contextSid);
+                    KMP_LOG_WARN("\"{}\" possible contexted duplicate \"{}\"", _domain, sourceSid);
                 }
             }
             else
             {
-                _translationCtxMap.insert(std::make_pair(contextedSource, translation));
+                _translationCtxMap.insert(std::make_pair(sourceSid, translation));
             }
         }}
         //--------------------------------------------------------------------------
 
-        void LocalizationDictionary::Add(const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, PluralityForm pluralityForm,
-                                         const ContextStrSID& contextSid, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
+        void LocalizationDictionary::AddPluralCtx(const SourceStrSID& sourceSid, PluralityForm pluralityForm, const TranslationStr& translation) KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(pluralityForm >= PluralityFormSingular && pluralityForm < PluralityFormCount);
 
-            const ContextedPluralSource&& contextedPluralSource = ContextedPluralSource{ sourceSidSingular, sourceSidPlural, contextSid };
-            const auto isContextedPluralSourceAdded = _translationCtxPluralMap.contains(contextedPluralSource);
+            const auto isContextedPluralSourceAdded = _translationCtxPluralMap.contains(sourceSid);
             if (isContextedPluralSourceAdded &&
-                not _translationCtxPluralMap[contextedPluralSource][pluralityForm].empty() &&
-                _translationCtxPluralMap[contextedPluralSource][pluralityForm] != translation)
+                not _translationCtxPluralMap[sourceSid][pluralityForm].empty() &&
+                _translationCtxPluralMap[sourceSid][pluralityForm] != translation)
             {
-                KMP_LOG_WARN("\"{}\" possible duplicate \"{}\"/\"{}\" (context \"{}\" plural form \"{}\")",
-                              _domain, sourceSidSingular, sourceSidPlural, contextSid, static_cast<int>(pluralityForm));
+                KMP_LOG_WARN("\"{}\" possible contexted duplicate \"{}\" (plural form \"{}\")", _domain, sourceSid, static_cast<int>(pluralityForm));
                 return;
             }
 
@@ -111,14 +106,15 @@ namespace Kmpleete
             {
                 PluralTranslations pluralTranslations;
                 pluralTranslations[pluralityForm] = translation;
-                _translationCtxPluralMap.insert(std::make_pair(contextedPluralSource, pluralTranslations));
+                _translationCtxPluralMap.insert(std::make_pair(sourceSid, pluralTranslations));
             }
             else
             {
-                _translationCtxPluralMap[contextedPluralSource][pluralityForm] = translation;
+                _translationCtxPluralMap[sourceSid][pluralityForm] = translation;
             }
         }}
         //--------------------------------------------------------------------------
+
 
         const TranslationStr& LocalizationDictionary::Get(const SourceStrSID& sourceSid) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
@@ -126,26 +122,25 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationDictionary::Get(const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, PluralityForm pluralityForm) KMP_PROFILING(ProfileLevelMinorVerbose)
+        const TranslationStr& LocalizationDictionary::GetPlural(const SourceStrSID& sourceSid, PluralityForm pluralityForm) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             KMP_ASSERT(pluralityForm >= PluralityFormSingular && pluralityForm < PluralityFormCount);
 
-            return _translationPluralMap[PluralSource{ sourceSidSingular, sourceSidPlural }][pluralityForm];
+            return _translationPluralMap[sourceSid][pluralityForm];
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationDictionary::Get(const SourceStrSID& sourceSid, const ContextStrSID& contextSid) KMP_PROFILING(ProfileLevelMinorVerbose)
+        const TranslationStr& LocalizationDictionary::GetCtx(const SourceStrSID& sourceSid) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
-            return _translationCtxMap[ContextedSource{ sourceSid, contextSid }];
+            return _translationCtxMap[sourceSid];
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationDictionary::Get(const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural,
-                                                          PluralityForm pluralityForm, const ContextStrSID& contextSid) KMP_PROFILING(ProfileLevelMinorVerbose)
+        const TranslationStr& LocalizationDictionary::GetPluralCtx(const SourceStrSID& sourceSid, PluralityForm pluralityForm) KMP_PROFILING(ProfileLevelMinorVerbose)
         {
             KMP_ASSERT(pluralityForm >= PluralityFormSingular && pluralityForm < PluralityFormCount);
 
-            return _translationCtxPluralMap[ContextedPluralSource{ sourceSidSingular, sourceSidPlural, contextSid }][pluralityForm];
+            return _translationCtxPluralMap[sourceSid][pluralityForm];
         }}
         //--------------------------------------------------------------------------
     }

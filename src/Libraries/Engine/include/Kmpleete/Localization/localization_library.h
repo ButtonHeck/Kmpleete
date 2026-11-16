@@ -37,18 +37,14 @@ namespace Kmpleete
             KMP_NODISCARD bool RemoveDictionary(const DomainStr& domain) noexcept;
 
             void Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& translation);
-            void Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, 
-                     PluralityForm pluralityForm, const TranslationStr& translation);
-            void Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const ContextStrSID& contextSid, const TranslationStr& translation);
-            void Add(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, const SourceStrSID& sourceSidPlural, 
-                     PluralityForm pluralityForm, const ContextStrSID& contextSid, const TranslationStr& translation);
+            void AddPlural(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm, const TranslationStr& translation);
+            void AddCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& translation);
+            void AddPluralCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm, const TranslationStr& translation);
 
             KMP_NODISCARD const TranslationStr& Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const;
-            KMP_NODISCARD const TranslationStr& Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                    const SourceStrSID& sourceSidPlural, PluralityForm pluralityForm) const;
-            KMP_NODISCARD const TranslationStr& Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const ContextStrSID& contextSid) const;
-            KMP_NODISCARD const TranslationStr& Get(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                    const SourceStrSID& sourceSidPlural, PluralityForm pluralityForm, const ContextStrSID& contextSid) const;
+            KMP_NODISCARD const TranslationStr& GetPlural(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm) const;
+            KMP_NODISCARD const TranslationStr& GetCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const;
+            KMP_NODISCARD const TranslationStr& GetPluralCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, PluralityForm pluralityForm) const;
 
         private:
             LocaleStrSID _currentLocaleSid;

@@ -41,6 +41,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+
         void LocalizationManager::SetLocaleChangeRequest(const LocaleStr& localeString) KMP_PROFILING(ProfileLevelMinor)
         {
             _localeChangeRequest.pending = true;
@@ -60,6 +61,7 @@ namespace Kmpleete
             return true;
         }}
         //--------------------------------------------------------------------------
+
 
         bool LocalizationManager::SetLocale(const LocaleStr& localeString) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
@@ -84,6 +86,7 @@ namespace Kmpleete
             return _currentLocaleSid;
         }
         //--------------------------------------------------------------------------
+
 
         void LocalizationManager::AddMessagesPath(const String& path) KMP_PROFILING(ProfileLevelImportant)
         {
@@ -110,6 +113,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         void LocalizationManager::SaveSettings(SettingsDocument& settings) const KMP_PROFILING(ProfileLevelImportant)
         {
             settings.StartSaveObject(SettingsEntryName);
@@ -127,6 +131,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         TranslationStr LocalizationManager::Translate(const DomainStr& domain, const SourceStr& source, const SourceStrSID& sourceStoreSid /*= 0ULL*/) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
@@ -140,61 +145,55 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        TranslationStr LocalizationManager::Translate(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count) KMP_PROFILING(ProfileLevelImportantVerbose)
+        TranslationStr LocalizationManager::Translate(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const SourceStrSID& sourceStoreSid) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
 
             const auto translation = Functions::Translate(domain, sourceSingular, sourcePlural, count);
             const auto domainSid = ToStringID(KMP_SID_PARAM(domain));
-            const auto sourceSingularSid = ToStringID(KMP_SID_PARAM(sourceSingular));
-            const auto sourcePluralSid = ToStringID(KMP_SID_PARAM(sourcePlural));
             const auto& pluralityDispatcher = GetPluralityDispatcher(_currentLocale);
             const auto& pluralityCounts = pluralityDispatcher.GetPluralityDistinctCounts();
             for (const auto& [distinctCount, pluralityForm] : pluralityCounts)
             {
                 const auto distinctTranslation = Functions::Translate(domain, sourceSingular, sourcePlural, distinctCount);
-                _library->Add(domainSid, sourceSingularSid, sourcePluralSid, pluralityForm, distinctTranslation);
+                _library->AddPlural(domainSid, sourceStoreSid, pluralityForm, distinctTranslation);
             }
 
             return translation;
         }}
         //--------------------------------------------------------------------------
 
-        TranslationStr LocalizationManager::TranslateCtx(const DomainStr& domain, const SourceStr& source, const ContextStr& context) KMP_PROFILING(ProfileLevelImportantVerbose)
+        TranslationStr LocalizationManager::TranslateCtx(const DomainStr& domain, const SourceStr& source, const ContextStr& context, const SourceStrSID& sourceStoreSid) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
 
             const auto translation = Functions::TranslateCtx(domain, source, context);
             const auto domainSid = ToStringID(KMP_SID_PARAM(domain));
-            const auto sourceSid = ToStringID(KMP_SID_PARAM(source));
-            const auto contextSid = ToStringID(KMP_SID_PARAM(context));
-            _library->Add(domainSid, sourceSid, contextSid, translation);
+            _library->AddCtx(domainSid, sourceStoreSid, translation);
 
             return translation;
         }}
         //--------------------------------------------------------------------------
 
         TranslationStr LocalizationManager::TranslateCtx(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, 
-                                                         int count, const ContextStr& context) KMP_PROFILING(ProfileLevelImportantVerbose)
+                                                         int count, const ContextStr& context, const SourceStrSID& sourceStoreSid) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
 
             const auto translation = Functions::TranslateCtx(domain, sourceSingular, sourcePlural, count, context);
             const auto domainSid = ToStringID(KMP_SID_PARAM(domain));
-            const auto sourceSingularSid = ToStringID(KMP_SID_PARAM(sourceSingular));
-            const auto sourcePluralSid = ToStringID(KMP_SID_PARAM(sourcePlural));
-            const auto contextSid = ToStringID(KMP_SID_PARAM(context));
             const auto& pluralityDispatcher = GetPluralityDispatcher(_currentLocale);
             const auto& pluralityCounts = pluralityDispatcher.GetPluralityDistinctCounts();
             for (const auto& [distinctCount, pluralityForm] : pluralityCounts)
             {
                 const auto distinctTranslation = Functions::TranslateCtx(domain, sourceSingular, sourcePlural, distinctCount, context);
-                _library->Add(domainSid, sourceSingularSid, sourcePluralSid, pluralityForm, contextSid, distinctTranslation);
+                _library->AddPluralCtx(domainSid, sourceStoreSid, pluralityForm, distinctTranslation);
             }
 
             return translation;
         }}
         //--------------------------------------------------------------------------
+
 
         const TranslationStr& LocalizationManager::Translation(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
@@ -204,45 +203,41 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationManager::Translation(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                               const SourceStrSID& sourceSidPlural, int count) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        const TranslationStr& LocalizationManager::TranslationPlural(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
 
             const auto& pluralityDispatcher = GetPluralityDispatcher(_currentLocale);
-            return _library->Get(domainSid, sourceSidSingular, sourceSidPlural, pluralityDispatcher.GetPluralityForm(count));
+            return _library->GetPlural(domainSid, sourceSid, pluralityDispatcher.GetPluralityForm(count));
         }}
         //--------------------------------------------------------------------------
 
-        TranslationStr LocalizationManager::TranslationFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                                 const SourceStrSID& sourceSidPlural, int count) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        TranslationStr LocalizationManager::TranslationPluralFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            return Functions::Format(Translation(domainSid, sourceSidSingular, sourceSidPlural, count), count);
+            return Functions::Format(TranslationPlural(domainSid, sourceSid, count), count);
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationManager::TranslationCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                                  const SourceStrSID& sourceSidPlural, int count, const ContextStrSID& contextSid) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        const TranslationStr& LocalizationManager::TranslationCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            KMP_ASSERT(_library);
+
+            return _library->GetCtx(domainSid, sourceSid);
+        }}
+        //--------------------------------------------------------------------------
+
+        const TranslationStr& LocalizationManager::TranslationPluralCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_library);
 
             const auto& pluralityDispatcher = GetPluralityDispatcher(_currentLocale);
-            return _library->Get(domainSid, sourceSidSingular, sourceSidPlural, pluralityDispatcher.GetPluralityForm(count), contextSid);
+            return _library->GetPluralCtx(domainSid, sourceSid, pluralityDispatcher.GetPluralityForm(count));
         }}
         //--------------------------------------------------------------------------
 
-        TranslationStr LocalizationManager::TranslationCtxFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSidSingular, 
-                                                                    const SourceStrSID& sourceSidPlural, int count, const ContextStrSID& contextSid) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        TranslationStr LocalizationManager::TranslationPluralCtxFormatted(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, int count) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            return Functions::Format(TranslationCtx(domainSid, sourceSidSingular, sourceSidPlural, count, contextSid), count);
-        }}
-        //--------------------------------------------------------------------------
-
-        const TranslationStr& LocalizationManager::TranslationCtx(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const ContextStrSID& contextSid) const KMP_PROFILING(ProfileLevelImportantVerbose)
-        {
-            KMP_ASSERT(_library);
-
-            return _library->Get(domainSid, sourceSid, contextSid);
+            return Functions::Format(TranslationPluralCtx(domainSid, sourceSid, count), count);
         }}
         //--------------------------------------------------------------------------
 
@@ -253,13 +248,13 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TranslationStr& LocalizationManager::TranslationCtxOrFallback(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, 
-                                                                            const ContextStrSID& contextSid, const TranslationStr& fallback) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        const TranslationStr& LocalizationManager::TranslationCtxOrFallback(const DomainStrSID& domainSid, const SourceStrSID& sourceSid, const TranslationStr& fallback) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            const auto& translation = TranslationCtx(domainSid, sourceSid, contextSid);
+            const auto& translation = TranslationCtx(domainSid, sourceSid);
             return translation.empty() ? fallback : translation;
         }}
         //--------------------------------------------------------------------------
+
 
         TranslationStr LocalizationManager::Translation(const DomainStr& domain, const SourceStr& source, const LocaleStr& localeString) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
@@ -288,6 +283,7 @@ namespace Kmpleete
             return Functions::Format(translation, count);
         }}
         //--------------------------------------------------------------------------
+
 
         void LocalizationManager::_ImbueLocale() const KMP_PROFILING(ProfileLevelMinor)
         {

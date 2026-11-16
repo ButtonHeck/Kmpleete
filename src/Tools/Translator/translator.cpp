@@ -79,8 +79,11 @@ namespace Kmpleete
                 const auto xgettextCommand = Utils::Concatenate(
                     _parameters.gettextBinaries.xgettextPath,
                     " -j -C -n ",
-                    "-kTranslate:2,2t -kTranslate:2,3,4t ",
-                    "-kTranslateCtx:2,3c,3t -kTranslateCtx:2,3,5c,5t ",
+                    /*single auto id*/      /*single manual id*/    /*plural raw function*/     /*plural manual id*/
+                    "-kTranslate:2,2t       -kTranslate:2,3t        -kTranslate:2,3,4t          -kTranslate:2,3,5t ",
+                    /*single raw function*/ /*single manual id*/                                /*plural manual id*/
+                    "-kTranslateCtx:2,3c,3t -kTranslateCtx:2,3c,4t                              -kTranslateCtx:2,3,5c,6t ",
+
                     "-kTranslateDefer:2,2t -kTranslateDefer:2,3,4t ",
                     "-kTranslateCtxDefer:2,3c,3t -kTranslateCtxDefer:2,3,5c,5t -o ",
                     poTemplateFile,
