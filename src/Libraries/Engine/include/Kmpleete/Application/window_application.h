@@ -5,6 +5,7 @@
 #include "Kmpleete/Application/frame_listener_manager.h"
 #include "Kmpleete/Window/window_backend.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
+#include "Kmpleete/Graphics/Text/text_manager.h"
 #include "Kmpleete/Assets/assets_manager.h"
 #include "Kmpleete/Time/clock.h"
 #include "Kmpleete/Base/nullability.h"
@@ -77,6 +78,7 @@ namespace Kmpleete
         UPtr<Input::InputManager> _inputManager;
         UPtr<Assets::AssetsManager> _assetsManager;
         UPtr<FrameListenerManager> _frameListenerManager;
+        UPtr<Graphics::TextManager> _textManager;
 
     private:
         Time::Clock _frameClock;

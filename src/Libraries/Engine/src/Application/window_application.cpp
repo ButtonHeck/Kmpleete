@@ -31,6 +31,7 @@ namespace Kmpleete
         , _inputManager(nullptr)
         , _assetsManager(nullptr)
         , _frameListenerManager(nullptr)
+        , _textManager(nullptr)
         , _frameClock()
         , _iconifiedFPS(IconifiedFPSMin)
         , _graphicsBackendType(Graphics::GraphicsBackendType::Vulkan)
@@ -130,6 +131,9 @@ namespace Kmpleete
         _frameListenerManager = CreateUPtr<FrameListenerManager>();
         KMP_ASSERT(_frameListenerManager);
 
+        _textManager = CreateUPtr<Graphics::TextManager>(_assetsManager->GetFontAssetManager(), *_localizationManager.get());
+        KMP_ASSERT(_textManager);
+
 #if defined KMP_PROFILE
         _inputManager->MapInputToCallback({ Input::Code::Key_F11, { Input::ButtonPressedValue, Input::Modifier::Alt } }, "switch_profiler_activity"_sid, []() {
             const auto isProfilerActive = Profiler::Get().IsActive();
@@ -143,10 +147,11 @@ namespace Kmpleete
 
     void WindowApplication::_Finalize()
     {
-        KMP_ASSERT(_frameListenerManager && _assetsManager && _inputManager && _graphicsBackend && _windowBackend);
+        KMP_ASSERT(_textManager && _frameListenerManager && _assetsManager && _inputManager && _graphicsBackend && _windowBackend);
 
         _SaveSettings();
 
+        _textManager.reset();
         _frameListenerManager.reset();
         _assetsManager.reset();
         _inputManager.reset();
