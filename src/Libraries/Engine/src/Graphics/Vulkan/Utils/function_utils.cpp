@@ -72,7 +72,7 @@ namespace Kmpleete
             }
             //--------------------------------------------------------------------------
 
-            VkViewport CreateViewport(const Window& window, float x /*= 0.0f*/, float y /*= 0.0f*/, float minDepth /*= 0.0f*/, float maxDepth /*= 1.0f*/)
+            VkViewport CreateViewport(const Window& window, float x /*= 0.0f*/, float y /*= 0.0f*/, float minDepth /*= 0.0f*/, float maxDepth /*= 1.0f*/) noexcept
             {
                 const auto& windowFramebufferSize = window.GetFramebufferSize();
 
@@ -81,6 +81,19 @@ namespace Kmpleete
                     .y = y,
                     .width = float(windowFramebufferSize.x),
                     .height = float(windowFramebufferSize.y),
+                    .minDepth = minDepth,
+                    .maxDepth = maxDepth
+                };
+            }
+            //--------------------------------------------------------------------------
+
+            VkViewport CreateViewport(const Math::Rect2F& rect, float minDepth /*= 0.0f*/, float maxDepth /*= 1.0f*/) noexcept
+            {
+                return VkViewport{
+                    .x = rect.position.x,
+                    .y = rect.position.y,
+                    .width = rect.size.x,
+                    .height = rect.size.y,
                     .minDepth = minDepth,
                     .maxDepth = maxDepth
                 };
