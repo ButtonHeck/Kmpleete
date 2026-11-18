@@ -152,7 +152,10 @@ namespace Kmpleete
             {
                 _physicalDevice->RecreateResources();
                 _logicalDevice->RecreateResources();
+                return;
             }
+
+            KMP_LOG_WARN("recreation is ignored for iconified window");
         }
         //--------------------------------------------------------------------------
 

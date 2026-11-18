@@ -68,7 +68,7 @@ namespace Kmpleete
             const auto fontAssetIter = _fonts.find(fontSid);
             if (fontAssetIter == _fonts.cend())
             {
-                KMP_LOG_ERROR("font '{}' not found", fontSid);
+                KMP_LOG_ERROR("font '{}' not found, default will be returned", fontSid);
                 return *_fonts.at(DefaultFontSID);
             }
 
@@ -83,7 +83,7 @@ namespace Kmpleete
             const auto fontAssetIter = _fonts.find(fontSid);
             if (fontAssetIter == _fonts.cend())
             {
-                KMP_LOG_ERROR("font '{}' not found", fontSid);
+                KMP_LOG_ERROR("font '{}' not found, default will be returned", fontSid);
                 return *_fonts[DefaultFontSID];
             }
 

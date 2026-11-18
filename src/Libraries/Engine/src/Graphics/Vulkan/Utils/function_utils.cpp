@@ -74,7 +74,7 @@ namespace Kmpleete
 
             VkViewport CreateViewport(const Window& window, float x /*= 0.0f*/, float y /*= 0.0f*/, float minDepth /*= 0.0f*/, float maxDepth /*= 1.0f*/)
             {
-                const auto windowFramebufferSize = window.GetFramebufferSize();
+                const auto& windowFramebufferSize = window.GetFramebufferSize();
 
                 return VkViewport{
                     .x = x,
