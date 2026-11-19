@@ -46,6 +46,7 @@ namespace Kmpleete
             virtual ~GraphicsBackend() = default;
 
             KMP_NODISCARD GraphicsBackendType GetType() const noexcept;
+            KMP_NODISCARD const HashMap<StringID, Math::Rect2F>& GetViewports() const noexcept;
             KMP_NODISCARD const Math::Rect2F& GetViewport(const StringID& viewportSid = WindowViewportSID) const noexcept;
             void UpdateViewport(const StringID& viewportSid, const Math::Rect2F& viewport);
 

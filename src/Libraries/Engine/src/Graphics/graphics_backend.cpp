@@ -43,6 +43,12 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+        const HashMap<StringID, Math::Rect2F>& GraphicsBackend::GetViewports() const noexcept
+        {
+            return _viewports;
+        }
+        //--------------------------------------------------------------------------
+
         const Math::Rect2F& GraphicsBackend::GetViewport(const StringID& viewportSid) const noexcept
         {
             KMP_ASSERT(_viewports.contains(WindowViewportSID));
