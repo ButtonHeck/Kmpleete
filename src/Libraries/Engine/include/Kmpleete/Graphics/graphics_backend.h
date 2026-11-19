@@ -11,6 +11,7 @@
 #include "Kmpleete/Graphics/graphics_chain_handler.h"
 #include "Kmpleete/Graphics/texture.h"
 #include "Kmpleete/Assets/assets_interface.h"
+#include "Kmpleete/Math/geometry.h"
 
 
 namespace Kmpleete
@@ -35,6 +36,8 @@ namespace Kmpleete
             static constexpr auto MSAAsamplesStr = "MSAAsamples";
             static constexpr auto VSyncStr = "VSync";
 
+            static constexpr StringID WindowViewportSID = 0ULL;
+
         public:
             KMP_NODISCARD static UPtr<GraphicsBackend> Create(Window& window);
 
@@ -43,6 +46,8 @@ namespace Kmpleete
             virtual ~GraphicsBackend() = default;
 
             KMP_NODISCARD GraphicsBackendType GetType() const noexcept;
+            KMP_NODISCARD const Math::Rect2F& GetViewport(const StringID& viewportSid = WindowViewportSID) const noexcept;
+            void UpdateViewport(const StringID& viewportSid, const Math::Rect2F& viewport);
 
             KMP_NODISCARD virtual const GraphicsSurface& GetGraphicsSurface() const noexcept = 0;
             KMP_NODISCARD virtual const PhysicalDevice& GetPhysicalDevice() const noexcept = 0;
@@ -68,6 +73,7 @@ namespace Kmpleete
         protected:
             Window& _window;
             UPtr<GraphicsChainHandler> _chainHandler;
+            HashMap<StringID, Math::Rect2F> _viewports;
         };
         //--------------------------------------------------------------------------
     }

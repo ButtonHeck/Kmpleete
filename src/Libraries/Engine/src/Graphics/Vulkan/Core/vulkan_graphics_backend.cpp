@@ -152,6 +152,7 @@ namespace Kmpleete
             {
                 _physicalDevice->RecreateResources();
                 _logicalDevice->RecreateResources();
+                _viewports[WindowViewportSID] = _window.GetViewport();
                 return;
             }
 

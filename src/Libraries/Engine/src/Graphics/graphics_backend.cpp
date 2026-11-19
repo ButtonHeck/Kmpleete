@@ -3,6 +3,7 @@
 #include "Kmpleete/Graphics/Vulkan/Core/vulkan_graphics_backend.h"
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Base/exception.h"
+#include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Log/log.h"
 #include "Kmpleete/Profile/profiler.h"
 
@@ -30,12 +31,52 @@ namespace Kmpleete
         GraphicsBackend::GraphicsBackend(Window& window)
             : _window(window)
             , _chainHandler(CreateUPtr<GraphicsChainHandler>())
-        {}
+        {
+            const auto [iterator, hasEmplaced] = _viewports.emplace(WindowViewportSID, _window.GetViewport());
+            KMP_ASSERT(hasEmplaced);
+        }
         //--------------------------------------------------------------------------
 
         GraphicsBackendType GraphicsBackend::GetType() const noexcept
         {
             return _window.GetGraphicsBackendType();
+        }
+        //--------------------------------------------------------------------------
+
+        const Math::Rect2F& GraphicsBackend::GetViewport(const StringID& viewportSid) const noexcept
+        {
+            KMP_ASSERT(_viewports.contains(WindowViewportSID));
+
+            const auto viewportIter = _viewports.find(viewportSid);
+            if (viewportIter != _viewports.cend())
+            {
+                return viewportIter->second;
+            }
+
+            return _viewports.at(WindowViewportSID);
+        }
+        //--------------------------------------------------------------------------
+
+        void GraphicsBackend::UpdateViewport(const StringID& viewportSid, const Math::Rect2F& viewport)
+        {
+            if (viewportSid == WindowViewportSID)
+            {
+                KMP_LOG_WARN("window viewport manual update is forbidden");
+                return;
+            }
+
+            if (_viewports.contains(viewportSid))
+            {
+                _viewports[viewportSid] = viewport;
+            }
+            else
+            {
+                const auto [iterator, hasEmplaced] = _viewports.emplace(viewportSid, viewport);
+                if (not hasEmplaced)
+                {
+                    KMP_LOG_ERROR("failed to add new viewport '{}'", viewportSid);
+                }
+            }
         }
         //--------------------------------------------------------------------------
 
