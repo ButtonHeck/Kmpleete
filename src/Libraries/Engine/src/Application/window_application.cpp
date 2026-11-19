@@ -131,7 +131,7 @@ namespace Kmpleete
         _frameListenerManager = CreateUPtr<FrameListenerManager>();
         KMP_ASSERT(_frameListenerManager);
 
-        _textManager = CreateUPtr<Graphics::TextManager>(_assetsManager->GetFontAssetManager(), *_localizationManager.get());
+        _textManager = CreateUPtr<Graphics::TextManager>(_assetsManager->GetFontAssetManager(), *_localizationManager.get(), _graphicsBackend->GetViewports());
         KMP_ASSERT(_textManager);
 
 #if defined KMP_PROFILE
@@ -162,7 +162,7 @@ namespace Kmpleete
 
     bool WindowApplication::_RunFrameIteration(Window& window) KMP_PROFILING(ProfileLevelAlways)
     {
-        KMP_ASSERT(_frameListenerManager && _graphicsBackend);
+        KMP_ASSERT(_frameListenerManager && _graphicsBackend && _assetsManager && _textManager);
 
         const auto frameTimestep = Math::Clamp(_frameClock.Mark(), 0.0f, 100.0f);
 
@@ -212,7 +212,9 @@ namespace Kmpleete
 
         if (_localizationManager->ProcessLocaleChangeRequest(Localization::LocalizationManager::RequestPasskey{}))
         {
-            _assetsManager->ProcessLocaleChange(_localizationManager->GetLocaleSID());
+            const auto& newLocale = _localizationManager->GetLocaleSID();
+            _assetsManager->ProcessLocaleChange(newLocale);
+            _textManager->ProcessLocaleChange(newLocale);
         }
 
         return true;
