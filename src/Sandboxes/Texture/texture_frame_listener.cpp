@@ -444,7 +444,7 @@ namespace Kmpleete
         renderer.SetStencilWriteMask(VK_StencilFace_Front, 0);
         renderer.SetStencilReference(VK_StencilFace_Front, 0);
 
-        renderer.SetViewportWithCount({ Graphics::VKUtils::CreateViewport(_mainWindow) });
+        renderer.SetViewportWithCount({ Graphics::VKUtils::CreateViewport(_graphicsBackend.GetViewport()) });
         renderer.SetScissorWithCount({ VkRect2D{ .offset = VkOffset2D{ .x = 0, .y = 0 }, .extent = vulkanDevice.GetCurrentExtent() } });
 
         renderer.SetColorWriteEnabled(1, { VK_TRUE });

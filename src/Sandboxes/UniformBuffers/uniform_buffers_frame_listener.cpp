@@ -232,7 +232,7 @@ namespace Kmpleete
         const auto& renderer = vulkanDevice.GetRenderer();
         const auto& vulkanTextureAttachmentManager = vulkanDevice.GetTextureAttachmentManager();
         const auto drawArea = VkRect2D{ VkOffset2D{ .x = 0, .y = 0 }, vulkanDevice.GetCurrentExtent() };
-        const auto viewport = Graphics::VKUtils::CreateViewport(_mainWindow);
+        const auto viewport = Graphics::VKUtils::CreateViewport(_graphicsBackend.GetViewport());
         const auto currentBufferIndex = vulkanGraphicsBackend.GetCurrentBufferIndex();
         const auto& descriptorSetManager = vulkanDevice.GetDescriptorSetManager();
 
