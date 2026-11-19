@@ -10,9 +10,6 @@
 
 namespace Kmpleete
 {
-    class Window;
-
-
     namespace Graphics
     {
         namespace VKUtils
@@ -61,7 +58,6 @@ namespace Kmpleete
             KMP_NODISCARD KMP_API VkExtent3D Extent2Dto3D(const VkExtent2D& extent, UInt32 depth = 1);
             KMP_NODISCARD KMP_API VkExtent2D Extent3Dto2D(const VkExtent3D& extent);
 
-            KMP_NODISCARD KMP_API VkViewport CreateViewport(const Window& window, float x = 0.0f, float y = 0.0f, float minDepth = 0.0f, float maxDepth = 1.0f) noexcept;
             KMP_NODISCARD KMP_API VkViewport CreateViewport(const Math::Rect2F& rect, float minDepth = 0.0f, float maxDepth = 1.0f) noexcept;
         }
     }

@@ -1,7 +1,6 @@
 #include "Kmpleete/Graphics/Vulkan/Utils/function_utils.h"
 #include "Kmpleete/Graphics/Vulkan/Utils/initializers.h"
 #include "Kmpleete/Graphics/Vulkan/Utils/bits_aliases.h"
-#include "Kmpleete/Window/window.h"
 #include "Kmpleete/Profile/profiler.h"
 
 
@@ -68,21 +67,6 @@ namespace Kmpleete
                 return VkExtent2D{
                     .width = extent.width,
                     .height = extent.height
-                };
-            }
-            //--------------------------------------------------------------------------
-
-            VkViewport CreateViewport(const Window& window, float x /*= 0.0f*/, float y /*= 0.0f*/, float minDepth /*= 0.0f*/, float maxDepth /*= 1.0f*/) noexcept
-            {
-                const auto& windowFramebufferSize = window.GetFramebufferSize();
-
-                return VkViewport{
-                    .x = x,
-                    .y = y,
-                    .width = float(windowFramebufferSize.x),
-                    .height = float(windowFramebufferSize.y),
-                    .minDepth = minDepth,
-                    .maxDepth = maxDepth
                 };
             }
             //--------------------------------------------------------------------------
