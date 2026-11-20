@@ -31,6 +31,11 @@ TEST_CASE("Geometry GetCenter 2D tests", "[math][geometry]")
     centerInt = rectInt.GetCenter();
     REQUIRE((centerInt.x == 9 && centerInt.y == 9));
 
+    Rect2I rectInt2 = Rect2I({ 9, 9 }, { 0, 0 });
+    Rect2I rectInt3 = Rect2I({ 9, 9 }, { 100, 100 });
+    REQUIRE(rectInt == rectInt2);
+    REQUIRE(rectInt != rectInt3);
+
 
     Rect2F rectFloat({ 0.0f, 0.0f }, { 10.0f, 10.0f });
     Point2F centerFloat = rectFloat.GetCenter();
@@ -55,6 +60,11 @@ TEST_CASE("Geometry GetCenter 2D tests", "[math][geometry]")
     rectFloat = Rect2F({ 9.0f, 9.0f }, { 0.0f, 0.0f });
     centerFloat = rectFloat.GetCenter();
     REQUIRE((centerFloat.x == 9.0f && centerFloat.y == 9.0f));
+
+    Rect2F rectFloat2 = Rect2F({ 9.0f, 9.0f }, { 0.0f, 0.0f });
+    Rect2F rectFloat3 = Rect2F({ 9.0f, 9.0f }, { 100.0f, 100.0f });
+    REQUIRE(rectFloat == rectFloat2);
+    REQUIRE(rectFloat != rectFloat3);
 }
 
 TEST_CASE("Geometry GetCenter 3D tests", "[math][geometry]")
@@ -85,6 +95,11 @@ TEST_CASE("Geometry GetCenter 3D tests", "[math][geometry]")
     centerInt = rectInt.GetCenter();
     REQUIRE((centerInt.x == 9 && centerInt.y == 9 && centerInt.z == 9));
 
+    Rect3I rectInt2 = Rect3I({ 9, 9, 9 }, { 0, 0, 0 });
+    Rect3I rectInt3 = Rect3I({ 9, 9, 9 }, { 10, 10, 10 });
+    REQUIRE(rectInt == rectInt2);
+    REQUIRE(rectInt != rectInt3);
+
 
     Rect3F rectFloat({ 0.0f, 0.0f, 0.0f }, { 10.0f, 10.0f, 10.0f });
     Point3F centerFloat = rectFloat.GetCenter();
@@ -109,6 +124,11 @@ TEST_CASE("Geometry GetCenter 3D tests", "[math][geometry]")
     rectFloat = Rect3F({ 9.0f, 9.0f, 9.0f }, { 0.0f, 0.0f, 0.0f });
     centerFloat = rectFloat.GetCenter();
     REQUIRE((centerFloat.x == 9.0f && centerFloat.y == 9.0f && centerFloat.z == 9.0f));
+
+    Rect3F rectFloat2 = Rect3F({ 9.0f, 9.0f, 9.0f }, { 0.0f, 0.0f, 0.0f });
+    Rect3F rectFloat3 = Rect3F({ 9.0f, 9.0f, 9.0f }, { 10.0f, 10.0f, 10.0f });
+    REQUIRE(rectFloat == rectFloat2);
+    REQUIRE(rectFloat != rectFloat3);
 }
 //--------------------------------------------------------------------------
 

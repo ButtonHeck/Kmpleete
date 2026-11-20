@@ -84,6 +84,16 @@ namespace Kmpleete
                        (point.y >= minY - offset) && (point.y <= maxY + offset);
             }
 
+            KMP_NODISCARD bool operator==(const Rect2& other) const noexcept
+            {
+                return position == other.position && size == other.size;
+            }
+
+            KMP_NODISCARD bool operator!=(const Rect2& other) const noexcept
+            {
+                return not(*this == other);
+            }
+
             PositionType position;
             SizeType size;
         };
@@ -123,6 +133,16 @@ namespace Kmpleete
                 return (point.x >= minX - offset) && (point.x <= maxX + offset) &&
                        (point.y >= minY - offset) && (point.y <= maxY + offset) &&
                        (point.z >= minZ - offset) && (point.z <= maxZ + offset);
+            }
+
+            KMP_NODISCARD bool operator==(const Rect3& other) const noexcept
+            {
+                return position == other.position && size == other.size;
+            }
+
+            KMP_NODISCARD bool operator!=(const Rect3& other) const noexcept
+            {
+                return not(*this == other);
             }
 
             PositionType position;
