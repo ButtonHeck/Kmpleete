@@ -36,9 +36,9 @@ namespace Kmpleete
             static constexpr auto MSAAsamplesStr = "MSAAsamples";
             static constexpr auto VSyncStr = "VSync";
 
+        public:
             static constexpr StringID WindowViewportSID = 0ULL;
 
-        public:
             KMP_NODISCARD static UPtr<GraphicsBackend> Create(Window& window);
 
         public:

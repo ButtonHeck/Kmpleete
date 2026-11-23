@@ -68,5 +68,13 @@ namespace Kmpleete
             return pluralFormIndexGeneratorEn;
         }
         //--------------------------------------------------------------------------
+
+
+        const TranslationStr& NoTranslation() noexcept
+        {
+            static const auto noTranslation = TranslationStr("");
+            return noTranslation;
+        }
+        //--------------------------------------------------------------------------
     }
 }

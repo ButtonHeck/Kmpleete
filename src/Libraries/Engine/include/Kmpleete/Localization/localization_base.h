@@ -95,5 +95,19 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         KMP_NODISCARD KMP_API const PluralityFormDispatcher& GetPluralityDispatcher(const LocaleStr& localeStr) noexcept;
+
+
+        //! Enumeration of possible "Translation" function forms
+        enum class TranslationFunctionType
+        {
+            Direct,
+            Plural,
+            Contexted,
+            ContextedPlural
+        };
+        //--------------------------------------------------------------------------
+
+
+        KMP_NODISCARD KMP_API const TranslationStr& NoTranslation() noexcept;
     }
 }

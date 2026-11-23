@@ -7,9 +7,6 @@ namespace Kmpleete
 {
     namespace Localization
     {
-        static const auto NoTranslation = TranslationStr("");
-
-
         LocalizationLibrary::LocalizationLibrary() noexcept
             : KMP_PROFILE_CONSTRUCTOR_START_BASE_CLASS()
               _currentLocaleSid(SidTrInvalidLocale)
@@ -154,7 +151,7 @@ namespace Kmpleete
                 }
             }
 
-            return NoTranslation;
+            return NoTranslation();
         }}
         //--------------------------------------------------------------------------
 
@@ -170,7 +167,7 @@ namespace Kmpleete
                 }
             }
 
-            return NoTranslation;
+            return NoTranslation();
         }}
         //--------------------------------------------------------------------------
 
@@ -186,7 +183,7 @@ namespace Kmpleete
                 }
             }
 
-            return NoTranslation;
+            return NoTranslation();
         }}
         //--------------------------------------------------------------------------
 
@@ -202,7 +199,7 @@ namespace Kmpleete
                 }
             }
 
-            return NoTranslation;
+            return NoTranslation();
         }}
         //--------------------------------------------------------------------------
     }
