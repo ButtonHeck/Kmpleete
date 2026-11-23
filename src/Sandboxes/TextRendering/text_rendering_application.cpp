@@ -27,7 +27,8 @@ namespace Kmpleete
 
         _localizationManager->AddMessagesDomain(KMP_TR_DOMAIN_TEXT_RENDERING);
 
-        _mainFrameListener.reset(new TextRenderingFrameListener(*_frameListenerManager.get(), _mainWindow, *_graphicsBackend.get(), *_assetsManager.get(), *_localizationManager.get()));
+        _mainFrameListener.reset(new TextRenderingFrameListener(*_frameListenerManager.get(), _mainWindow, *_graphicsBackend.get(), 
+                                                                *_assetsManager.get(), *_localizationManager.get(), *_textManager.get()));
     }
     //--------------------------------------------------------------------------
 

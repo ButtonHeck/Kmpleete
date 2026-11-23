@@ -4,9 +4,12 @@
 #include "Kmpleete/Base/string_id.h"
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/nullability.h"
+#include "Kmpleete/Base/optional.h"
 #include "Kmpleete/Assets/font_asset_manager.h"
+#include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Localization/localization_manager.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
+#include "Kmpleete/Graphics/graphics_backend.h"
 
 
 namespace Kmpleete
@@ -31,12 +34,14 @@ namespace Kmpleete
             //! Helper struct to store parameters of a text buffer creation
             struct BufferParameters
             {
-                Localization::DomainStrSID domain;
-                Localization::SourceStrSID sourceSid;
-                String viewportSid;
-                Math::ViewportCoordinate viewportCoordinate;
+                Localization::TranslationType translationType;
+                Localization::DomainStrSID translationDomainSid;
+                Localization::SourceStrSID translationSourceSid;
+                Optional<int> translationCount;
                 float scale;
                 float pixelSize;
+                Math::ViewportCoordinate viewportCoordinate;
+                StringID viewportSid = GraphicsBackend::WindowViewportSID;
             };
 
             //! Single text buffer storage struct, each time a text buffer is requested it recreates
@@ -54,6 +59,13 @@ namespace Kmpleete
 
             void SelectFont(const StringID& fontSid);
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
+
+            bool AddTextBuffer(const ClusterID& clusterId, const StringID& bufferId, const BufferParameters& parameters, bool replace = false);
+
+        private:
+            KMP_NODISCARD const Localization::TranslationStr& _FindText(const BufferParameters& parameters);
+            void _AddTextBuffer(HashMap<StringID, BufferEntry>& buffers, const StringID& bufferId, const String& text, 
+                                Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;

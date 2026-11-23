@@ -5,10 +5,12 @@
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
+#include "Kmpleete/Graphics/Text/text_manager.h"
 #include "Kmpleete/ImGui/implementation.h"
 #include "Kmpleete/Event/event_handler_guard.h"
 #include "Kmpleete/Event/window_events.h"
 #include "Kmpleete/Event/application_events.h"
+#include "Kmpleete/Event/graphics_events.h"
 
 
 namespace Kmpleete
@@ -36,7 +38,7 @@ namespace Kmpleete
 
     public:
         TextRenderingFrameListener(FrameListenerManager& frameListenerManager, Window& mainWindow, Graphics::GraphicsBackend& graphicsBackend,
-                                   Assets::AssetsManager& assetsManager, Localization::LocalizationManager& localizationManager);
+                                   Assets::AssetsManager& assetsManager, Localization::LocalizationManager& localizationManager, Graphics::TextManager& textManager);
         ~TextRenderingFrameListener() = default;
 
         void Render() override;
@@ -51,7 +53,7 @@ namespace Kmpleete
         void _RenderImGui();
 
         bool _OnWindowContentScaleEvent(Events::WindowContentScaleEvent& event);
-        bool _OnWindowFramebufferResizeEvent(Events::WindowFramebufferResizeEvent& event);
+        bool _OnGraphicsResourcesRecreateEvent(Events::GraphicsResourcesRecreateEvent& event);
         bool _OnLocaleChangeEvent(Events::LocaleChangeEvent& event);
 
         void _FillDictionary();
@@ -64,12 +66,13 @@ namespace Kmpleete
         Graphics::GraphicsBackend& _graphicsBackend;
         Assets::AssetsManager& _assetsManager;
         Localization::LocalizationManager& _localizationManager;
+        Graphics::TextManager& _textManager;
         UPtr<ImGuiUtils::ImGuiImplementation> _imguiImpl;
         UInt32 _verticesCount;
         HashMap<StringID, Graphics::TextVerticesBuffer> _textBuffers;
 
         Events::EventHandlerGuard<Events::WindowContentScaleEvent> _windowContentScaleHandler;
-        Events::EventHandlerGuard<Events::WindowFramebufferResizeEvent> _windowFramebufferResizeHandler;
+        Events::EventHandlerGuard<Events::GraphicsResourcesRecreateEvent> _graphicsResourcesRecreateHandler;
         Events::EventHandlerGuard<Events::LocaleChangeEvent> _localeChangeHandler;
     };
     //--------------------------------------------------------------------------

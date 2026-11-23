@@ -70,17 +70,18 @@ namespace Kmpleete
 
 
     TextRenderingFrameListener::TextRenderingFrameListener(FrameListenerManager& frameListenerManager, Window& mainWindow, Graphics::GraphicsBackend& graphicsBackend, 
-                                                           Assets::AssetsManager& assetsManager, Localization::LocalizationManager& localizationManager)
+                                                           Assets::AssetsManager& assetsManager, Localization::LocalizationManager& localizationManager, Graphics::TextManager& textManager)
         : FrameListener(frameListenerManager, "main_frame_listener"_sid, 0)
         , _mainWindow(mainWindow)
         , _graphicsBackend(graphicsBackend)
         , _assetsManager(assetsManager)
         , _localizationManager(localizationManager)
+        , _textManager(textManager)
         , _imguiImpl(nullptr)
         , _verticesCount(0)
         , _textBuffers()
         , _windowContentScaleHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnWindowContentScaleEvent))
-        , _windowFramebufferResizeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnWindowFramebufferResizeEvent))
+        , _graphicsResourcesRecreateHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnGraphicsResourcesRecreateEvent))
         , _localeChangeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnLocaleChangeEvent))
     {
         _FillDictionary();
@@ -325,7 +326,7 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    bool TextRenderingFrameListener::_OnWindowFramebufferResizeEvent(Events::WindowFramebufferResizeEvent&)
+    bool TextRenderingFrameListener::_OnGraphicsResourcesRecreateEvent(Events::GraphicsResourcesRecreateEvent&)
     {
         _UpdateTextBuffer(false);
 
@@ -344,6 +345,9 @@ namespace Kmpleete
     {
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "0123456789!@#$%^&*()'~`,./<>+-_=;:?");
+        _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "untranslated");
+        _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "govern");
+        _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "(0 text in parentheses 1)");
     }
     //--------------------------------------------------------------------------
 
@@ -396,27 +400,50 @@ namespace Kmpleete
         const auto alphabetBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAlphabet, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC }, viewportSize, contentScale, 32.0f);
         _verticesCount += UInt32(alphabetBuffer.vertices.size());
         _textBuffers["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid] = alphabetBuffer;
+        _textManager.AddTextBuffer("defaultCluster"_sid, "alphabet"_sid, 
+            { Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, contentScale, 
+              32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
+        );
 
-        const auto untranslated = Utils::NarrowToWide(Utils::Utf8ToNarrow("untranslated"));
-        const auto untranslatedBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, untranslated, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
+        const auto& untranslated = _localizationManager.Translation(TranslationDomain, "untranslated"_sid);
+        const auto wideUntranslated = Utils::NarrowToWide(Utils::Utf8ToNarrow(untranslated));
+        const auto untranslatedBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideUntranslated, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(untranslatedBuffer.vertices.size());
         _textBuffers["untranslated"_sid] = untranslatedBuffer;
+        _textManager.AddTextBuffer("defaultCluster"_sid, "untranslated"_sid,
+            { Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, contentScale,
+              48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+        );
 
-        const auto govern = Utils::NarrowToWide(Utils::Utf8ToNarrow("govern"));
-        const auto governBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, govern, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
+        const auto& govern = _localizationManager.Translation(TranslationDomain, "govern"_sid);
+        const auto wideGovern = Utils::NarrowToWide(Utils::Utf8ToNarrow(govern));
+        const auto governBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideGovern, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(governBuffer.vertices.size());
         _textBuffers["govern"_sid] = governBuffer;
+        _textManager.AddTextBuffer("defaultCluster"_sid, "govern"_sid,
+            { Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, contentScale,
+              48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+        );
 
         const auto& asciiChars = _localizationManager.Translation(TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid);
         const auto wideAsciiChars = Utils::NarrowToWide(Utils::Utf8ToNarrow(asciiChars));
         const auto asciiCharsBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAsciiChars, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(asciiCharsBuffer.vertices.size());
         _textBuffers["0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid] = asciiCharsBuffer;
+        _textManager.AddTextBuffer("defaultCluster"_sid, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid,
+            { Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, contentScale,
+              48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
+        );
 
-        const auto textInParentheses = Utils::NarrowToWide(Utils::Utf8ToNarrow("(0 text in parentheses 1)"));
-        const auto textInParenthesesBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, textInParentheses, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
+        const auto& textInParentheses = _localizationManager.Translation(TranslationDomain, "(0 text in parentheses 1)"_sid);
+        const auto wideTextInParentheses = Utils::NarrowToWide(Utils::Utf8ToNarrow(textInParentheses));
+        const auto textInParenthesesBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideTextInParentheses, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(textInParenthesesBuffer.vertices.size());
         _textBuffers["(0 text in parentheses 1)"_sid] = textInParenthesesBuffer;
+        _textManager.AddTextBuffer("defaultCluster"_sid, "(0 text in parentheses 1)"_sid,
+            { Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, contentScale,
+              48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
+        );
     }
     //--------------------------------------------------------------------------
 }
