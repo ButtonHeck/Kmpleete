@@ -98,7 +98,7 @@ namespace Kmpleete
 
 
         //! Enumeration of possible "Translation" function forms
-        enum class TranslationFunctionType
+        enum class TranslationType
         {
             Direct,
             Plural,

@@ -173,6 +173,7 @@ namespace Kmpleete
             KMP_LOG_INFO("handling window resize...");
             _resizing = false;
             _graphicsBackend->RecreateResources();
+            _frameListenerManager->_DispatchQueuedEventsToFrameListeners();
         }
 
         if (window.ShouldClose())

@@ -7,6 +7,8 @@
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Math/math.h"
+#include "Kmpleete/Event/graphics_events.h"
+#include "Kmpleete/Event/event_queue.h"
 #include "Kmpleete/Base/exception.h"
 #include "Kmpleete/Version/kmpleete_version.h"
 #include "Kmpleete/Log/log.h"
@@ -153,6 +155,8 @@ namespace Kmpleete
                 _physicalDevice->RecreateResources();
                 _logicalDevice->RecreateResources();
                 _viewports[WindowViewportSID] = _window.GetViewport();
+                Events::QueueEvent(CreateUPtr<Events::GraphicsResourcesRecreateEvent>());
+
                 return;
             }
 

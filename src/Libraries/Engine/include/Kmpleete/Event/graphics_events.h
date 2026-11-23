@@ -12,8 +12,10 @@ namespace Kmpleete
     namespace Events
     {
         static constexpr auto MultisamplingChangeEventTypeStr = "MultisamplingChangeEvent";
+        static constexpr auto GraphicsResourcesRecreateEventTypeStr = "GraphicsResourcesRecreateEvent";
 
         static constexpr auto MultisamplingChangeEventTypeID = ToStringID(MultisamplingChangeEventTypeStr);
+        static constexpr auto GraphicsResourcesRecreateEventTypeID = ToStringID(GraphicsResourcesRecreateEventTypeStr);
 
 
         struct GraphicsEvent : public Event
@@ -44,6 +46,15 @@ namespace Kmpleete
 
         private:
             const UInt32 _msaaSamples;
+        };
+        //--------------------------------------------------------------------------
+
+
+        struct GraphicsResourcesRecreateEvent : public GraphicsEvent
+        {
+            EVENT_CLASS_TYPE(GraphicsResourcesRecreateEventTypeStr)
+
+            GraphicsResourcesRecreateEvent() = default;
         };
         //--------------------------------------------------------------------------
     }
