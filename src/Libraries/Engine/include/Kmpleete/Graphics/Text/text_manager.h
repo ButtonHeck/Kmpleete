@@ -78,8 +78,7 @@ namespace Kmpleete
 
             void SelectFont(const StringID& fontSid);
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
-            void Update();
-            void UpdateRenderData(bool forced = false);
+            void Update(bool forced = false);
             KMP_NODISCARD const RenderData& GetRenderData() const noexcept;
 
             bool AddTextBuffer(const StringID& bufferSid, const BufferParameters& parameters, bool replace = false);

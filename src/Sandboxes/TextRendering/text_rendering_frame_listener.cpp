@@ -355,7 +355,7 @@ namespace Kmpleete
         auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
         const auto& vulkanRenderer = vulkanDevice.GetRenderer();
 
-        Vector<Graphics::TextCharacterVertex> vertices = _textManager.GetRenderData().vertices;
+        const auto& vertices = _textManager.GetRenderData().vertices;
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::TextCharacterVertex));
 
         if (create)
@@ -413,7 +413,7 @@ namespace Kmpleete
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetRender("(0 text in parentheses 1)"_sid, true);
-        _textManager.UpdateRenderData(true);
+        _textManager.Update("forced"_true);
     }
     //--------------------------------------------------------------------------
 }

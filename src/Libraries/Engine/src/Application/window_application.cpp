@@ -174,7 +174,7 @@ namespace Kmpleete
             KMP_LOG_INFO("handling window resize...");
             _resizing = false;
             _graphicsBackend->RecreateResources();
-            _textManager->UpdateRenderData("forced"_true);
+            _textManager->Update("forced"_true);
             _frameListenerManager->_DispatchQueuedEventsToFrameListeners();
         }
 

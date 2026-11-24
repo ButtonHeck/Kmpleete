@@ -37,19 +37,13 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::Update()
+        void TextManager::Update(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            if (not _renderData._dirty)
+            if (not _renderData._dirty && not forced)
             {
                 return;
             }
 
-            UpdateRenderData();
-        }
-        //--------------------------------------------------------------------------
-
-        void TextManager::UpdateRenderData(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportant)
-        {
             _renderData._dirty = false;
             _renderData.vertices.clear();
             _renderData.boundingBoxes.clear();
