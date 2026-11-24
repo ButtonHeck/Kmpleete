@@ -78,10 +78,8 @@ namespace Kmpleete
         , _localizationManager(localizationManager)
         , _textManager(textManager)
         , _imguiImpl(nullptr)
-        , _verticesCount(0)
-        , _textBuffers()
         , _windowContentScaleHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnWindowContentScaleEvent))
-        , _graphicsResourcesRecreateHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnGraphicsResourcesRecreateEvent))
+        , _textRenderDataChangeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnTextRenderDataChangeEvent))
         , _localeChangeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnLocaleChangeEvent))
     {
         _FillDictionary();
@@ -94,6 +92,7 @@ namespace Kmpleete
         const auto& vulkanPhysicalDevice = dynamic_cast<const Graphics::VulkanPhysicalDevice&>(_graphicsBackend.GetPhysicalDevice());
         auto& vulkanDevice = dynamic_cast<Graphics::VulkanLogicalDevice&>(_graphicsBackend.GetLogicalDevice());
 
+        _GenerateTextVertices();
         _UpdateTextBuffer(true);
         _InitializeUniformBuffers(vulkanDevice);
         _InitializePipeline(vulkanDevice, vulkanPhysicalDevice.GetVulkanContext());
@@ -257,7 +256,7 @@ namespace Kmpleete
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true)
         });
-        renderer.Draw(_verticesCount, 1, 0, 0);
+        renderer.Draw(UInt32(_textManager.GetRenderData().vertices.size()), 1, 0, 0);
         renderer.EndRendering();
     }
     //--------------------------------------------------------------------------
@@ -283,9 +282,9 @@ namespace Kmpleete
         const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
         const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
 
-        for (const auto& [sid, textBuffer] : _textBuffers)
+        const auto& boundingBoxes = _textManager.GetRenderData().boundingBoxes;
+        for (const auto& boundingBox : boundingBoxes)
         {
-            const auto& boundingBox = textBuffer.boundingBox;
             const auto rectTopLeft = ImVec2{ imguiWindowPos.x + boundingBox.position.x, imguiWindowPos.y + boundingBox.position.y };
             const auto rectBottomRight = ImVec2{ imguiWindowPos.x + boundingBox.position.x + boundingBox.size.x, imguiWindowPos.y + boundingBox.position.y + boundingBox.size.y };
             ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
@@ -326,10 +325,9 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    bool TextRenderingFrameListener::_OnGraphicsResourcesRecreateEvent(Events::GraphicsResourcesRecreateEvent&)
+    bool TextRenderingFrameListener::_OnTextRenderDataChangeEvent(Events::TextRenderDataChangeEvent&)
     {
         _UpdateTextBuffer(false);
-
         return true;
     }
     //--------------------------------------------------------------------------
@@ -357,12 +355,7 @@ namespace Kmpleete
         auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
         const auto& vulkanRenderer = vulkanDevice.GetRenderer();
 
-        _GenerateTextVertices();
-        Vector<Graphics::TextCharacterVertex> vertices;
-        for (const auto& [bufferSid, textBuffer] : _textBuffers)
-        {
-            Utils::AppendVectors(textBuffer.vertices, vertices);
-        }
+        Vector<Graphics::TextCharacterVertex> vertices = _textManager.GetRenderData().vertices;
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::TextCharacterVertex));
 
         if (create)
@@ -389,61 +382,38 @@ namespace Kmpleete
 
     void TextRenderingFrameListener::_GenerateTextVertices()
     {
-        _verticesCount = 0;
-        const auto& defaultFont = _assetsManager.GetFontAssetManager().GetAsset(Assets::FontAssetManager::DefaultFontSID).GetFont();
-        const auto currentLocaleSid = _localizationManager.GetLocaleSID();
-        const auto& viewportSize = _mainWindow.GetFramebufferSize();
         const auto contentScale = _mainWindow.GetContentScale();
 
-        const auto& alphabet = _localizationManager.Translation(TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid);
-        const auto wideAlphabet = Utils::NarrowToWide(Utils::Utf8ToNarrow(alphabet));
-        const auto alphabetBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAlphabet, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC }, viewportSize, contentScale, 32.0f);
-        _verticesCount += UInt32(alphabetBuffer.vertices.size());
-        _textBuffers["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid] = alphabetBuffer;
         _textManager.AddTextBuffer("alphabet"_sid, 
             { Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, contentScale, 
               32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
         );
+        _textManager.SetRender("alphabet"_sid, true);
 
-        const auto& untranslated = _localizationManager.Translation(TranslationDomain, "untranslated"_sid);
-        const auto wideUntranslated = Utils::NarrowToWide(Utils::Utf8ToNarrow(untranslated));
-        const auto untranslatedBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideUntranslated, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
-        _verticesCount += UInt32(untranslatedBuffer.vertices.size());
-        _textBuffers["untranslated"_sid] = untranslatedBuffer;
         _textManager.AddTextBuffer("untranslated"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, contentScale,
               48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
+        _textManager.SetRender("untranslated"_sid, true);
 
-        const auto& govern = _localizationManager.Translation(TranslationDomain, "govern"_sid);
-        const auto wideGovern = Utils::NarrowToWide(Utils::Utf8ToNarrow(govern));
-        const auto governBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideGovern, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
-        _verticesCount += UInt32(governBuffer.vertices.size());
-        _textBuffers["govern"_sid] = governBuffer;
         _textManager.AddTextBuffer("govern"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, contentScale,
               48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
+        _textManager.SetRender("govern"_sid, true);
 
-        const auto& asciiChars = _localizationManager.Translation(TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid);
-        const auto wideAsciiChars = Utils::NarrowToWide(Utils::Utf8ToNarrow(asciiChars));
-        const auto asciiCharsBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAsciiChars, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
-        _verticesCount += UInt32(asciiCharsBuffer.vertices.size());
-        _textBuffers["0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid] = asciiCharsBuffer;
         _textManager.AddTextBuffer("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, contentScale,
               48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
+        _textManager.SetRender("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, true);
 
-        const auto& textInParentheses = _localizationManager.Translation(TranslationDomain, "(0 text in parentheses 1)"_sid);
-        const auto wideTextInParentheses = Utils::NarrowToWide(Utils::Utf8ToNarrow(textInParentheses));
-        const auto textInParenthesesBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideTextInParentheses, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
-        _verticesCount += UInt32(textInParenthesesBuffer.vertices.size());
-        _textBuffers["(0 text in parentheses 1)"_sid] = textInParenthesesBuffer;
         _textManager.AddTextBuffer("(0 text in parentheses 1)"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, contentScale,
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
+        _textManager.SetRender("(0 text in parentheses 1)"_sid, true);
+        _textManager.UpdateRenderData(true);
     }
     //--------------------------------------------------------------------------
 }

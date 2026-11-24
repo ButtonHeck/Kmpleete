@@ -53,7 +53,7 @@ namespace Kmpleete
         void _RenderImGui();
 
         bool _OnWindowContentScaleEvent(Events::WindowContentScaleEvent& event);
-        bool _OnGraphicsResourcesRecreateEvent(Events::GraphicsResourcesRecreateEvent& event);
+        bool _OnTextRenderDataChangeEvent(Events::TextRenderDataChangeEvent& event);
         bool _OnLocaleChangeEvent(Events::LocaleChangeEvent& event);
 
         void _FillDictionary();
@@ -68,11 +68,9 @@ namespace Kmpleete
         Localization::LocalizationManager& _localizationManager;
         Graphics::TextManager& _textManager;
         UPtr<ImGuiUtils::ImGuiImplementation> _imguiImpl;
-        UInt32 _verticesCount;
-        HashMap<StringID, Graphics::TextVerticesBuffer> _textBuffers;
 
         Events::EventHandlerGuard<Events::WindowContentScaleEvent> _windowContentScaleHandler;
-        Events::EventHandlerGuard<Events::GraphicsResourcesRecreateEvent> _graphicsResourcesRecreateHandler;
+        Events::EventHandlerGuard<Events::TextRenderDataChangeEvent> _textRenderDataChangeHandler;
         Events::EventHandlerGuard<Events::LocaleChangeEvent> _localeChangeHandler;
     };
     //--------------------------------------------------------------------------
