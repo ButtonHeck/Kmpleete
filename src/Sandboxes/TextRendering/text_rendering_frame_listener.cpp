@@ -385,34 +385,35 @@ namespace Kmpleete
         const auto contentScale = _mainWindow.GetContentScale();
 
         _textManager.AddTextBuffer("alphabet"_sid, 
-            { Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, contentScale, 
-              32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
+            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, 
+              contentScale, 32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
         );
         _textManager.SetRender("alphabet"_sid, true);
 
         _textManager.AddTextBuffer("untranslated"_sid,
-            { Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, contentScale,
-              48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, 
+              contentScale, 48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetRender("untranslated"_sid, true);
 
         _textManager.AddTextBuffer("govern"_sid,
-            { Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, contentScale,
-              48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, 
+              contentScale, 48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetRender("govern"_sid, true);
 
         _textManager.AddTextBuffer("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid,
-            { Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, contentScale,
-              48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
+            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, 
+              contentScale, 48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetRender("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, true);
 
         _textManager.AddTextBuffer("(0 text in parentheses 1)"_sid,
-            { Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, contentScale,
-              48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
+            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, 
+              contentScale, 48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetRender("(0 text in parentheses 1)"_sid, true);
+
         _textManager.Update("forced"_true);
     }
     //--------------------------------------------------------------------------

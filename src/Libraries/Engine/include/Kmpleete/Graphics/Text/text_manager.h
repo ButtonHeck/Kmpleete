@@ -26,13 +26,11 @@ namespace Kmpleete
             struct State
             {
                 Localization::LocaleStrSID locale = Localization::SidLocaleInvalid;
-                Nullable<const Font*> font = nullptr;
                 bool upToDate = true;
 
                 KMP_NODISCARD inline bool operator==(const State& other) const noexcept
                 {
                     return locale == other.locale && 
-                           font == other.font && 
                            upToDate == other.upToDate;
                 }
 
@@ -45,6 +43,7 @@ namespace Kmpleete
             //! Helper struct to store parameters of a text buffer creation
             struct BufferParameters
             {
+                StringID fontSid;
                 Localization::TranslationType translationType;
                 Localization::DomainStrSID translationDomainSid;
                 Localization::SourceStrSID translationSourceSid;
@@ -79,7 +78,6 @@ namespace Kmpleete
             TextManager(const Assets::FontAssetManager& fontAssetManager, const Localization::LocalizationManager& localizationManager, const HashMap<StringID, Math::Rect2F>& viewports) noexcept;
             ~TextManager() = default;
 
-            void SelectFont(const StringID& fontSid);
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
             void Update(bool forced = false);
             KMP_NODISCARD const RenderData& GetRenderData() const noexcept;

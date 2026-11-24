@@ -19,21 +19,17 @@ namespace Kmpleete
             : _fontAssetManager(fontAssetManager)
             , _localizationManager(localizationManager)
             , _viewports(viewports)
-            , _state({ _localizationManager.GetLocaleSID(), &_fontAssetManager.GetAsset(Assets::FontAssetManager::DefaultFontSID).GetFont() })
-        {
-            KMP_ASSERT(_state.font);
-        }
-        //--------------------------------------------------------------------------
-
-        void TextManager::SelectFont(const StringID& fontSid)
-        {
-            _state.font = &_fontAssetManager.GetAsset(fontSid).GetFont();
-        }
+            , _state({ _localizationManager.GetLocaleSID(), "always_upToDate"_true })
+        {}
         //--------------------------------------------------------------------------
 
         void TextManager::ProcessLocaleChange(const Localization::LocaleStrSID& localeSid)
         {
-            _state.locale = localeSid;
+            if (_state.locale != localeSid)
+            {
+                _state.locale = localeSid;
+                _renderData._dirty = true;
+            }
         }
         //--------------------------------------------------------------------------
 
@@ -79,16 +75,22 @@ namespace Kmpleete
 
         bool TextManager::AddTextBuffer(const StringID& bufferSid, const BufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            const auto* font = _state.font;
-            if (not font)
+            BufferParameters storeParameters = parameters;
+            const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.fontSid);
+            KMP_ASSERT(fontAsset);
+            const auto fontAssetSid = fontAsset->GetStringID();
+            if (fontAssetSid != storeParameters.fontSid)
             {
-                KMP_LOG_ERROR("current font is nullptr");
-                return false;
+                KMP_LOG_WARN("font with sid '{}' not found, default will be used", parameters.fontSid);
+                storeParameters.fontSid = fontAssetSid;
             }
-            const auto viewportIter = _viewports.find(parameters.viewportSid);
+            const auto* font = &fontAsset->GetFont();
+            KMP_ASSERT(font);
+
+            const auto viewportIter = _viewports.find(storeParameters.viewportSid);
             if (viewportIter == _viewports.cend())
             {
-                KMP_LOG_ERROR("viewport '{}' is not found", parameters.viewportSid);
+                KMP_LOG_ERROR("viewport '{}' is not found", storeParameters.viewportSid);
                 return false;
             }
 
@@ -98,23 +100,23 @@ namespace Kmpleete
                 return false;
             }
 
-            const auto& textRaw = _FindText(parameters);
+            const auto& textRaw = _FindText(storeParameters);
             if (textRaw.empty())
             {
                 KMP_LOG_ERROR("failed to find text with given parameters");
                 return false;
             }
 
-            if (parameters.translationType == Localization::TranslationType::Plural ||
-                parameters.translationType == Localization::TranslationType::ContextedPlural)
+            if (storeParameters.translationType == Localization::TranslationType::Plural ||
+                storeParameters.translationType == Localization::TranslationType::ContextedPlural)
             {
-                KMP_ASSERT(parameters.translationCount.has_value());
-                const auto processedText = Localization::Functions::Format(textRaw, parameters.translationCount.value());
-                _AddTextBuffer(bufferSid, processedText, font, viewportIter->second, parameters);
+                KMP_ASSERT(storeParameters.translationCount.has_value());
+                const auto processedText = Localization::Functions::Format(textRaw, storeParameters.translationCount.value());
+                _AddTextBuffer(bufferSid, processedText, font, viewportIter->second, storeParameters);
             }
             else
             {
-                _AddTextBuffer(bufferSid, textRaw, font, viewportIter->second, parameters);
+                _AddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters);
             }
 
             return true;
