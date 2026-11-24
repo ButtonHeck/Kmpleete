@@ -130,7 +130,7 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         void TextManager::_AddTextBuffer(HashMap<StringID, BufferEntry>& buffers, const StringID& bufferId, const String& text, 
-                                         Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
+                                         Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
             const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, parameters.scale, parameters.pixelSize);

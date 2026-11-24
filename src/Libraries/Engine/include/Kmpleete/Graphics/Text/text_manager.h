@@ -29,6 +29,16 @@ namespace Kmpleete
             {
                 Localization::LocaleStrSID locale;
                 Nullable<const Font*> font;
+
+                KMP_NODISCARD inline bool operator==(const State& other) const noexcept
+                {
+                    return locale == other.locale && font == other.font;
+                }
+
+                KMP_NODISCARD inline bool operator!=(const State& other) const noexcept
+                {
+                    return not(*this == other);
+                }
             };
 
             //! Helper struct to store parameters of a text buffer creation
@@ -65,7 +75,7 @@ namespace Kmpleete
         private:
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const BufferParameters& parameters);
             void _AddTextBuffer(HashMap<StringID, BufferEntry>& buffers, const StringID& bufferId, const String& text, 
-                                Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters);
+                                Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) const;
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
