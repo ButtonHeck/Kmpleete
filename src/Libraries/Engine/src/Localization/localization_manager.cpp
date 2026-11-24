@@ -57,8 +57,8 @@ namespace Kmpleete
             }
 
             _localeChangeRequest.pending = false;
-            SetLocale(_localeChangeRequest.newLocale);
-            return true;
+            const auto localeSet = SetLocale(_localeChangeRequest.newLocale);
+            return localeSet;
         }}
         //--------------------------------------------------------------------------
 
