@@ -265,6 +265,7 @@ namespace Kmpleete
             const auto& newLocale = _localizationManager->GetLocaleSID();
             _assetsManager->ProcessLocaleChange(newLocale);
             _textManager->ProcessLocaleChange(newLocale);
+            _frameListenerManager->_DispatchQueuedEventsToFrameListeners();
         }
 
         _textManager->Update();
