@@ -61,18 +61,35 @@ namespace Kmpleete
                 TextVerticesBuffer buffer;
             };
 
+            struct RenderData
+            {
+                HashSet<StringID> bufferSids;
+                Vector<Graphics::TextCharacterVertex> vertices;
+                Vector<Math::Rect2F> boundingBoxes;
+
+            private:
+                friend class TextManager;
+                bool _dirty = false;
+            };
+
         public:
             TextManager(const Assets::FontAssetManager& fontAssetManager, const Localization::LocalizationManager& localizationManager, const HashMap<StringID, Math::Rect2F>& viewports) noexcept;
             ~TextManager() = default;
 
             void SelectFont(const StringID& fontSid);
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
+            void Update();
+            void UpdateRenderData(bool forced = false);
+            KMP_NODISCARD const RenderData& GetRenderData() const noexcept;
 
-            bool AddTextBuffer(const StringID& bufferId, const BufferParameters& parameters, bool replace = false);
+            bool AddTextBuffer(const StringID& bufferSid, const BufferParameters& parameters, bool replace = false);
+            bool RemoveTextBuffer(const StringID& bufferSid);
+
+            void SetRender(const StringID& bufferSid, bool render);
 
         private:
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const BufferParameters& parameters);
-            void _AddTextBuffer(const StringID& bufferId, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters);
+            void _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
@@ -81,6 +98,7 @@ namespace Kmpleete
 
             State _state;
             HashMap<StringID, BufferEntry> _buffers;
+            RenderData _renderData;
         };
         //--------------------------------------------------------------------------
     }

@@ -13,9 +13,11 @@ namespace Kmpleete
     {
         static constexpr auto MultisamplingChangeEventTypeStr = "MultisamplingChangeEvent";
         static constexpr auto GraphicsResourcesRecreateEventTypeStr = "GraphicsResourcesRecreateEvent";
+        static constexpr auto TextRenderDataChangeEventTypeStr = "TextRenderDataChangeEvent";
 
         static constexpr auto MultisamplingChangeEventTypeID = ToStringID(MultisamplingChangeEventTypeStr);
         static constexpr auto GraphicsResourcesRecreateEventTypeID = ToStringID(GraphicsResourcesRecreateEventTypeStr);
+        static constexpr auto TextRenderDataChangeEventTypeID = ToStringID(TextRenderDataChangeEventTypeStr);
 
 
         struct GraphicsEvent : public Event
@@ -55,6 +57,15 @@ namespace Kmpleete
             EVENT_CLASS_TYPE(GraphicsResourcesRecreateEventTypeStr)
 
             GraphicsResourcesRecreateEvent() = default;
+        };
+        //--------------------------------------------------------------------------
+
+
+        struct TextRenderDataChangeEvent : public GraphicsEvent
+        {
+            EVENT_CLASS_TYPE(TextRenderDataChangeEventTypeStr)
+
+            TextRenderDataChangeEvent() = default;
         };
         //--------------------------------------------------------------------------
     }

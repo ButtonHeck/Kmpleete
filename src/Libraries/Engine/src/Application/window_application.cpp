@@ -1,6 +1,7 @@
 #include "Kmpleete/Application/window_application.h"
 #include "Kmpleete/Application/application_context.h"
 #include "Kmpleete/Internal/default_window_icon_data.h"
+#include "Kmpleete/Base/named_bool.h"
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Utils/function_utils.h"
@@ -173,6 +174,7 @@ namespace Kmpleete
             KMP_LOG_INFO("handling window resize...");
             _resizing = false;
             _graphicsBackend->RecreateResources();
+            _textManager->UpdateRenderData("forced"_true);
             _frameListenerManager->_DispatchQueuedEventsToFrameListeners();
         }
 
@@ -217,6 +219,8 @@ namespace Kmpleete
             _assetsManager->ProcessLocaleChange(newLocale);
             _textManager->ProcessLocaleChange(newLocale);
         }
+
+        _textManager->Update();
 
         return true;
     }}

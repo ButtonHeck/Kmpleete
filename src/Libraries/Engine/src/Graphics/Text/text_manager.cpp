@@ -1,8 +1,12 @@
 #include "Kmpleete/Graphics/Text/text_manager.h"
+#include "Kmpleete/Base/named_bool.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Localization/localization_translator.h"
 #include "Kmpleete/Utils/string_utils.h"
+#include "Kmpleete/Utils/vector_utils.h"
+#include "Kmpleete/Event/event_queue.h"
+#include "Kmpleete/Event/graphics_events.h"
 #include "Kmpleete/Log/log.h"
 #include "Kmpleete/Profile/profiler.h"
 
@@ -33,7 +37,53 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        bool TextManager::AddTextBuffer(const StringID& bufferId, const BufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
+        void TextManager::Update()
+        {
+            if (not _renderData._dirty)
+            {
+                return;
+            }
+
+            UpdateRenderData();
+        }
+        //--------------------------------------------------------------------------
+
+        void TextManager::UpdateRenderData(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportant)
+        {
+            _renderData._dirty = false;
+            _renderData.vertices.clear();
+            _renderData.boundingBoxes.clear();
+            _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
+
+            for (const auto& bufferSid : _renderData.bufferSids)
+            {
+                const auto& bufferIter = _buffers.find(bufferSid);
+                if (bufferIter == _buffers.cend())
+                {
+                    continue;
+                }
+
+                auto& bufferEntry = bufferIter->second;
+                if (bufferEntry.state != _state || forced)
+                {
+                    AddTextBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
+                }
+
+                Utils::AppendVectors(bufferEntry.buffer.vertices, _renderData.vertices);
+                _renderData.boundingBoxes.push_back(bufferEntry.buffer.boundingBox);
+            }
+
+            Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
+        }}
+        //--------------------------------------------------------------------------
+
+        const TextManager::RenderData& TextManager::GetRenderData() const noexcept
+        {
+            return _renderData;
+        }
+        //--------------------------------------------------------------------------
+
+        bool TextManager::AddTextBuffer(const StringID& bufferSid, const BufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
             const auto* font = _state.font;
             if (not font)
@@ -48,9 +98,9 @@ namespace Kmpleete
                 return false;
             }
 
-            if (_buffers.contains(bufferId) && not replace)
+            if (_buffers.contains(bufferSid) && not replace)
             {
-                KMP_LOG_WARN("text buffer '{}' already added", bufferId);
+                KMP_LOG_WARN("text buffer '{}' already added", bufferSid);
                 return false;
             }
 
@@ -66,14 +116,43 @@ namespace Kmpleete
             {
                 KMP_ASSERT(parameters.translationCount.has_value());
                 const auto processedText = Localization::Functions::Format(textRaw, parameters.translationCount.value());
-                _AddTextBuffer(bufferId, processedText, font, viewportIter->second, parameters);
+                _AddTextBuffer(bufferSid, processedText, font, viewportIter->second, parameters);
             }
             else
             {
-                _AddTextBuffer(bufferId, textRaw, font, viewportIter->second, parameters);
+                _AddTextBuffer(bufferSid, textRaw, font, viewportIter->second, parameters);
             }
 
             return true;
+        }}
+        //--------------------------------------------------------------------------
+
+        bool TextManager::RemoveTextBuffer(const StringID& bufferSid) KMP_PROFILING(ProfileLevelImportant)
+        {
+            return _buffers.erase(bufferSid) != 0;
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetRender(const StringID& bufferSid, bool render) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (render)
+            {
+                const auto [iter, isAdded] = _renderData.bufferSids.insert(bufferSid);
+                if (isAdded)
+                {
+                    _renderData._dirty = true;
+                }
+            }
+            else
+            {
+                _renderData._dirty |= (_renderData.bufferSids.erase(bufferSid) != 0);
+            }
         }}
         //--------------------------------------------------------------------------
 
@@ -115,11 +194,11 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_AddTextBuffer(const StringID& bufferId, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
             const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, parameters.scale, parameters.pixelSize);
-            _buffers[bufferId] = BufferEntry{ _state, parameters, verticesBuffer };
+            _buffers[bufferSid] = BufferEntry{ _state, parameters, verticesBuffer };
         }}
         //--------------------------------------------------------------------------
     }
