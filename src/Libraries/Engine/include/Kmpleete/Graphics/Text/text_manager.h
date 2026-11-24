@@ -25,12 +25,15 @@ namespace Kmpleete
             //! Helper struct to keep properties snapshot for both manager and contained buffer entries
             struct State
             {
-                Localization::LocaleStrSID locale;
-                Nullable<const Font*> font;
+                Localization::LocaleStrSID locale = Localization::SidLocaleInvalid;
+                Nullable<const Font*> font = nullptr;
+                bool upToDate = true;
 
                 KMP_NODISCARD inline bool operator==(const State& other) const noexcept
                 {
-                    return locale == other.locale && font == other.font;
+                    return locale == other.locale && 
+                           font == other.font && 
+                           upToDate == other.upToDate;
                 }
 
                 KMP_NODISCARD inline bool operator!=(const State& other) const noexcept
