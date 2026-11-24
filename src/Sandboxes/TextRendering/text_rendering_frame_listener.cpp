@@ -400,7 +400,7 @@ namespace Kmpleete
         const auto alphabetBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAlphabet, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC }, viewportSize, contentScale, 32.0f);
         _verticesCount += UInt32(alphabetBuffer.vertices.size());
         _textBuffers["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid] = alphabetBuffer;
-        _textManager.AddTextBuffer("defaultCluster"_sid, "alphabet"_sid, 
+        _textManager.AddTextBuffer("alphabet"_sid, 
             { Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, contentScale, 
               32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
         );
@@ -410,7 +410,7 @@ namespace Kmpleete
         const auto untranslatedBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideUntranslated, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(untranslatedBuffer.vertices.size());
         _textBuffers["untranslated"_sid] = untranslatedBuffer;
-        _textManager.AddTextBuffer("defaultCluster"_sid, "untranslated"_sid,
+        _textManager.AddTextBuffer("untranslated"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, contentScale,
               48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
@@ -420,7 +420,7 @@ namespace Kmpleete
         const auto governBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideGovern, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(governBuffer.vertices.size());
         _textBuffers["govern"_sid] = governBuffer;
-        _textManager.AddTextBuffer("defaultCluster"_sid, "govern"_sid,
+        _textManager.AddTextBuffer("govern"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, contentScale,
               48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
@@ -430,7 +430,7 @@ namespace Kmpleete
         const auto asciiCharsBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideAsciiChars, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(asciiCharsBuffer.vertices.size());
         _textBuffers["0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid] = asciiCharsBuffer;
-        _textManager.AddTextBuffer("defaultCluster"_sid, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid,
+        _textManager.AddTextBuffer("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, contentScale,
               48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
@@ -440,7 +440,7 @@ namespace Kmpleete
         const auto textInParenthesesBuffer = defaultFont.GenerateTextVertices(currentLocaleSid, wideTextInParentheses, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }, viewportSize, contentScale);
         _verticesCount += UInt32(textInParenthesesBuffer.vertices.size());
         _textBuffers["(0 text in parentheses 1)"_sid] = textInParenthesesBuffer;
-        _textManager.AddTextBuffer("defaultCluster"_sid, "(0 text in parentheses 1)"_sid,
+        _textManager.AddTextBuffer("(0 text in parentheses 1)"_sid,
             { Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, contentScale,
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );

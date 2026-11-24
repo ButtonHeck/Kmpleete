@@ -22,8 +22,6 @@ namespace Kmpleete
             KMP_DISABLE_COPY_MOVE(TextManager)
 
         public:
-            using ClusterID = StringID;
-
             //! Helper struct to keep properties snapshot for both manager and contained buffer entries
             struct State
             {
@@ -70,12 +68,11 @@ namespace Kmpleete
             void SelectFont(const StringID& fontSid);
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
 
-            bool AddTextBuffer(const ClusterID& clusterId, const StringID& bufferId, const BufferParameters& parameters, bool replace = false);
+            bool AddTextBuffer(const StringID& bufferId, const BufferParameters& parameters, bool replace = false);
 
         private:
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const BufferParameters& parameters);
-            void _AddTextBuffer(HashMap<StringID, BufferEntry>& buffers, const StringID& bufferId, const String& text, 
-                                Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) const;
+            void _AddTextBuffer(const StringID& bufferId, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
@@ -83,7 +80,7 @@ namespace Kmpleete
             const HashMap<StringID, Math::Rect2F>& _viewports;
 
             State _state;
-            HashMap<ClusterID, HashMap<StringID, BufferEntry>> _buffers;
+            HashMap<StringID, BufferEntry> _buffers;
         };
         //--------------------------------------------------------------------------
     }

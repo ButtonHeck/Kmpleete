@@ -33,21 +33,8 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        bool TextManager::AddTextBuffer(const ClusterID& clusterId, const StringID& bufferId, const BufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
+        bool TextManager::AddTextBuffer(const StringID& bufferId, const BufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            auto buffersIter = _buffers.find(clusterId);
-            if (buffersIter == _buffers.end())
-            {
-                auto [iterator, hasEmplaced] = _buffers.emplace(clusterId, HashMap<StringID, BufferEntry>());
-                if (not hasEmplaced)
-                {
-                    KMP_LOG_ERROR("failed to add text buffer storage for cluster '{}'", clusterId);
-                    return false;
-                }
-
-                buffersIter = iterator;
-            }
-
             const auto* font = _state.font;
             if (not font)
             {
@@ -61,8 +48,7 @@ namespace Kmpleete
                 return false;
             }
 
-            auto& buffers = buffersIter->second;
-            if (buffers.contains(bufferId) && not replace)
+            if (_buffers.contains(bufferId) && not replace)
             {
                 KMP_LOG_WARN("text buffer '{}' already added", bufferId);
                 return false;
@@ -80,11 +66,11 @@ namespace Kmpleete
             {
                 KMP_ASSERT(parameters.translationCount.has_value());
                 const auto processedText = Localization::Functions::Format(textRaw, parameters.translationCount.value());
-                _AddTextBuffer(buffers, bufferId, processedText, font, viewportIter->second, parameters);
+                _AddTextBuffer(bufferId, processedText, font, viewportIter->second, parameters);
             }
             else
             {
-                _AddTextBuffer(buffers, bufferId, textRaw, font, viewportIter->second, parameters);
+                _AddTextBuffer(bufferId, textRaw, font, viewportIter->second, parameters);
             }
 
             return true;
@@ -129,12 +115,11 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_AddTextBuffer(HashMap<StringID, BufferEntry>& buffers, const StringID& bufferId, const String& text, 
-                                         Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_AddTextBuffer(const StringID& bufferId, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
             const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, parameters.scale, parameters.pixelSize);
-            buffers[bufferId] = BufferEntry{ _state, parameters, verticesBuffer };
+            _buffers[bufferId] = BufferEntry{ _state, parameters, verticesBuffer };
         }}
         //--------------------------------------------------------------------------
     }
