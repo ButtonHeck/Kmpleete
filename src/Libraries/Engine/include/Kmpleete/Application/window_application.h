@@ -60,10 +60,23 @@ namespace Kmpleete
         void OnEvent(Events::Event& event);
 
     private:
+        enum class FrameIterationResult
+        {
+            Continue,
+            Exit,
+            Restart
+        };
+
+    private:
         void _Initialize(const WindowApplicationParameters& parameters);
         void _Finalize();
 
-        KMP_NODISCARD bool _RunFrameIteration(Window& window);
+        KMP_NODISCARD FrameIterationResult _RunFrameIteration(Window& window);
+        KMP_NODISCARD FrameIterationResult _RunFrameIterationStart(Window& window, float frameTimestep);
+        KMP_NODISCARD FrameIterationResult _RunFrameIterationUpdate(Window& window, float frameTimestep);
+        KMP_NODISCARD FrameIterationResult _RunFrameIterationRender(Window& window, float frameTimestep);
+        KMP_NODISCARD FrameIterationResult _RunFrameIterationPostUpdate();
+
         void _ProcessEvents(Window& window, float frameTimestep);
         void _IconifiedSleep();
 

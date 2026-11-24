@@ -61,7 +61,7 @@ namespace Kmpleete
 
         while (_running)
         {
-            if (not _RunFrameIteration(mainWindow))
+            if (_RunFrameIteration(mainWindow) == FrameIterationResult::Exit)
             {
                 break;
             }
@@ -161,12 +161,43 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    bool WindowApplication::_RunFrameIteration(Window& window) KMP_PROFILING(ProfileLevelAlways)
+
+    WindowApplication::FrameIterationResult WindowApplication::_RunFrameIteration(Window& window) KMP_PROFILING(ProfileLevelAlways)
     {
         KMP_ASSERT(_frameListenerManager && _graphicsBackend && _assetsManager && _textManager);
 
         const auto frameTimestep = Math::Clamp(_frameClock.Mark(), 0.0f, 100.0f);
 
+        auto result = _RunFrameIterationStart(window, frameTimestep);
+        if (result != FrameIterationResult::Continue)
+        {
+            return result;
+        }
+
+        result = _RunFrameIterationUpdate(window, frameTimestep);
+        if (result != FrameIterationResult::Continue)
+        {
+            return result;
+        }
+
+        result = _RunFrameIterationRender(window, frameTimestep);
+        if (result != FrameIterationResult::Continue)
+        {
+            return result;
+        }
+
+        result = _RunFrameIterationPostUpdate();
+        if (result != FrameIterationResult::Continue)
+        {
+            return result;
+        }
+
+        return FrameIterationResult::Continue;
+    }}
+    //--------------------------------------------------------------------------
+
+    WindowApplication::FrameIterationResult WindowApplication::_RunFrameIterationStart(Window& window, float frameTimestep) KMP_PROFILING(ProfileLevelImportant)
+    {
         _ProcessEvents(window, frameTimestep);
 
         if (_resizing)
@@ -183,7 +214,7 @@ namespace Kmpleete
             if (ConfirmExit())
             {
                 _running = false;
-                return false;
+                return FrameIterationResult::Exit;
             }
             else
             {
@@ -191,11 +222,21 @@ namespace Kmpleete
             }
         }
 
-        const auto mainWindowIsIconified = window.IsIconified();
+        return FrameIterationResult::Continue;
+    }}
+    //--------------------------------------------------------------------------
 
-        _frameListenerManager->_UpdateFrameListeners(frameTimestep, mainWindowIsIconified);
+    WindowApplication::FrameIterationResult WindowApplication::_RunFrameIterationUpdate(Window& window, float frameTimestep) KMP_PROFILING(ProfileLevelImportant)
+    {
+        _frameListenerManager->_UpdateFrameListeners(frameTimestep, window.IsIconified());
 
-        if (mainWindowIsIconified)
+        return FrameIterationResult::Continue;
+    }}
+    //--------------------------------------------------------------------------
+
+    WindowApplication::FrameIterationResult WindowApplication::_RunFrameIterationRender(Window& window, float frameTimestep) KMP_PROFILING(ProfileLevelImportant)
+    {
+        if (window.IsIconified())
         {
             _frameListenerManager->_ProcessFrameListenersCommands();
             _IconifiedSleep();
@@ -205,7 +246,7 @@ namespace Kmpleete
             if (not _graphicsBackend->StartFrame(frameTimestep))
             {
                 _graphicsBackend->RecreateResources();
-                return true;
+                return FrameIterationResult::Restart;
             }
 
             _frameListenerManager->_RenderFrameListeners();
@@ -213,6 +254,12 @@ namespace Kmpleete
             _graphicsBackend->EndFrame();
         }
 
+        return FrameIterationResult::Continue;
+    }}
+    //--------------------------------------------------------------------------
+
+    WindowApplication::FrameIterationResult WindowApplication::_RunFrameIterationPostUpdate() KMP_PROFILING(ProfileLevelImportant)
+    {
         if (_localizationManager->ProcessLocaleChangeRequest(Localization::LocalizationManager::RequestPasskey{}))
         {
             const auto& newLocale = _localizationManager->GetLocaleSID();
@@ -222,9 +269,10 @@ namespace Kmpleete
 
         _textManager->Update();
 
-        return true;
+        return FrameIterationResult::Continue;
     }}
     //--------------------------------------------------------------------------
+
 
     void WindowApplication::_ProcessEvents(Window& window, float frameTimestep) KMP_PROFILING(ProfileLevelImportant)
     {
