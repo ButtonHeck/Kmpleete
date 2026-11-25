@@ -302,7 +302,7 @@ namespace Kmpleete
             const auto imguiScale = ImGui::GetMainViewport()->DpiScale;
             const auto imguiViewportPos = ImGui::GetMainViewport()->WorkPos;
             const auto imguiViewportSize = ImGui::GetMainViewport()->WorkSize;
-            const auto imguiSettingsWindowWidth = 270 * imguiScale;
+            const auto imguiSettingsWindowWidth = 300 * imguiScale;
             const auto imguiSettingsWindowHeight = 300 * imguiScale;
             const auto imguiWindowPos = ImVec2{ imguiViewportPos.x + imguiViewportSize.x - 16 - imguiSettingsWindowWidth, imguiViewportPos.y + 16 };
             ImGui::SetNextWindowPos(imguiWindowPos, ImGuiCond_Always);
@@ -321,6 +321,7 @@ namespace Kmpleete
 
             static auto text1 = true;
             static int text1size = 36;
+            static Math::Point2F text1coord = { -1.0f, -0.9f };
             static auto text2 = true;
             static auto text3 = true;
             static auto text4 = true;
@@ -330,7 +331,7 @@ namespace Kmpleete
                 _textManager.SetRender("text1"_sid, text1);
             }
             ImGui::SameLine();
-            if (ImGui::SliderInt("size1", &text1size, 1, 72))
+            if (ImGui::SliderInt("T1_size", &text1size, 1, 72))
             {
                 _textManager.SetPixelSize("text1"_sid, float(text1size));
             }
@@ -349,6 +350,15 @@ namespace Kmpleete
             if (ImGui::Checkbox("Text 5", &text5))
             {
                 _textManager.SetRender("text5"_sid, text5);
+            }
+
+            if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
+            {
+                _textManager.SetViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+            }
+            if (ImGui::SliderFloat("T1_coordY", &text1coord.y, -1.0f, 1.0f, "%.1f"))
+            {
+                _textManager.SetViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
             }
 
             ImGui::End();
