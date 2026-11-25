@@ -377,11 +377,10 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    bool TextRenderingFrameListener::_OnWindowContentScaleEvent(Events::WindowContentScaleEvent& event)
+    bool TextRenderingFrameListener::_OnWindowContentScaleEvent(Events::WindowContentScaleEvent&)
     {
         _imguiImpl.reset();
         _InitializeImGui();
-        _textManager.SetScale(event.GetScale());
 
         return true;
     }

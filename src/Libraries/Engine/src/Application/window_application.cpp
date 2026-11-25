@@ -77,18 +77,15 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    void WindowApplication::OnEvent(Events::Event& event)
+    void WindowApplication::OnEvent(Events::Event& event) KMP_PROFILING(ProfileLevelImportantVerbose)
     {
         KMP_ASSERT(_inputManager && _frameListenerManager);
 
+        _OnEventInternal(event);
+
         _inputManager->ProcessInputEvents(event);
         _frameListenerManager->_DispatchEventToFrameListeners(event);
-
-        if (event.GetTypeID() == Events::WindowFramebufferResizeEventTypeID)
-        {
-            _resizing = true;
-        }
-    }
+    }}
     //--------------------------------------------------------------------------
 
     void WindowApplication::_Initialize(const WindowApplicationParameters& parameters)
@@ -287,6 +284,22 @@ namespace Kmpleete
 
         _inputManager->PropagateActionEvents();
         _frameListenerManager->_DispatchQueuedEventsToFrameListeners();
+    }}
+    //--------------------------------------------------------------------------
+
+    void WindowApplication::_OnEventInternal(Events::Event& event) KMP_PROFILING(ProfileLevelImportantVerbose)
+    {
+        KMP_ASSERT(_textManager);
+
+        if (event.GetTypeID() == Events::WindowFramebufferResizeEventTypeID)
+        {
+            _resizing = true;
+        }
+        else if (event.GetTypeID() == Events::WindowContentScaleEventTypeID)
+        {
+            const auto& contentScaleEvent = dynamic_cast<Events::WindowContentScaleEvent&>(event);
+            _textManager->SetScale(contentScaleEvent.GetScale());
+        }
     }}
     //--------------------------------------------------------------------------
 

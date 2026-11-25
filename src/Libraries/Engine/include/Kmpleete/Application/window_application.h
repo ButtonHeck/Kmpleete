@@ -78,6 +78,7 @@ namespace Kmpleete
         KMP_NODISCARD FrameIterationResult _RunFrameIterationPostUpdate();
 
         void _ProcessEvents(Window& window, float frameTimestep);
+        void _OnEventInternal(Events::Event& event);
         void _IconifiedSleep();
 
         void _SaveSettings() const;
