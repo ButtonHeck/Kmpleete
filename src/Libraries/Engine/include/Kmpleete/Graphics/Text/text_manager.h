@@ -89,6 +89,7 @@ namespace Kmpleete
 
             void SetRender(const StringID& bufferSid, bool render);
             void SetPixelSize(const StringID& bufferSid, float pixelSize);
+            void SetViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate);
 
         private:
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const BufferParameters& parameters);

@@ -16,6 +16,19 @@ namespace Kmpleete
         {}
         //--------------------------------------------------------------------------
 
+        bool ViewportCoordinate::operator==(const ViewportCoordinate& other) const noexcept
+        {
+            return _coordinate == other._coordinate &&
+                   _mode == other._mode;
+        }
+        //--------------------------------------------------------------------------
+
+        bool ViewportCoordinate::operator!=(const ViewportCoordinate& other) const noexcept
+        {
+            return not(*this == other);
+        }
+        //--------------------------------------------------------------------------
+
         const Point2F& ViewportCoordinate::GetCoordinate() const noexcept
         {
             return _coordinate;

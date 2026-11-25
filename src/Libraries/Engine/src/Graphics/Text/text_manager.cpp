@@ -176,7 +176,34 @@ namespace Kmpleete
                 return;
             }
 
+            if (bufferIter->second.parameters.pixelSize == pixelSize)
+            {
+                return;
+            }
+
             bufferIter->second.parameters.pixelSize = pixelSize;
+            bufferIter->second.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                _renderData._dirty = true;
+            }
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.viewportCoordinate == coordinate)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.viewportCoordinate = coordinate;
             bufferIter->second.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {

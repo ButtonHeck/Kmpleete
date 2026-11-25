@@ -27,6 +27,9 @@ namespace Kmpleete
             ViewportCoordinate(float x, float y, Mode mode) noexcept;
             ViewportCoordinate(const Point2F& coordinate, Mode mode) noexcept;
 
+            KMP_NODISCARD bool operator==(const ViewportCoordinate& other) const noexcept;
+            KMP_NODISCARD bool operator!=(const ViewportCoordinate& other) const noexcept;
+
             KMP_NODISCARD const Point2F& GetCoordinate() const noexcept;
             KMP_NODISCARD Mode GetMode() const noexcept;
             KMP_NODISCARD bool IsInAbsolute() const noexcept;
