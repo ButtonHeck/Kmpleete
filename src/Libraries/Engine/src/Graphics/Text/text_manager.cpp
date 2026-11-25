@@ -152,6 +152,29 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (pixelSize <= 0.0f)
+            {
+                KMP_LOG_ERROR("cannot set pixel size less than 0");
+                return;
+            }
+
+            bufferIter->second.parameters.pixelSize = pixelSize;
+            bufferIter->second.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                _renderData._dirty = true;
+            }
+        }}
+        //--------------------------------------------------------------------------
+
         const Localization::TranslationStr& TextManager::_FindText(const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (parameters.translationType == Localization::TranslationType::Direct)

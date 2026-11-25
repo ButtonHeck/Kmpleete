@@ -34,6 +34,7 @@
 #include "Kmpleete/Assets/assets_manager.h"
 #include "Kmpleete/Assets/font_asset_manager.h"
 #include "Kmpleete/Assets/font_asset.h"
+#include "Kmpleete/Log/log.h"
 
 
 namespace Kmpleete
@@ -271,26 +272,87 @@ namespace Kmpleete
 
         _imguiImpl->NewFrame();
 
-        static constexpr auto applicationWindowFlags =
-            ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
-            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoBackground;
-
-        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos, ImGuiCond_Always);
-        ImGui::Begin("TextRendering window", nullptr, applicationWindowFlags);
-        ImGui::SetWindowSize(ImVec2(float(drawArea.extent.width), float(drawArea.extent.height)));
-        const auto imguiWindowPos = ImGui::GetWindowPos();
-        const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
-        const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
-
-        const auto& boundingBoxes = _textManager.GetRenderData().boundingBoxes;
-        for (const auto& boundingBox : boundingBoxes)
         {
-            const auto rectTopLeft = ImVec2{ imguiWindowPos.x + boundingBox.position.x, imguiWindowPos.y + boundingBox.position.y };
-            const auto rectBottomRight = ImVec2{ imguiWindowPos.x + boundingBox.position.x + boundingBox.size.x, imguiWindowPos.y + boundingBox.position.y + boundingBox.size.y };
-            ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
-            ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
+            static constexpr auto boundingBoxesWindowsFlags =
+                ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
+                ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoBackground;
+
+            ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos, ImGuiCond_Always);
+            ImGui::Begin("TextRendering bounding boxes", nullptr, boundingBoxesWindowsFlags);
+            ImGui::SetWindowSize(ImVec2(float(drawArea.extent.width), float(drawArea.extent.height)));
+            const auto imguiWindowPos = ImGui::GetWindowPos();
+            const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
+            const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
+
+            const auto& boundingBoxes = _textManager.GetRenderData().boundingBoxes;
+            for (const auto& boundingBox : boundingBoxes)
+            {
+                const auto rectTopLeft = ImVec2{ imguiWindowPos.x + boundingBox.position.x, imguiWindowPos.y + boundingBox.position.y };
+                const auto rectBottomRight = ImVec2{ imguiWindowPos.x + boundingBox.position.x + boundingBox.size.x, imguiWindowPos.y + boundingBox.position.y + boundingBox.size.y };
+                ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
+                ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
+            }
+            ImGui::End();
         }
-        ImGui::End();
+        {
+            static constexpr auto controlsWindowFlags =
+                ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
+                ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking;
+
+            const auto imguiScale = ImGui::GetMainViewport()->DpiScale;
+            const auto imguiViewportPos = ImGui::GetMainViewport()->WorkPos;
+            const auto imguiViewportSize = ImGui::GetMainViewport()->WorkSize;
+            const auto imguiSettingsWindowWidth = 270 * imguiScale;
+            const auto imguiSettingsWindowHeight = 300 * imguiScale;
+            const auto imguiWindowPos = ImVec2{ imguiViewportPos.x + imguiViewportSize.x - 16 - imguiSettingsWindowWidth, imguiViewportPos.y + 16 };
+            ImGui::SetNextWindowPos(imguiWindowPos, ImGuiCond_Always);
+            ImGui::Begin("TextRendering controls", nullptr, controlsWindowFlags);
+            ImGui::SetWindowSize(ImVec2(imguiSettingsWindowWidth, imguiSettingsWindowHeight));
+
+            if (ImGui::Button("En"))
+            {
+                _localizationManager.SetLocaleChangeRequest(Localization::LocaleEnUTF8Keyword);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Ru"))
+            {
+                _localizationManager.SetLocaleChangeRequest(Localization::LocaleRuUTF8Keyword);
+            }
+
+            static auto text1 = true;
+            static int text1size = 36;
+            static auto text2 = true;
+            static auto text3 = true;
+            static auto text4 = true;
+            static auto text5 = true;
+            if (ImGui::Checkbox("Text 1", &text1))
+            {
+                _textManager.SetRender("text1"_sid, text1);
+            }
+            ImGui::SameLine();
+            if (ImGui::SliderInt("size1", &text1size, 1, 72))
+            {
+                _textManager.SetPixelSize("text1"_sid, float(text1size));
+            }
+            if (ImGui::Checkbox("Text 2", &text2))
+            {
+                _textManager.SetRender("text2"_sid, text2);
+            }
+            if (ImGui::Checkbox("Text 3", &text3))
+            {
+                _textManager.SetRender("text3"_sid, text3);
+            }
+            if (ImGui::Checkbox("Text 4", &text4))
+            {
+                _textManager.SetRender("text4"_sid, text4);
+            }
+            if (ImGui::Checkbox("Text 5", &text5))
+            {
+                _textManager.SetRender("text5"_sid, text5);
+            }
+
+            ImGui::End();
+        }
 
 
         auto imageBarrierParameters = Graphics::VKPresets::MemoryBarrierParameters_DepthStencil_PrepareWriting;
@@ -335,6 +397,18 @@ namespace Kmpleete
     bool TextRenderingFrameListener::_OnLocaleChangeEvent(Events::LocaleChangeEvent&)
     {
         _FillDictionary();
+
+        auto& vulkanDevice = dynamic_cast<Graphics::VulkanLogicalDevice&>(_graphicsBackend.GetLogicalDevice());
+        const auto& descriptorSetManager = vulkanDevice.GetDescriptorSetManager();
+        const auto& defaultFontAsset = _assetsManager.GetFontAssetManager().GetAsset(Assets::FontAssetManager::DefaultFontSID);
+        const auto currentLocaleSid = _localizationManager.GetLocaleSID();
+        const auto& defaultFontAtlasTexture = defaultFontAsset.GetAtlasTexture(currentLocaleSid);
+
+        descriptorSetManager.SetSampledImageDescriptor(
+            FontDS_SID, 0, "per frame"_true,
+            dynamic_cast<const Graphics::VulkanTexture&>(defaultFontAtlasTexture.value().get()).GetVkImageView(), TextureBindingIndex
+        );
+
         return false;
     }
     //--------------------------------------------------------------------------
@@ -384,35 +458,35 @@ namespace Kmpleete
     {
         const auto contentScale = _mainWindow.GetContentScale();
 
-        _textManager.AddTextBuffer("alphabet"_sid, 
+        _textManager.AddTextBuffer("text1"_sid, 
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, 
               contentScale, 32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
         );
-        _textManager.SetRender("alphabet"_sid, true);
+        _textManager.SetRender("text1"_sid, true);
 
-        _textManager.AddTextBuffer("untranslated"_sid,
+        _textManager.AddTextBuffer("text2"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, 
               contentScale, 48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("untranslated"_sid, true);
+        _textManager.SetRender("text2"_sid, true);
 
-        _textManager.AddTextBuffer("govern"_sid,
+        _textManager.AddTextBuffer("text3"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, 
               contentScale, 48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("govern"_sid, true);
+        _textManager.SetRender("text3"_sid, true);
 
-        _textManager.AddTextBuffer("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid,
+        _textManager.AddTextBuffer("text4"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, 
               contentScale, 48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, true);
+        _textManager.SetRender("text4"_sid, true);
 
-        _textManager.AddTextBuffer("(0 text in parentheses 1)"_sid,
+        _textManager.AddTextBuffer("text5"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, 
               contentScale, 48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("(0 text in parentheses 1)"_sid, true);
+        _textManager.SetRender("text5"_sid, true);
 
         _textManager.Update("forced"_true);
     }

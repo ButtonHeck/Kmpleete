@@ -86,6 +86,7 @@ namespace Kmpleete
             bool RemoveTextBuffer(const StringID& bufferSid);
 
             void SetRender(const StringID& bufferSid, bool render);
+            void SetPixelSize(const StringID& bufferSid, float pixelSize);
 
         private:
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const BufferParameters& parameters);
