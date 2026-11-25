@@ -26,11 +26,13 @@ namespace Kmpleete
             struct State
             {
                 Localization::LocaleStrSID locale = Localization::SidLocaleInvalid;
+                float scale = 1.0f;
                 bool upToDate = true;
 
                 KMP_NODISCARD inline bool operator==(const State& other) const noexcept
                 {
-                    return locale == other.locale && 
+                    return locale == other.locale &&
+                           scale == other.scale &&
                            upToDate == other.upToDate;
                 }
 
@@ -48,7 +50,6 @@ namespace Kmpleete
                 Localization::DomainStrSID translationDomainSid;
                 Localization::SourceStrSID translationSourceSid;
                 Optional<int> translationCount;
-                float scale;
                 float pixelSize;
                 Math::ViewportCoordinate viewportCoordinate;
                 StringID viewportSid = GraphicsBackend::WindowViewportSID;
@@ -79,6 +80,7 @@ namespace Kmpleete
             ~TextManager() = default;
 
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
+            void SetScale(float scale);
             void Update(bool forced = false);
             KMP_NODISCARD const RenderData& GetRenderData() const noexcept;
 

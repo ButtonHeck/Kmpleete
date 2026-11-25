@@ -134,6 +134,7 @@ namespace Kmpleete
 
         _textManager = CreateUPtr<Graphics::TextManager>(_assetsManager->GetFontAssetManager(), *_localizationManager.get(), _graphicsBackend->GetViewports());
         KMP_ASSERT(_textManager);
+        _textManager->SetScale(mainWindow.GetContentScale());
 
 #if defined KMP_PROFILE
         _inputManager->MapInputToCallback({ Input::Code::Key_F11, { Input::ButtonPressedValue, Input::Modifier::Alt } }, "switch_profiler_activity"_sid, []() {

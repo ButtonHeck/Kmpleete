@@ -19,7 +19,7 @@ namespace Kmpleete
             : _fontAssetManager(fontAssetManager)
             , _localizationManager(localizationManager)
             , _viewports(viewports)
-            , _state({ _localizationManager.GetLocaleSID(), "always_upToDate"_true })
+            , _state({ _localizationManager.GetLocaleSID(), 1.0f, "always_upToDate"_true })
         {}
         //--------------------------------------------------------------------------
 
@@ -28,6 +28,16 @@ namespace Kmpleete
             if (_state.locale != localeSid)
             {
                 _state.locale = localeSid;
+                _renderData._dirty = true;
+            }
+        }
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetScale(float scale)
+        {
+            if (_state.scale != scale)
+            {
+                _state.scale = scale;
                 _renderData._dirty = true;
             }
         }
@@ -216,7 +226,7 @@ namespace Kmpleete
         void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
-            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, parameters.scale, parameters.pixelSize);
+            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, _state.scale, parameters.pixelSize);
             _buffers[bufferSid] = BufferEntry{ _state, parameters, verticesBuffer };
         }}
         //--------------------------------------------------------------------------
