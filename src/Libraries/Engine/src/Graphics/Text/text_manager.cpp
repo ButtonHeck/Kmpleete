@@ -212,6 +212,28 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetViewport(const StringID& bufferSid, const StringID& viewportSid) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.viewportSid == viewportSid)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.viewportSid = viewportSid;
+            bufferIter->second.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                _renderData._dirty = true;
+            }
+        }}
+        //--------------------------------------------------------------------------
+
         const Localization::TranslationStr& TextManager::_FindText(const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (parameters.translationType == Localization::TranslationType::Direct)
