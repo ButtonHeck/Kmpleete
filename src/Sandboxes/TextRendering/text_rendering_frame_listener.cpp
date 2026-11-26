@@ -257,7 +257,7 @@ namespace Kmpleete
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true)
         });
-        renderer.Draw(UInt32(_textManager.GetRenderData().vertices.size()), 1, 0, 0);
+        renderer.Draw(UInt32(_textManager.GetTextRenderData().vertices.size()), 1, 0, 0);
         renderer.EndRendering();
     }
     //--------------------------------------------------------------------------
@@ -284,7 +284,7 @@ namespace Kmpleete
             const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
             const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
 
-            const auto& boundingBoxes = _textManager.GetRenderData().boundingBoxes;
+            const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
             for (const auto& boundingBox : boundingBoxes)
             {
                 const auto rectTopLeft = ImVec2{ imguiWindowPos.x + boundingBox.position.x, imguiWindowPos.y + boundingBox.position.y };
@@ -328,37 +328,37 @@ namespace Kmpleete
             static auto text5 = true;
             if (ImGui::Checkbox("Text 1", &text1))
             {
-                _textManager.SetRender("text1"_sid, text1);
+                _textManager.SetBufferRender("text1"_sid, text1);
             }
             ImGui::SameLine();
             if (ImGui::SliderInt("T1_size", &text1size, 1, 72))
             {
-                _textManager.SetPixelSize("text1"_sid, float(text1size));
+                _textManager.SetBufferPixelSize("text1"_sid, float(text1size));
             }
             if (ImGui::Checkbox("Text 2", &text2))
             {
-                _textManager.SetRender("text2"_sid, text2);
+                _textManager.SetBufferRender("text2"_sid, text2);
             }
             if (ImGui::Checkbox("Text 3", &text3))
             {
-                _textManager.SetRender("text3"_sid, text3);
+                _textManager.SetBufferRender("text3"_sid, text3);
             }
             if (ImGui::Checkbox("Text 4", &text4))
             {
-                _textManager.SetRender("text4"_sid, text4);
+                _textManager.SetBufferRender("text4"_sid, text4);
             }
             if (ImGui::Checkbox("Text 5", &text5))
             {
-                _textManager.SetRender("text5"_sid, text5);
+                _textManager.SetBufferRender("text5"_sid, text5);
             }
 
             if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
             {
-                _textManager.SetViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+                _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
             }
             if (ImGui::SliderFloat("T1_coordY", &text1coord.y, -1.0f, 1.0f, "%.1f"))
             {
-                _textManager.SetViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+                _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
             }
 
             ImGui::End();
@@ -438,7 +438,7 @@ namespace Kmpleete
         auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
         const auto& vulkanRenderer = vulkanDevice.GetRenderer();
 
-        const auto& vertices = _textManager.GetRenderData().vertices;
+        const auto& vertices = _textManager.GetTextRenderData().vertices;
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::TextCharacterVertex));
 
         if (create)
@@ -465,35 +465,35 @@ namespace Kmpleete
 
     void TextRenderingFrameListener::_GenerateTextVertices()
     {
-        _textManager.AddTextBuffer("text1"_sid, 
+        _textManager.AddBuffer("text1"_sid, 
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, 
               32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
         );
-        _textManager.SetRender("text1"_sid, true);
+        _textManager.SetBufferRender("text1"_sid, true);
 
-        _textManager.AddTextBuffer("text2"_sid,
+        _textManager.AddBuffer("text2"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, 
               48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("text2"_sid, true);
+        _textManager.SetBufferRender("text2"_sid, true);
 
-        _textManager.AddTextBuffer("text3"_sid,
+        _textManager.AddBuffer("text3"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, 
               48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("text3"_sid, true);
+        _textManager.SetBufferRender("text3"_sid, true);
 
-        _textManager.AddTextBuffer("text4"_sid,
+        _textManager.AddBuffer("text4"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, 
               48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("text4"_sid, true);
+        _textManager.SetBufferRender("text4"_sid, true);
 
-        _textManager.AddTextBuffer("text5"_sid,
+        _textManager.AddBuffer("text5"_sid,
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, 
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetRender("text5"_sid, true);
+        _textManager.SetBufferRender("text5"_sid, true);
 
         _textManager.Update("forced"_true);
     }

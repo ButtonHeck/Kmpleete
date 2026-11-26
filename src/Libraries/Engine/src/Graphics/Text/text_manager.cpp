@@ -66,7 +66,7 @@ namespace Kmpleete
                 auto& bufferEntry = bufferIter->second;
                 if (bufferEntry.state != _state || forced)
                 {
-                    AddTextBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
+                    AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
                 }
 
                 Utils::AppendVectors(bufferEntry.buffer.vertices, _renderData.vertices);
@@ -77,15 +77,15 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const TextManager::RenderData& TextManager::GetRenderData() const noexcept
+        const TextRenderData& TextManager::GetTextRenderData() const noexcept
         {
             return _renderData;
         }
         //--------------------------------------------------------------------------
 
-        bool TextManager::AddTextBuffer(const StringID& bufferSid, const BufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
+        bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            BufferParameters storeParameters = parameters;
+            TextBufferParameters storeParameters = parameters;
             const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.fontSid);
             KMP_ASSERT(fontAsset);
             const auto fontAssetSid = fontAsset->GetStringID();
@@ -133,13 +133,13 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        bool TextManager::RemoveTextBuffer(const StringID& bufferSid) KMP_PROFILING(ProfileLevelImportant)
+        bool TextManager::RemoveBuffer(const StringID& bufferSid) KMP_PROFILING(ProfileLevelImportant)
         {
             return _buffers.erase(bufferSid) != 0;
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::SetRender(const StringID& bufferSid, bool render) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::SetBufferRender(const StringID& bufferSid, bool render) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
             if (bufferIter == _buffers.cend())
@@ -162,7 +162,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::SetPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
+        void TextManager::SetBufferPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
             if (bufferIter == _buffers.cend())
@@ -190,7 +190,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::SetViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate) KMP_PROFILING(ProfileLevelMinor)
+        void TextManager::SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
             if (bufferIter == _buffers.cend())
@@ -212,7 +212,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::SetViewport(const StringID& bufferSid, const StringID& viewportSid) KMP_PROFILING(ProfileLevelMinor)
+        void TextManager::SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
             if (bufferIter == _buffers.cend())
@@ -234,7 +234,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        const Localization::TranslationStr& TextManager::_FindText(const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
+        const Localization::TranslationStr& TextManager::_FindText(const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (parameters.translationType == Localization::TranslationType::Direct)
             {
@@ -272,11 +272,11 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const BufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
             const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, _state.scale, parameters.pixelSize);
-            _buffers[bufferSid] = BufferEntry{ _state, parameters, verticesBuffer };
+            _buffers[bufferSid] = TextBuffer{ _state, parameters, verticesBuffer };
         }}
         //--------------------------------------------------------------------------
     }
