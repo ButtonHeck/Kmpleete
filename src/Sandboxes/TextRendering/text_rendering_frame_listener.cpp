@@ -272,97 +272,84 @@ namespace Kmpleete
 
         _imguiImpl->NewFrame();
 
+        static constexpr auto controlsWindowFlags =
+            ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
+            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking;
+
+        const auto imguiScale = ImGui::GetMainViewport()->DpiScale;
+        const auto imguiViewportPos = ImGui::GetMainViewport()->WorkPos;
+        const auto imguiViewportSize = ImGui::GetMainViewport()->WorkSize;
+        const auto imguiSettingsWindowWidth = 300 * imguiScale;
+        const auto imguiSettingsWindowHeight = 300 * imguiScale;
+        const auto imguiWindowPos = ImVec2{ imguiViewportPos.x + imguiViewportSize.x - 16 - imguiSettingsWindowWidth, imguiViewportPos.y + 16 };
+        ImGui::SetNextWindowPos(imguiWindowPos, ImGuiCond_Always);
+        ImGui::Begin("TextRendering controls", nullptr, controlsWindowFlags);
+        ImGui::SetWindowSize(ImVec2(imguiSettingsWindowWidth, imguiSettingsWindowHeight));
+
+        if (ImGui::Button("En"))
         {
-            static constexpr auto boundingBoxesWindowsFlags =
-                ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
-                ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoBackground;
-
-            ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos, ImGuiCond_Always);
-            ImGui::Begin("TextRendering bounding boxes", nullptr, boundingBoxesWindowsFlags);
-            ImGui::SetWindowSize(ImVec2(float(drawArea.extent.width), float(drawArea.extent.height)));
-            const auto imguiWindowPos = ImGui::GetWindowPos();
-            const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
-            const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
-
-            const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
-            for (const auto& boundingBox : boundingBoxes)
-            {
-                const auto rectTopLeft = ImVec2{ imguiWindowPos.x + boundingBox.position.x, imguiWindowPos.y + boundingBox.position.y };
-                const auto rectBottomRight = ImVec2{ imguiWindowPos.x + boundingBox.position.x + boundingBox.size.x, imguiWindowPos.y + boundingBox.position.y + boundingBox.size.y };
-                ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
-                ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
-            }
-            ImGui::End();
+            _localizationManager.SetLocaleChangeRequest(Localization::LocaleEnUTF8Keyword);
         }
+        ImGui::SameLine();
+        if (ImGui::Button("Ru"))
         {
-            static constexpr auto controlsWindowFlags =
-                ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
-                ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking;
-
-            const auto imguiScale = ImGui::GetMainViewport()->DpiScale;
-            const auto imguiViewportPos = ImGui::GetMainViewport()->WorkPos;
-            const auto imguiViewportSize = ImGui::GetMainViewport()->WorkSize;
-            const auto imguiSettingsWindowWidth = 300 * imguiScale;
-            const auto imguiSettingsWindowHeight = 300 * imguiScale;
-            const auto imguiWindowPos = ImVec2{ imguiViewportPos.x + imguiViewportSize.x - 16 - imguiSettingsWindowWidth, imguiViewportPos.y + 16 };
-            ImGui::SetNextWindowPos(imguiWindowPos, ImGuiCond_Always);
-            ImGui::Begin("TextRendering controls", nullptr, controlsWindowFlags);
-            ImGui::SetWindowSize(ImVec2(imguiSettingsWindowWidth, imguiSettingsWindowHeight));
-
-            if (ImGui::Button("En"))
-            {
-                _localizationManager.SetLocaleChangeRequest(Localization::LocaleEnUTF8Keyword);
-            }
-            ImGui::SameLine();
-            if (ImGui::Button("Ru"))
-            {
-                _localizationManager.SetLocaleChangeRequest(Localization::LocaleRuUTF8Keyword);
-            }
-
-            static auto text1 = true;
-            static int text1size = 36;
-            static Math::Point2F text1coord = { -1.0f, -0.9f };
-            static auto text2 = true;
-            static auto text3 = true;
-            static auto text4 = true;
-            static auto text5 = true;
-            if (ImGui::Checkbox("Text 1", &text1))
-            {
-                _textManager.SetBufferRender("text1"_sid, text1);
-            }
-            ImGui::SameLine();
-            if (ImGui::SliderInt("T1_size", &text1size, 1, 72))
-            {
-                _textManager.SetBufferPixelSize("text1"_sid, float(text1size));
-            }
-            if (ImGui::Checkbox("Text 2", &text2))
-            {
-                _textManager.SetBufferRender("text2"_sid, text2);
-            }
-            if (ImGui::Checkbox("Text 3", &text3))
-            {
-                _textManager.SetBufferRender("text3"_sid, text3);
-            }
-            if (ImGui::Checkbox("Text 4", &text4))
-            {
-                _textManager.SetBufferRender("text4"_sid, text4);
-            }
-            if (ImGui::Checkbox("Text 5", &text5))
-            {
-                _textManager.SetBufferRender("text5"_sid, text5);
-            }
-
-            if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
-            {
-                _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
-            }
-            if (ImGui::SliderFloat("T1_coordY", &text1coord.y, -1.0f, 1.0f, "%.1f"))
-            {
-                _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
-            }
-
-            ImGui::End();
+            _localizationManager.SetLocaleChangeRequest(Localization::LocaleRuUTF8Keyword);
         }
+
+        static auto text1 = true;
+        static int text1size = 36;
+        static Math::Point2F text1coord = { -1.0f, -0.9f };
+        static auto text2 = true;
+        static auto text3 = true;
+        static auto text4 = true;
+        static auto text5 = true;
+        if (ImGui::Checkbox("Text 1", &text1))
+        {
+            _textManager.SetBufferRender("text1"_sid, text1);
+        }
+        ImGui::SameLine();
+        if (ImGui::SliderInt("T1_size", &text1size, 1, 72))
+        {
+            _textManager.SetBufferPixelSize("text1"_sid, float(text1size));
+        }
+        if (ImGui::Checkbox("Text 2", &text2))
+        {
+            _textManager.SetBufferRender("text2"_sid, text2);
+        }
+        if (ImGui::Checkbox("Text 3", &text3))
+        {
+            _textManager.SetBufferRender("text3"_sid, text3);
+        }
+        if (ImGui::Checkbox("Text 4", &text4))
+        {
+            _textManager.SetBufferRender("text4"_sid, text4);
+        }
+        if (ImGui::Checkbox("Text 5", &text5))
+        {
+            _textManager.SetBufferRender("text5"_sid, text5);
+        }
+
+        if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
+        {
+            _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+        }
+        if (ImGui::SliderFloat("T1_coordY", &text1coord.y, -1.0f, 1.0f, "%.1f"))
+        {
+            _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+        }
+
+        const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
+        const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
+        const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
+        for (const auto& boundingBox : boundingBoxes)
+        {
+            const auto rectTopLeft = ImVec2{ imguiViewportPos.x + boundingBox.position.x, imguiViewportPos.y + boundingBox.position.y };
+            const auto rectBottomRight = ImVec2{ imguiViewportPos.x + boundingBox.position.x + boundingBox.size.x, imguiViewportPos.y + boundingBox.position.y + boundingBox.size.y };
+            ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
+            ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
+        }
+
+        ImGui::End();
 
 
         auto imageBarrierParameters = Graphics::VKPresets::MemoryBarrierParameters_DepthStencil_PrepareWriting;
