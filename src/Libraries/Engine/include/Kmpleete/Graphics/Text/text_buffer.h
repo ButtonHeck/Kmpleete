@@ -3,6 +3,7 @@
 #include "Kmpleete/Base/kmpleete_api.h"
 #include "Kmpleete/Base/string_id.h"
 #include "Kmpleete/Base/types_aliases.h"
+#include "Kmpleete/Base/type_traits.h"
 #include "Kmpleete/Base/optional.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
@@ -36,6 +37,15 @@ namespace Kmpleete
         };
         //--------------------------------------------------------------------------
 
+        static_assert(IsCopyConstructible<TextUniformState>::value);
+        static_assert(IsCopyAssignable<TextUniformState>::value);
+        static_assert(IsTriviallyCopyable<TextUniformState>::value);
+        static_assert(IsMoveConstructible<TextUniformState>::value);
+        static_assert(IsMoveAssignable<TextUniformState>::value);
+        static_assert(IsTriviallyMoveConstructible<TextUniformState>::value);
+        static_assert(IsTriviallyMoveAssignable<TextUniformState>::value);
+
+
         //! Helper struct to store parameters of a text buffer creation
         struct TextBufferParameters
         {
@@ -50,6 +60,15 @@ namespace Kmpleete
         };
         //--------------------------------------------------------------------------
 
+        static_assert(IsCopyConstructible<TextBufferParameters>::value);
+        static_assert(IsCopyAssignable<TextBufferParameters>::value);
+        static_assert(IsTriviallyCopyable<TextBufferParameters>::value);
+        static_assert(IsMoveConstructible<TextBufferParameters>::value);
+        static_assert(IsMoveAssignable<TextBufferParameters>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferParameters>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferParameters>::value);
+
+
         //! Single text buffer storage struct. Text manager is responsible for keeping
         //! state of this struct up-to-date - it happens when entry's state diverges from
         //! the text manager's one, in such a case buffer is recreated with its parameters
@@ -62,6 +81,32 @@ namespace Kmpleete
         };
         //--------------------------------------------------------------------------
 
+        static_assert(IsCopyConstructible<TextBufferParameters>::value);
+        static_assert(IsCopyAssignable<TextBufferParameters>::value);
+        static_assert(IsTriviallyCopyable<TextBufferParameters>::value);
+        static_assert(IsMoveConstructible<TextBufferParameters>::value);
+        static_assert(IsMoveAssignable<TextBufferParameters>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferParameters>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferParameters>::value);
+
+
+        //! Vertices buffer data required during draw calls
+        struct TextRenderOffsetsData
+        {
+            UInt32 vertexCount = 0;
+            UInt32 vertexOffset = 0;
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextRenderOffsetsData>::value);
+        static_assert(IsCopyAssignable<TextRenderOffsetsData>::value);
+        static_assert(IsTriviallyCopyable<TextRenderOffsetsData>::value);
+        static_assert(IsMoveConstructible<TextRenderOffsetsData>::value);
+        static_assert(IsMoveAssignable<TextRenderOffsetsData>::value);
+        static_assert(IsTriviallyMoveConstructible<TextRenderOffsetsData>::value);
+        static_assert(IsTriviallyMoveAssignable<TextRenderOffsetsData>::value);
+
+
         //! Necessary information for text rendering, each time the "_dirty" flag is set (e.g. some
         //! text was flagged to be rendered or some renderable text's parameters were changed)
         //! TextManager updates data of this struct
@@ -69,7 +114,8 @@ namespace Kmpleete
         struct TextRenderData
         {
             HashSet<StringID> bufferSids;
-            Vector<Graphics::TextCharacterVertex> vertices;
+            HashMap<StringID, TextRenderOffsetsData> offsets;
+            Vector<TextCharacterVertex> vertices;
             Vector<Math::Rect2F> boundingBoxes;
 
         private:
@@ -77,5 +123,10 @@ namespace Kmpleete
             bool _dirty = false;
         };
         //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextRenderData>::value);
+        static_assert(IsCopyAssignable<TextRenderData>::value);
+        static_assert(IsMoveConstructible<TextRenderData>::value);
+        static_assert(IsMoveAssignable<TextRenderData>::value);
     }
 }

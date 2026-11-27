@@ -51,9 +51,12 @@ namespace Kmpleete
             }
 
             _renderData._dirty = false;
+            _renderData.offsets.clear();
             _renderData.vertices.clear();
             _renderData.boundingBoxes.clear();
             _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
+
+            HashMap<StringID, Vector<TextCharacterVertex>> temporaryBuffers;
 
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -69,8 +72,29 @@ namespace Kmpleete
                     AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
                 }
 
-                Utils::AppendVectors(bufferEntry.buffer.vertices, _renderData.vertices);
+                const auto& bufferFontSid = bufferEntry.parameters.fontSid;
+                auto vertexBufferTempIter = temporaryBuffers.find(bufferFontSid);
+                if (vertexBufferTempIter == temporaryBuffers.cend())
+                {
+                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(bufferFontSid, Vector<TextCharacterVertex>());
+                    if (not hasEmplaced)
+                    {
+                        KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}'", bufferFontSid);
+                        continue;
+                    }
+
+                    vertexBufferTempIter = iter;
+                }
+
+                Utils::AppendVectors(bufferEntry.buffer.vertices, vertexBufferTempIter->second);
                 _renderData.boundingBoxes.push_back(bufferEntry.buffer.boundingBox);
+            }
+
+            UInt32 offset = 0;
+            for (const auto& [fontSid, temporaryVertices] : temporaryBuffers)
+            {
+                Utils::AppendVectors(temporaryVertices, _renderData.vertices);
+                _renderData.offsets[fontSid] = TextRenderOffsetsData{ .vertexCount = UInt32(_renderData.vertices.size()) - offset, .vertexOffset = offset };
             }
 
             Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
