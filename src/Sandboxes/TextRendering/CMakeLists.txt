@@ -78,3 +78,32 @@ CreateTranslationHelperTargets(
     "--mode=Update --input_directories=\"${CMAKE_CURRENT_LIST_DIR}\" --extensions=.cpp .h --recursive --output_directory=\"${CMAKE_CURRENT_LIST_DIR}/locale\" --output_file_name=${TextRenderingDomain} --gettext_binaries_paths=\"${CMAKE_BINARY_DIR}/src/Tools/Translator/translator_gettext_paths.json\""
     "--mode=Compile --output_directory=\"${CMAKE_CURRENT_LIST_DIR}/locale\" --output_file_name=${TextRenderingDomain} --gettext_binaries_paths=\"${CMAKE_BINARY_DIR}/src/Tools/Translator/translator_gettext_paths.json\""
 )
+
+
+# Assets compiler configuration file generation
+# --------------------------
+
+set(TextRendering_path_font_opensans_regular
+    ${CMAKE_SOURCE_DIR}/src/Resources/fonts/OpenSans-Regular.ttf
+)
+configure_file(text_rendering_assets.json.in text_rendering_assets.json @ONLY)
+
+
+# Assets compiler invocation
+# --------------------------
+
+set(AssetsDataFilename "text_rendering_assets.kmpdata")
+
+add_custom_target(TextRendering_compile_assets
+    COMMAND ${CMAKE_COMMAND} -E echo "Compiling assets for TextRendering done"
+)
+add_custom_command(TARGET TextRendering_compile_assets PRE_BUILD
+    COMMAND AssetsCompiler 
+    "--input_file_name=\"${CMAKE_CURRENT_BINARY_DIR}/text_rendering_assets.json\"" 
+    "--output_file_name=\"${exeDir}/Data/${AssetsDataFilename}\""
+)
+set_target_properties(TextRendering_compile_assets PROPERTIES
+    FOLDER Kmpleete/Sandboxes/TextRendering
+)
+
+add_dependencies(TextRendering TextRendering_compile_assets)
