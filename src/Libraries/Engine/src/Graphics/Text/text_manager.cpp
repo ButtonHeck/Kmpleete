@@ -50,52 +50,11 @@ namespace Kmpleete
                 return;
             }
 
-            _renderData._dirty = false;
-            _renderData.offsets.clear();
-            _renderData.vertices.clear();
-            _renderData.boundingBoxes.clear();
-            _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
+            _ResetRenderData();
 
             HashMap<StringID, Vector<TextCharacterVertex>> temporaryBuffers;
-
-            for (const auto& bufferSid : _renderData.bufferSids)
-            {
-                const auto& bufferIter = _buffers.find(bufferSid);
-                if (bufferIter == _buffers.cend())
-                {
-                    continue;
-                }
-
-                auto& bufferEntry = bufferIter->second;
-                if (bufferEntry.state != _state || forced)
-                {
-                    AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
-                }
-
-                const auto& bufferFontSid = bufferEntry.parameters.fontSid;
-                auto vertexBufferTempIter = temporaryBuffers.find(bufferFontSid);
-                if (vertexBufferTempIter == temporaryBuffers.cend())
-                {
-                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(bufferFontSid, Vector<TextCharacterVertex>());
-                    if (not hasEmplaced)
-                    {
-                        KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}'", bufferFontSid);
-                        continue;
-                    }
-
-                    vertexBufferTempIter = iter;
-                }
-
-                Utils::AppendVectors(bufferEntry.buffer.vertices, vertexBufferTempIter->second);
-                _renderData.boundingBoxes.push_back(bufferEntry.buffer.boundingBox);
-            }
-
-            UInt32 offset = 0;
-            for (const auto& [fontSid, temporaryVertices] : temporaryBuffers)
-            {
-                Utils::AppendVectors(temporaryVertices, _renderData.vertices);
-                _renderData.offsets[fontSid] = TextRenderOffsetsData{ .vertexCount = UInt32(_renderData.vertices.size()) - offset, .vertexOffset = offset };
-            }
+            _FillTemporaryBuffers(temporaryBuffers, forced);
+            _FillRenderData(temporaryBuffers);
 
             Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
         }}
@@ -301,6 +260,65 @@ namespace Kmpleete
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
             const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, _state.scale, parameters.pixelSize);
             _buffers[bufferSid] = TextBuffer{ _state, parameters, verticesBuffer };
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_ResetRenderData()
+        {
+            _renderData._dirty = false;
+            _renderData.offsets.clear();
+            _renderData.vertices.clear();
+            _renderData.boundingBoxes.clear();
+            _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
+        }
+        //--------------------------------------------------------------------------
+
+        void TextManager::_FillTemporaryBuffers(HashMap<StringID, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            for (const auto& bufferSid : _renderData.bufferSids)
+            {
+                const auto& bufferIter = _buffers.find(bufferSid);
+                if (bufferIter == _buffers.cend())
+                {
+                    continue;
+                }
+
+                auto& bufferEntry = bufferIter->second;
+                if (bufferEntry.state != _state || forced)
+                {
+                    AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
+                }
+
+                const auto& bufferFontSid = bufferEntry.parameters.fontSid;
+                auto vertexBufferTempIter = temporaryBuffers.find(bufferFontSid);
+                if (vertexBufferTempIter == temporaryBuffers.cend())
+                {
+                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(bufferFontSid, Vector<TextCharacterVertex>());
+                    if (not hasEmplaced)
+                    {
+                        KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}'", bufferFontSid);
+                        continue;
+                    }
+
+                    vertexBufferTempIter = iter;
+                }
+
+                Utils::AppendVectors(bufferEntry.buffer.vertices, vertexBufferTempIter->second);
+                _renderData.boundingBoxes.push_back(bufferEntry.buffer.boundingBox);
+            }
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_FillRenderData(HashMap<StringID, Vector<TextCharacterVertex>>& temporaryBuffers) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            UInt32 offset = 0;
+            for (auto& [fontSid, temporaryVertices] : temporaryBuffers)
+            {
+                const auto vertexCount = UInt32(temporaryVertices.size());
+                Utils::MergeVectors(temporaryVertices, _renderData.vertices);
+                _renderData.offsets[fontSid] = TextRenderOffsetsData{ .vertexCount = vertexCount, .vertexOffset = offset };
+                offset += vertexCount;
+            }
         }}
         //--------------------------------------------------------------------------
     }
