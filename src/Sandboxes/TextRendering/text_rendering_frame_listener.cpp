@@ -250,8 +250,10 @@ namespace Kmpleete
         auto imageBarrierParameters = Graphics::VKPresets::MemoryBarrierParameters_DepthStencil_PrepareWriting;
         renderer.InsertImageMemoryBarrier(vulkanTextureAttachmentManager.GetTextureAttachment(MS_DepthStencilAttachment), imageBarrierParameters);
 
+        auto preset = Graphics::VKPresets::RenderingAttachmentInfo_Color_ClearStore;
+        preset.clearValue.color = { 0.05f, 0.05f, 0.05f, 0.0f };
         const auto colorAttachmentInfo = vulkanTextureAttachmentManager.GetRenderingAttachmentInfo(
-            Graphics::VKPresets::RenderingAttachmentInfo_Color_ClearStore,
+            preset,
             MS_ColorAttachment, 0ULL, VK_Resolve_Average, VK_ImageLayout_AttachmentOptimal, "swapchain image for non-MSAA"_true, "use swapchain SRGB"_false
         );
         const auto depthStencilAttachmentInfo = vulkanTextureAttachmentManager.GetRenderingAttachmentInfo(
@@ -310,9 +312,13 @@ namespace Kmpleete
             _localizationManager.SetLocaleChangeRequest(Localization::LocaleRuUTF8Keyword);
         }
 
+        static auto drawBBoxes = true;
+        ImGui::SameLine();
+        ImGui::Checkbox("Draw bounding boxes", &drawBBoxes);
+        
         static auto text1 = true;
         static int text1size = 36;
-        static Math::Point2F text1coord = { -1.0f, -0.9f };
+        static Math::Point2F text1coord = { -0.8f, 0.0f };
         static auto text2 = true;
         static auto text3 = true;
         static auto text4 = true;
@@ -357,15 +363,18 @@ namespace Kmpleete
             _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
         }
 
-        const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
-        const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
-        const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
-        for (const auto& boundingBox : boundingBoxes)
+        if (drawBBoxes)
         {
-            const auto rectTopLeft = ImVec2{ imguiViewportPos.x + boundingBox.position.x, imguiViewportPos.y + boundingBox.position.y };
-            const auto rectBottomRight = ImVec2{ imguiViewportPos.x + boundingBox.position.x + boundingBox.size.x, imguiViewportPos.y + boundingBox.position.y + boundingBox.size.y };
-            ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
-            ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
+            const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
+            const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
+            const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
+            for (const auto& boundingBox : boundingBoxes)
+            {
+                const auto rectTopLeft = ImVec2{ imguiViewportPos.x + boundingBox.position.x, imguiViewportPos.y + boundingBox.position.y };
+                const auto rectBottomRight = ImVec2{ imguiViewportPos.x + boundingBox.position.x + boundingBox.size.x, imguiViewportPos.y + boundingBox.position.y + boundingBox.size.y };
+                ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
+                ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
+            }
         }
 
         ImGui::End();
@@ -478,7 +487,7 @@ namespace Kmpleete
     {
         _textManager.AddBuffer("text1"_sid, 
             { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, 
-              32.0f, { -1.0f, -0.9f, Math::ViewportCoordinate::Mode::NDC } }
+              32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC } }
         );
         _textManager.SetBufferRender("text1"_sid, true);
 
