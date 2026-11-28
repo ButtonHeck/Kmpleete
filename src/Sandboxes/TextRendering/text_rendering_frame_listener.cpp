@@ -116,20 +116,17 @@ namespace Kmpleete
         descriptorSetManager.AllocateDescriptorSets(fontRenderingLayout, FontDS_SID, 1, "per frame"_true);
         descriptorSetManager.AllocateDescriptorSets(fontRenderingLayout, Font2DS_SID, 1, "per frame"_true);
 
-        for (auto i = 0; i < Graphics::NumConcurrentFrames; i++)
-        {
-            descriptorSetManager.SetSamplerDescriptor(FontDS_SID, 0, "per frame"_true, i, samplersStorage.GetSampler(Graphics::SamplerDefaultLinearSid), SamplerBindingIndex);
-            descriptorSetManager.SetSampledImageDescriptor(
-                FontDS_SID, 0, "per frame"_true, i,
-                dynamic_cast<const Graphics::VulkanTexture&>(defaultFontAtlasTexture.value().get()).GetVkImageView(), TextureBindingIndex
-            );
+        descriptorSetManager.SetSamplerDescriptor(FontDS_SID, 0, "per frame"_true, samplersStorage.GetSampler(Graphics::SamplerDefaultLinearSid), SamplerBindingIndex);
+        descriptorSetManager.SetSampledImageDescriptor(
+            FontDS_SID, 0, "per frame"_true,
+            dynamic_cast<const Graphics::VulkanTexture&>(defaultFontAtlasTexture.value().get()).GetVkImageView(), TextureBindingIndex
+        );
 
-            descriptorSetManager.SetSamplerDescriptor(Font2DS_SID, 0, "per frame"_true, i, samplersStorage.GetSampler(Graphics::SamplerDefaultLinearSid), SamplerBindingIndex);
-            descriptorSetManager.SetSampledImageDescriptor(
-                Font2DS_SID, 0, "per frame"_true, i,
-                dynamic_cast<const Graphics::VulkanTexture&>(_assetsManager.GetFontAssetManager().GetAsset("OpenSans-Regular.ttf"_sid).GetAtlasTexture(_localizationManager.GetLocaleSID()).value().get()).GetVkImageView(), TextureBindingIndex
-            );
-        }
+        descriptorSetManager.SetSamplerDescriptor(Font2DS_SID, 0, "per frame"_true, samplersStorage.GetSampler(Graphics::SamplerDefaultLinearSid), SamplerBindingIndex);
+        descriptorSetManager.SetSampledImageDescriptor(
+            Font2DS_SID, 0, "per frame"_true,
+            dynamic_cast<const Graphics::VulkanTexture&>(_assetsManager.GetFontAssetManager().GetAsset("OpenSans-Regular.ttf"_sid).GetAtlasTexture(_localizationManager.GetLocaleSID()).value().get()).GetVkImageView(), TextureBindingIndex
+        );
     }
     //--------------------------------------------------------------------------
 
