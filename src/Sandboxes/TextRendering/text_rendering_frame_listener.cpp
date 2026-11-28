@@ -41,6 +41,7 @@ namespace Kmpleete
 {
     static constexpr auto FontDSLayout_SID = "FontAtlasLayout_DS"_sid;
     static constexpr auto FontDS_SID = "FontAtlas_Set"_sid;
+    static constexpr auto Font2DS_SID = "FontAtlas2_Set"_sid;
 
     static constexpr auto PipelineLayout_SID = "PipelineLayout"_sid;
     static constexpr auto Pipeline_SID = "TextRendering_Pipeline"_sid;
@@ -113,6 +114,7 @@ namespace Kmpleete
         VkDescriptorSetLayoutBinding textureLayoutBinding{ TextureBindingIndex, VK_DescriptorType_SampledImage, 1, VK_ShaderStage_Fragment };
         const auto fontRenderingLayout = descriptorSetManager.AddDescriptorSetLayout(FontDSLayout_SID, { samplerLayoutBinding, textureLayoutBinding });
         descriptorSetManager.AllocateDescriptorSets(fontRenderingLayout, FontDS_SID, 1, "per frame"_true);
+        descriptorSetManager.AllocateDescriptorSets(fontRenderingLayout, Font2DS_SID, 1, "per frame"_true);
 
         for (auto i = 0; i < Graphics::NumConcurrentFrames; i++)
         {
@@ -120,6 +122,12 @@ namespace Kmpleete
             descriptorSetManager.SetSampledImageDescriptor(
                 FontDS_SID, 0, "per frame"_true, i,
                 dynamic_cast<const Graphics::VulkanTexture&>(defaultFontAtlasTexture.value().get()).GetVkImageView(), TextureBindingIndex
+            );
+
+            descriptorSetManager.SetSamplerDescriptor(Font2DS_SID, 0, "per frame"_true, i, samplersStorage.GetSampler(Graphics::SamplerDefaultLinearSid), SamplerBindingIndex);
+            descriptorSetManager.SetSampledImageDescriptor(
+                Font2DS_SID, 0, "per frame"_true, i,
+                dynamic_cast<const Graphics::VulkanTexture&>(_assetsManager.GetFontAssetManager().GetAsset("OpenSans-Regular.ttf"_sid).GetAtlasTexture(_localizationManager.GetLocaleSID()).value().get()).GetVkImageView(), TextureBindingIndex
             );
         }
     }
@@ -231,6 +239,7 @@ namespace Kmpleete
         const auto drawArea = VkRect2D{ VkOffset2D{.x = 0, .y = 0 }, vulkanDevice.GetCurrentExtent() };
         const auto viewport = Graphics::VKUtils::CreateViewport(_graphicsBackend.GetViewport());
         const auto& descriptorSetManager = vulkanDevice.GetDescriptorSetManager();
+        const auto& textRenderData = _textManager.GetTextRenderData();
 
         renderer.SetViewport(viewport);
         renderer.SetScissor(drawArea);
@@ -254,10 +263,18 @@ namespace Kmpleete
         );
 
         renderer.BeginRendering(drawArea, { colorAttachmentInfo }, depthStencilAttachmentInfo);
+
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true)
         });
-        renderer.Draw(UInt32(_textManager.GetTextRenderData().vertices.size()), 1, 0, 0);
+        renderer.Draw(textRenderData.offsets.at(Assets::FontAssetManager::DefaultFontSID).vertexCount, 1, textRenderData.offsets.at(Assets::FontAssetManager::DefaultFontSID).vertexOffset, 0);
+        
+        renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
+            descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true)
+        });
+        renderer.Draw(textRenderData.offsets.at("OpenSans-Regular.ttf"_sid).vertexCount, 1, textRenderData.offsets.at("OpenSans-Regular.ttf"_sid).vertexOffset, 0);
+
+
         renderer.EndRendering();
     }
     //--------------------------------------------------------------------------
@@ -303,6 +320,7 @@ namespace Kmpleete
         static auto text3 = true;
         static auto text4 = true;
         static auto text5 = true;
+        static auto text6 = true;
         if (ImGui::Checkbox("Text 1", &text1))
         {
             _textManager.SetBufferRender("text1"_sid, text1);
@@ -327,6 +345,10 @@ namespace Kmpleete
         if (ImGui::Checkbox("Text 5", &text5))
         {
             _textManager.SetBufferRender("text5"_sid, text5);
+        }
+        if (ImGui::Checkbox("Text 6", &text6))
+        {
+            _textManager.SetBufferRender("text6"_sid, text6);
         }
 
         if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
@@ -404,6 +426,10 @@ namespace Kmpleete
             FontDS_SID, 0, "per frame"_true,
             dynamic_cast<const Graphics::VulkanTexture&>(defaultFontAtlasTexture.value().get()).GetVkImageView(), TextureBindingIndex
         );
+        descriptorSetManager.SetSampledImageDescriptor(
+            Font2DS_SID, 0, "per frame"_true,
+            dynamic_cast<const Graphics::VulkanTexture&>(_assetsManager.GetFontAssetManager().GetAsset("OpenSans-Regular.ttf"_sid).GetAtlasTexture(_localizationManager.GetLocaleSID()).value().get()).GetVkImageView(), TextureBindingIndex
+        );
 
         return false;
     }
@@ -416,6 +442,7 @@ namespace Kmpleete
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "untranslated");
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "govern");
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "(0 text in parentheses 1)");
+        _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "other font");
     }
     //--------------------------------------------------------------------------
 
@@ -481,6 +508,12 @@ namespace Kmpleete
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetBufferRender("text5"_sid, true);
+
+        _textManager.AddBuffer("text6"_sid,
+            { "OpenSans-Regular.ttf"_sid, Localization::TranslationType::Direct, TranslationDomain, "other font"_sid, NullOptional,
+              48.0f, { -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC } }
+        );
+        _textManager.SetBufferRender("text6"_sid, true);
 
         _textManager.Update("forced"_true);
     }

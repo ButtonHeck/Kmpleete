@@ -28,7 +28,7 @@ namespace Kmpleete
                 vulkanParameters.features13.synchronization2 = VK_TRUE;
 
                 vulkanParameters.descriptorPoolSizes = {
-                    { VKBits::VK_DescriptorType_SampledImage, 1 },
+                    { VKBits::VK_DescriptorType_SampledImage, 2 },
                     { VKBits::VK_DescriptorType_Sampler, 1 }
                 };
                 vulkanParameters.maxDescriptorSets = 2 * NumConcurrentFrames;

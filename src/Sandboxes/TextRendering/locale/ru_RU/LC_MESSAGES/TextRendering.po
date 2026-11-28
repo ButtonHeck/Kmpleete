@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 15:08+0300\n"
+"POT-Creation-Date: 2026-11-27 16:21+0300\n"
 "PO-Revision-Date: 2026-08-04 11:49+0300\n"
 "Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: Russian\n"
@@ -18,22 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%"
 "10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:346
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:425
 msgid "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 msgstr "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:347
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:426
 msgid "0123456789!@#$%^&*()'~`,./<>+-_=;:?"
 msgstr "0123456789!@#$%^&*()'~`,./<>+-_=;:?"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:348
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:427
 msgid "untranslated"
 msgstr "untranslated"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:349
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:428
 msgid "govern"
 msgstr "управлять"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:350
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:429
 msgid "(0 text in parentheses 1)"
 msgstr "(0 текст в скобках 1)"
+
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:430
+msgid "other font"
+msgstr "другой шрифт"
