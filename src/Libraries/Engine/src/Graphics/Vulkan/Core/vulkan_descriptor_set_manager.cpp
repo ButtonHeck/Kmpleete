@@ -45,6 +45,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+
         void VulkanDescriptorSetManager::AllocateAuxDescriptorPool(StringID sid, UInt32 maxDescriptorSets, const Vector<VkDescriptorPoolSize>& descriptorPoolSizes) KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_device);
@@ -80,6 +81,7 @@ namespace Kmpleete
             return auxDescriptorPoolIter->second;
         }
         //--------------------------------------------------------------------------
+
 
         VkDescriptorSetLayout VulkanDescriptorSetManager::AddDescriptorSetLayout(StringID layoutSid, const Vector<VkDescriptorSetLayoutBinding>& bindings) KMP_PROFILING(ProfileLevelImportant)
         {
@@ -142,6 +144,7 @@ namespace Kmpleete
             return descriptorSetsLayouts;
         }}
         //--------------------------------------------------------------------------
+
 
         bool VulkanDescriptorSetManager::AllocateDescriptorSets(StringID layoutSid, StringID setSid, UInt32 setsCount, bool perFrame) 
         {
@@ -210,6 +213,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+
         bool VulkanDescriptorSetManager::SetUniformBufferDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, UInt32 frameIndex, const VulkanBuffer& buffer, VkDeviceSize range, VkDeviceSize offset, UInt32 binding) const
         {
             return SetUniformBufferDescriptor(setSid, setIndex, perFrame, frameIndex, buffer.GetVkBuffer(), range, offset, binding);
@@ -246,6 +250,7 @@ namespace Kmpleete
             return true;
         }}
         //--------------------------------------------------------------------------
+
 
         bool VulkanDescriptorSetManager::SetUniformBufferDynamicDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, UInt32 frameIndex, const VulkanBuffer& buffer, VkDeviceSize range, VkDeviceSize offset, UInt32 binding) const KMP_PROFILING(ProfileLevelImportant)
         {
@@ -284,6 +289,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         bool VulkanDescriptorSetManager::SetStorageBufferDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, UInt32 frameIndex, const VulkanBuffer& buffer, VkDeviceSize range, VkDeviceSize offset, UInt32 binding) const KMP_PROFILING(ProfileLevelImportant)
         {
             return SetStorageBufferDescriptor(setSid, setIndex, perFrame, frameIndex, buffer.GetVkBuffer(), range, offset, binding);
@@ -321,6 +327,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         bool VulkanDescriptorSetManager::SetStorageBufferDynamicDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, UInt32 frameIndex, const VulkanBuffer& buffer, VkDeviceSize range, VkDeviceSize offset, UInt32 binding) const KMP_PROFILING(ProfileLevelImportant)
         {
             return SetStorageBufferDynamicDescriptor(setSid, setIndex, perFrame, frameIndex, buffer.GetVkBuffer(), range, offset, binding);
@@ -357,6 +364,7 @@ namespace Kmpleete
             return true;
         }}
         //--------------------------------------------------------------------------
+
 
         bool VulkanDescriptorSetManager::SetCombinedImageSamplerDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, VkImageView imageView, VkSampler sampler, UInt32 binding) const KMP_PROFILING(ProfileLevelImportant)
         {
@@ -417,6 +425,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         bool VulkanDescriptorSetManager::SetSampledImageDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, VkImageView imageView, UInt32 binding) const KMP_PROFILING(ProfileLevelImportant)
         {
             if (perFrame)
@@ -470,6 +479,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         bool VulkanDescriptorSetManager::SetSamplerDescriptor(StringID setSid, UInt32 setIndex, bool perFrame, VkSampler sampler, UInt32 binding) const KMP_PROFILING(ProfileLevelImportant)
         {
             if (perFrame)
@@ -521,6 +531,7 @@ namespace Kmpleete
             return true;
         }}
         //--------------------------------------------------------------------------
+
 
         void VulkanDescriptorSetManager::_Initialize(UInt32 maxDescriptorSets, const Vector<VkDescriptorPoolSize>& descriptorPoolSizes)
         {
@@ -620,6 +631,7 @@ namespace Kmpleete
             return writeDescriptorSet;
         }
         //--------------------------------------------------------------------------
+
 
         void VulkanDescriptorSetManager::_UpdateDescriptorSet(VkDescriptorSet descriptorSet, const VkDescriptorBufferInfo& bufferInfo, VkDescriptorType type, UInt32 binding) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
