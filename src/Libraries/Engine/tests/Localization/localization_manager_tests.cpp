@@ -255,15 +255,23 @@ TEST_CASE("Localization translator without context singular", "[localization][lo
     TranslationStr yesStr;
     TranslationStr noStr;
     TranslationStr untranslatedStr;
+    const auto yesStrArg = "Yes";
+    const auto noStrArg = "No";
 
     // Without domain "Tests" and without "locale" path
     REQUIRE_NOTHROW(yesStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, "Yes"));
+    REQUIRE(yesStr == "Yes"); // without translation
+    // non-literal argument
+    REQUIRE_NOTHROW(yesStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, yesStrArg));
     REQUIRE(yesStr == "Yes"); // without translation
 
     // add path
     const auto defaultTranslationsPath = Filesystem::ToGenericU8String(Filesystem::GetCurrentFilepath().append(LocalesDirectory));
     REQUIRE_NOTHROW(localizationManager.AddMessagesPath(defaultTranslationsPath));
     REQUIRE_NOTHROW(yesStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, "Yes"));
+    REQUIRE(yesStr == "Yes"); // without translation
+    // non-literal argument
+    REQUIRE_NOTHROW(yesStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, yesStrArg));
     REQUIRE(yesStr == "Yes"); // without translation
 
     // add domain (translations must be ready)
@@ -274,6 +282,11 @@ TEST_CASE("Localization translator without context singular", "[localization][lo
     REQUIRE(Utils::Utf8ToNarrow(noStr) == "Нет");
     REQUIRE_NOTHROW(untranslatedStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, "Untranslated"));
     REQUIRE(untranslatedStr == "Untranslated");
+    // non-literal argument
+    REQUIRE_NOTHROW(yesStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, yesStrArg));
+    REQUIRE(Utils::Utf8ToNarrow(yesStr) == "Да");
+    REQUIRE_NOTHROW(noStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, noStrArg));
+    REQUIRE(Utils::Utf8ToNarrow(noStr) == "Нет");
 
     // switch to en_US
     REQUIRE(localizationManager.SetLocale(LocaleEnUTF8Keyword));
@@ -283,6 +296,11 @@ TEST_CASE("Localization translator without context singular", "[localization][lo
     REQUIRE(noStr == "No");
     REQUIRE_NOTHROW(untranslatedStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, "Untranslated"));
     REQUIRE(untranslatedStr == "Untranslated");
+    // non-literal argument
+    REQUIRE_NOTHROW(yesStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, yesStrArg));
+    REQUIRE(yesStr == "Yes");
+    REQUIRE_NOTHROW(noStr = Localization::Functions::Translate(KMP_TR_DOMAIN_TESTS, noStrArg));
+    REQUIRE(noStr == "No");
 
     // switch to ru_RU again
     REQUIRE_NOTHROW(localizationManager.SetLocale(LocaleRuUTF8Keyword));
@@ -304,9 +322,18 @@ TEST_CASE("Localization translator with context singular", "[localization][local
     TranslationStr openVerbStr;
     TranslationStr openAdjStr;
     TranslationStr untranslatedStr;
+    const TranslationStr openStrArg = "Open";
+    const TranslationStr verbStrArg = "Verb";
 
     // Without domain "Tests" and without messages path
     REQUIRE_NOTHROW(openVerbStr = Localization::Functions::TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb"));
+    REQUIRE(openVerbStr == "Open");
+    // non-literal arguments
+    REQUIRE_NOTHROW(openVerbStr = Localization::Functions::TranslateCtx(KMP_TR_DOMAIN_TESTS, openStrArg, "Verb"));
+    REQUIRE(openVerbStr == "Open");
+    REQUIRE_NOTHROW(openVerbStr = Localization::Functions::TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", verbStrArg));
+    REQUIRE(openVerbStr == "Open");
+    REQUIRE_NOTHROW(openVerbStr = Localization::Functions::TranslateCtx(KMP_TR_DOMAIN_TESTS, openStrArg, verbStrArg));
     REQUIRE(openVerbStr == "Open");
 
     // add path
@@ -363,6 +390,7 @@ TEST_CASE("Localization manager Translation functions without context singular",
     TranslationStr noStr;
     TranslationStr untranslatedStr;
     TranslationStr unknownStr;
+    const TranslationStr fallback = "fallback";
 
     // existing domain Translation
     REQUIRE_NOTHROW(yesStr = localizationManager.Translation(SidTrDomainTests, "Yes"_sid));
@@ -381,6 +409,9 @@ TEST_CASE("Localization manager Translation functions without context singular",
     REQUIRE(untranslatedStr == "Untranslated");
     REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationOrFallback(SidTrDomainTests, "Unknown"_sid, "FALLBACK"));
     REQUIRE(unknownStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationOrFallback(SidTrDomainTests, "Unknown"_sid, fallback));
+    REQUIRE(unknownStr == "fallback");
 
     // non-existing domain Translation
     REQUIRE_NOTHROW(yesStr = localizationManager.Translation(123, "Yes"_sid));
@@ -410,6 +441,9 @@ TEST_CASE("Localization manager Translation functions without context singular",
     REQUIRE(untranslatedStr == "FALLBACK");
     REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationOrFallback(SidTrDomainTests, "Unknown"_sid, "FALLBACK"));
     REQUIRE(unknownStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationOrFallback(SidTrDomainTests, "Unknown"_sid, fallback));
+    REQUIRE(unknownStr == "fallback");
 }
 //--------------------------------------------------------------------------
 
@@ -420,6 +454,7 @@ TEST_CASE("Localization manager Translation functions with context singular", "[
     TranslationStr openAdjStr;
     TranslationStr untranslatedStr;
     TranslationStr unknownStr;
+    const TranslationStr fallback = "fallback";
 
     LocalizationManager localizationManager;
     REQUIRE_NOTHROW(localizationManager.SetLocale(LocaleRuUTF8Keyword));
@@ -454,7 +489,7 @@ TEST_CASE("Localization manager Translation functions with context singular", "[
     REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(123, "Unknown_SomeContext"_sid));
     REQUIRE(unknownStr.empty());
 
-    // check with unknown context
+    // check with unknown identifiers
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenFAILURE"_sid));
     REQUIRE(openVerbStr.empty());
     REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenFAILURE"_sid));
@@ -464,39 +499,37 @@ TEST_CASE("Localization manager Translation functions with context singular", "[
     REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "UnknownFAILURE"_sid));
     REQUIRE(unknownStr.empty());
 
-    // check with valid context and with valid sources
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN_Verb"_sid));
-    REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPEN_Adjective"_sid));
-    REQUIRE(openAdjStr.empty());
-    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UNTRANSLATED_Some context"_sid));
-    REQUIRE(untranslatedStr.empty());
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "UNKNOWN_Some context"_sid));
-    REQUIRE(unknownStr.empty());
-
-    // check TranslationCtxOrFallback with valid sources and valid contexts
+    // check TranslationCtxOrFallback with valid identifiers
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(Utils::Utf8ToNarrow(openVerbStr) == "Открыть");
     REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenAdjective"_sid, "FALLBACK"));
     REQUIRE(Utils::Utf8ToNarrow(openAdjStr) == "Открытый");
     REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "UntranslatedSomeContext"_sid, "FALLBACK"));
     REQUIRE(untranslatedStr == "Untranslated");
-    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Unknown_Some context"_sid, "FALLBACK"));
-    REQUIRE(unknownStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "UntranslatedSomeContext"_sid, fallback));
+    REQUIRE(untranslatedStr == "Untranslated");
 
-    // check TranslationCtxOrFallback with invalid sources/contexts
+
+    // check TranslationCtxOrFallback with invalid identifiers
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "Open_FAILURE"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
     REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPEN_Adjective"_sid, "FALLBACK"));
     REQUIRE(openAdjStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPEN_Adjective"_sid, fallback));
+    REQUIRE(unknownStr == "fallback");
 
     // check TranslationCtxOrFallback with invalid domain
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
     REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(123, "UntranslatedSomeContext"_sid, "FALLBACK"));
     REQUIRE(untranslatedStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(123, "UntranslatedSomeContext"_sid, fallback));
+    REQUIRE(untranslatedStr == "fallback");
 
-    // check TranslationCtx with all entries valid but without domain
+    // check TranslationCtx with valid identifiers but without domain
     REQUIRE_NOTHROW(localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVerb"_sid));
     REQUIRE(openVerbStr.empty());
@@ -507,7 +540,7 @@ TEST_CASE("Localization manager Translation functions with context singular", "[
     REQUIRE_NOTHROW(unknownStr = localizationManager.TranslationCtx(SidTrDomainTests, "Unknown_Some context"_sid));
     REQUIRE(unknownStr.empty());
 
-    // check TranslationCtxOrFallback with all entries valid but without domain
+    // check TranslationCtxOrFallback with valid identifiers but without domain
     REQUIRE_NOTHROW(localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
@@ -515,6 +548,9 @@ TEST_CASE("Localization manager Translation functions with context singular", "[
     REQUIRE(openAdjStr == "FALLBACK");
     REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "UntranslatedSomeContext"_sid, "FALLBACK"));
     REQUIRE(untranslatedStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "UntranslatedSomeContext"_sid, fallback));
+    REQUIRE(untranslatedStr == "fallback");
 }
 //--------------------------------------------------------------------------
 
@@ -599,27 +635,22 @@ TEST_CASE("Localization manager dictionaries with context singular", "[localizat
     TranslationStr openAdjStr;
     TranslationStr untranslatedStr;
     TranslationStr unknownStr;
+    const TranslationStr fallback = "fallback";
 
     REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Verb", "OpenVerb"_sid));
     REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective", "OpenAdjective"_sid));
     REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context", "UntranslatedSome context"_sid));
 
-    // try TranslationCtx valid sources or invalid context
+    // try TranslationCtx invalid identifier
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVERB"_sid));
     REQUIRE(openVerbStr.empty());
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPENVerb"_sid));
-    REQUIRE(openVerbStr.empty());
 
-    // try TranslationCtx invalid sources and invalid context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OPENVERB"_sid));
-    REQUIRE(openVerbStr.empty());
-
-    // try TranslationCtx valid sources and context but invalid domain
+    // try TranslationCtx valid identifier but invalid domain
     REQUIRE_NOTHROW(localizationManager.TranslateCtx("123", "Open", "Verb", "OpenVerb"_sid));
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(123, "OpenVerb"_sid));
     REQUIRE(openVerbStr.empty());
 
-    // try TranslationCtx all valid
+    // try TranslationCtx valid identifier
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenVerb"_sid));
     REQUIRE_NOTHROW(openAdjStr = localizationManager.TranslationCtx(SidTrDomainTests, "OpenAdjective"_sid));
     REQUIRE_NOTHROW(untranslatedStr = localizationManager.TranslationCtx(SidTrDomainTests, "UntranslatedSome context"_sid));
@@ -643,27 +674,35 @@ TEST_CASE("Localization manager dictionaries with context singular", "[localizat
     REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Open", "Adjective", "OpenAdjective"_sid));
     REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, "Untranslated", "Some context", "UntranslatedSome context"_sid));
 
-    // try TranslationCtxOrFallback invalid sources or invalid context
+    // try TranslationCtxOrFallback valid domain invalid identifier
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPENVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPENVerb"_sid, fallback));
+    REQUIRE(openVerbStr == "fallback");
 
-    // try TranslationCtxOrFallback invalid source and context
-    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OPENVERB"_sid, "FALLBACK"));
-    REQUIRE(openVerbStr == "FALLBACK");
-
-    // try TranslationCtxOrFallback invalid domain
+    // try TranslationCtxOrFallback invalid domain valid identifier
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(123, "OpenVerb"_sid, fallback));
+    REQUIRE(openVerbStr == "fallback");
 
     // try TranslationCtxOrFallback all valid
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE_FALSE(openVerbStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, fallback));
+    REQUIRE_FALSE(openVerbStr == "fallback");
 
     // try TranslationCtxOrFallback after remove "Tests" domain
     REQUIRE_NOTHROW(ok = localizationManager.RemoveMessagesDomain(KMP_TR_DOMAIN_TESTS));
     REQUIRE(ok);
     REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, "FALLBACK"));
     REQUIRE(openVerbStr == "FALLBACK");
+    // non-literal argument
+    REQUIRE_NOTHROW(openVerbStr = localizationManager.TranslationCtxOrFallback(SidTrDomainTests, "OpenVerb"_sid, fallback));
+    REQUIRE(openVerbStr == "fallback");
 }
 //--------------------------------------------------------------------------
 
