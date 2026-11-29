@@ -21,10 +21,10 @@ namespace Kmpleete
             KMP_NODISCARD KMP_API TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& source, const ContextStr& context, const std::locale& locale = std::locale());
             KMP_NODISCARD KMP_API TranslationStr TranslateCtx(const DomainStr& domain, const SourceStr& sourceSingular, const SourceStr& sourcePlural, int count, const ContextStr& context, const std::locale& locale = std::locale());
 
-            inline void TranslateDefer(const DomainStr&, const SourceStr&) {};
-            inline void TranslateDefer(const DomainStr&, const SourceStr&, const SourceStr&, int) {};
-            inline void TranslateCtxDefer(const DomainStr&, const SourceStr&, const ContextStr&) {};
-            inline void TranslateCtxDefer(const DomainStr&, const SourceStr&, const SourceStr&, int, const ContextStr&) {};
+            inline void TranslateDefer(const SourceStr&) {};
+            inline void TranslateDefer(const SourceStr&, const SourceStr&) {};
+            inline void TranslateCtxDefer(const SourceStr&, const ContextStr&) {};
+            inline void TranslateCtxDefer(const SourceStr&, const SourceStr&, const ContextStr&) {};
 
             template<typename... Types>
             KMP_NODISCARD TranslationStr Format(const SourceStr& source, Types&&... args)

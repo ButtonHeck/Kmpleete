@@ -84,8 +84,8 @@ namespace Kmpleete
                     /*single raw function*/ /*single manual id*/                                /*plural manual id*/
                     "-kTranslateCtx:2,3c,3t -kTranslateCtx:2,3c,4t                              -kTranslateCtx:2,3,5c,6t ",
 
-                    "-kTranslateDefer:2,2t -kTranslateDefer:2,3,4t ",
-                    "-kTranslateCtxDefer:2,3c,3t -kTranslateCtxDefer:2,3,5c,5t -o ",
+                    "-kTranslateDefer:1,1t -kTranslateDefer:1,2,2t ",
+                    "-kTranslateCtxDefer:1,2c,2t -kTranslateCtxDefer:1,2,3c,3t -o ",
                     poTemplateFile,
                     " ",
                     filesList);

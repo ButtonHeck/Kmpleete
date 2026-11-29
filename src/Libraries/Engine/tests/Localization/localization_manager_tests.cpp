@@ -998,3 +998,81 @@ TEST_CASE("Localization manager translate from other locale", "[localization][lo
     REQUIRE(Utils::Utf8ToNarrow(contextStr5Russian) == "5 контекстов");
 }
 //--------------------------------------------------------------------------
+
+
+TEST_CASE("Localization manager deferred translations", "[localization][locale]")
+{
+    Localization::Functions::TranslateDefer("Deferred");
+    Localization::Functions::TranslateDefer("Deferred {1} text", "Deferred {1} texts");
+    Localization::Functions::TranslateCtxDefer("Other deferred text", "contexted");
+    Localization::Functions::TranslateCtxDefer("Other deferred {1} text", "Other deferred {1} texts", "contexted");
+
+    LocalizationManager localizationManager;
+    REQUIRE_NOTHROW(localizationManager.SetLocale(LocaleRuUTF8Keyword));
+    const auto defaultTranslationsPath = Filesystem::ToGenericU8String(Filesystem::GetCurrentFilepath().append(LocalesDirectory));
+    REQUIRE_NOTHROW(localizationManager.AddMessagesPath(defaultTranslationsPath));
+    bool ok = false;
+    REQUIRE_NOTHROW(ok = localizationManager.AddMessagesDomain(KMP_TR_DOMAIN_TESTS));
+    REQUIRE(ok);
+
+    TranslationStr deferredStr;
+    const TranslationStr deferredStrArgument = "Deferred";
+    const TranslationStr deferredPluralArgumentSingle = "Deferred {1} text";
+    const TranslationStr deferredPluralArgumentPlural = "Deferred {1} texts";
+    const TranslationStr ctxDeferredStrArgument = "Other deferred text";
+    const TranslationStr ctxDeferredStrArgumentSingle = "Other deferred {1} text";
+    const TranslationStr ctxDeferredStrArgumentPlural = "Other deferred {1} texts";
+    const TranslationStr ctxDeferredContextArgument = "contexted";
+
+    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, deferredStrArgument));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.Translation(SidTrDomainTests, "Deferred"_sid));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Отложено");
+
+    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, deferredPluralArgumentSingle, deferredPluralArgumentPlural, 1, "DeferredPlural"_sid));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "DeferredPlural"_sid, 0));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Отложено 0 текстов");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "DeferredPlural"_sid, 1));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Отложен 1 текст");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "DeferredPlural"_sid, 22));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Отложено 22 текста");
+
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, ctxDeferredStrArgument, ctxDeferredContextArgument, "DeferredCtx"_sid));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationCtx(SidTrDomainTests, "DeferredCtx"_sid));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Другой отложенный текст");
+
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, ctxDeferredStrArgumentSingle, ctxDeferredStrArgumentPlural, 0, ctxDeferredContextArgument, "DeferredCtxPlural"_sid));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "DeferredCtxPlural"_sid, 0));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Еще отложено 0 текстов");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "DeferredCtxPlural"_sid, 1));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Еще отложен 1 текст");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "DeferredCtxPlural"_sid, 2));
+    REQUIRE(Utils::Utf8ToNarrow(deferredStr) == "Еще отложено 2 текста");
+
+    // test english locale
+    REQUIRE_NOTHROW(localizationManager.SetLocale(LocaleEnUTF8Keyword));
+
+    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, deferredStrArgument));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.Translation(SidTrDomainTests, "Deferred"_sid));
+    REQUIRE(deferredStr == "Deferred");
+
+    REQUIRE_NOTHROW(localizationManager.Translate(KMP_TR_DOMAIN_TESTS, deferredPluralArgumentSingle, deferredPluralArgumentPlural, 1, "DeferredPlural"_sid));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "DeferredPlural"_sid, 0));
+    REQUIRE(deferredStr == "Deferred 0 texts");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "DeferredPlural"_sid, 1));
+    REQUIRE(deferredStr == "Deferred 1 text");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralFormatted(SidTrDomainTests, "DeferredPlural"_sid, 22));
+    REQUIRE(deferredStr == "Deferred 22 texts");
+
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, ctxDeferredStrArgument, ctxDeferredContextArgument, "DeferredCtx"_sid));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationCtx(SidTrDomainTests, "DeferredCtx"_sid));
+    REQUIRE(deferredStr == "Other deferred text");
+
+    REQUIRE_NOTHROW(localizationManager.TranslateCtx(KMP_TR_DOMAIN_TESTS, ctxDeferredStrArgumentSingle, ctxDeferredStrArgumentPlural, 0, ctxDeferredContextArgument, "DeferredCtxPlural"_sid));
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "DeferredCtxPlural"_sid, 0));
+    REQUIRE(deferredStr == "Other deferred 0 texts");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "DeferredCtxPlural"_sid, 1));
+    REQUIRE(deferredStr == "Other deferred 1 text");
+    REQUIRE_NOTHROW(deferredStr = localizationManager.TranslationPluralCtxFormatted(SidTrDomainTests, "DeferredCtxPlural"_sid, 2));
+    REQUIRE(deferredStr == "Other deferred 2 texts");
+}
+//--------------------------------------------------------------------------
