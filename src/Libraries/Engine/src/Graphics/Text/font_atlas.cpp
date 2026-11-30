@@ -6,7 +6,6 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-#include <cstddef>
 #include <cstring>
 
 
@@ -14,20 +13,6 @@ namespace Kmpleete
 {
     namespace Graphics
     {
-        //! Intermediate description of a single rasterized glyph used to build the atlas in one pass.
-        struct RenderedGlyph
-        {
-            Localization::Codepoint codepoint;
-            std::size_t pixelOffset;
-            int width;
-            int height;
-            int bearingX;
-            int bearingY;
-            UInt32 advance;
-        };
-        //--------------------------------------------------------------------------
-
-
         FontAtlas::FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints)
             : KMP_PROFILE_CONSTRUCTOR_START_BASE_CLASS()
               _freetypeFace(freetypeFace)
@@ -93,14 +78,18 @@ namespace Kmpleete
         {
             KMP_ASSERT(_freetypeFace);
 
-            const auto codepointsCount = codepoints.size();
-
             Vector<RenderedGlyph> renderedGlyphs;
-            renderedGlyphs.reserve(codepointsCount);
+            renderedGlyphs.reserve(codepoints.size());
 
             BinaryBuffer glyphPixels;
-            _textCharacters.reserve(codepointsCount);
 
+            _BuildAtlasData(codepoints, renderedGlyphs, glyphPixels);
+            _BuildAtlasCharactersAndImage(codepoints, renderedGlyphs, glyphPixels);
+        }}
+        //--------------------------------------------------------------------------
+
+        void FontAtlas::_BuildAtlasData(const Localization::CodepointVector& codepoints, Vector<RenderedGlyph>& renderedGlyphs, BinaryBuffer& glyphPixels) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
             for (const auto& codepoint : codepoints)
             {
                 if (not _LoadChar(codepoint))
@@ -120,7 +109,7 @@ namespace Kmpleete
                 {
                     glyphPixels.resize(pixelOffset + glyphSize);
 
-                    const int pitch = bitmap.pitch;
+                    const auto pitch = bitmap.pitch;
                     for (unsigned int y = 0; y < bitmap.rows; y++)
                     {
                         const UByte* sourceRow = (pitch >= 0)
@@ -139,7 +128,7 @@ namespace Kmpleete
                     int(bitmap.rows),
                     _freetypeFace->glyph->bitmap_left,
                     _freetypeFace->glyph->bitmap_top,
-                    static_cast<UInt32>(_freetypeFace->glyph->advance.x)
+                    UInt32(_freetypeFace->glyph->advance.x)
                 });
 
                 _width += bitmap.width + 1;
@@ -147,9 +136,14 @@ namespace Kmpleete
             }
 
             KMP_ASSERT(_width > 0 && _height > 0);
+        }}
+        //--------------------------------------------------------------------------
 
+        void FontAtlas::_BuildAtlasCharactersAndImage(const Localization::CodepointVector& codepoints, const Vector<RenderedGlyph>& renderedGlyphs, const BinaryBuffer& glyphPixels) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
             BinaryBuffer atlasBuffer(std::size_t(_width) * std::size_t(_height), 0);
             unsigned int offsetX = 0;
+            _textCharacters.reserve(codepoints.size());
 
             for (const auto& glyph : renderedGlyphs)
             {

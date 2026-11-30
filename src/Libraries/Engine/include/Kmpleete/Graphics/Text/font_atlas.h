@@ -11,6 +11,8 @@
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Profile/profiler.h"
 
+#include <cstddef>
+
 
 struct FT_FaceRec_;
 
@@ -36,10 +38,25 @@ namespace Kmpleete
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
         private:
-            void _BuildAtlas(const Localization::CodepointVector& codepoints);
+            //! Intermediate description of a single rasterized glyph used to build the atlas in one pass.
+            struct RenderedGlyph
+            {
+                Localization::Codepoint codepoint;
+                std::size_t pixelOffset;
+                int width;
+                int height;
+                int bearingX;
+                int bearingY;
+                UInt32 advance;
+            };
 
+        private:
+            void _BuildAtlas(const Localization::CodepointVector& codepoints);
+            void _BuildAtlasData(const Localization::CodepointVector& codepoints, Vector<RenderedGlyph>& renderedGlyphs, BinaryBuffer& glyphPixels);
+            void _BuildAtlasCharactersAndImage(const Localization::CodepointVector& codepoints, const Vector<RenderedGlyph>& renderedGlyphs, const BinaryBuffer& glyphPixels);
             KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
             KMP_NODISCARD bool _RenderGlyph();
+
             void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
                                      const Math::Point2F& viewportMin, const Math::Size2F& viewportSize) const;
 
