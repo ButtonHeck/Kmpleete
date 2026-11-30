@@ -6,11 +6,28 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
+#include <cstddef>
+#include <cstring>
+
 
 namespace Kmpleete
 {
     namespace Graphics
     {
+        //! Intermediate description of a single rasterized glyph used to build the atlas in one pass.
+        struct RenderedGlyph
+        {
+            Localization::Codepoint codepoint;
+            std::size_t pixelOffset;
+            int width;
+            int height;
+            int bearingX;
+            int bearingY;
+            UInt32 advance;
+        };
+        //--------------------------------------------------------------------------
+
+
         FontAtlas::FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints)
             : KMP_PROFILE_CONSTRUCTOR_START_BASE_CLASS()
               _freetypeFace(freetypeFace)
@@ -21,8 +38,7 @@ namespace Kmpleete
         {
             KMP_ASSERT(_freetypeFace);
 
-            _CalculateAtlasSize(codepoints);
-            _CreateImage(codepoints);
+            _BuildAtlas(codepoints);
 
             KMP_ASSERT(_width > 0 && _height > 0 && _atlasImage);
             KMP_PROFILE_CONSTRUCTOR_END()
@@ -73,9 +89,17 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void FontAtlas::_CalculateAtlasSize(const Localization::CodepointVector& codepoints) KMP_PROFILING(ProfileLevelImportant)
+        void FontAtlas::_BuildAtlas(const Localization::CodepointVector& codepoints) KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_freetypeFace);
+
+            const auto codepointsCount = codepoints.size();
+
+            Vector<RenderedGlyph> renderedGlyphs;
+            renderedGlyphs.reserve(codepointsCount);
+
+            BinaryBuffer glyphPixels;
+            _textCharacters.reserve(codepointsCount);
 
             for (const auto& codepoint : codepoints)
             {
@@ -88,55 +112,70 @@ namespace Kmpleete
                     continue;
                 }
 
-                _width += _freetypeFace->glyph->bitmap.width + 1;
-                _height = Math::Max(_height, _freetypeFace->glyph->bitmap.rows);
-            }
-        }}
-        //--------------------------------------------------------------------------
+                const auto& bitmap = _freetypeFace->glyph->bitmap;
+                const auto pixelOffset = glyphPixels.size();
+                const auto glyphSize = std::size_t(bitmap.width) * std::size_t(bitmap.rows);
 
-        void FontAtlas::_CreateImage(const Localization::CodepointVector& codepoints) KMP_PROFILING(ProfileLevelImportant)
-        {
-            KMP_ASSERT(_freetypeFace);
-
-            BinaryBuffer atlasBuffer(_width * _height, 0);
-            unsigned int offsetX = 0;
-            _textCharacters.reserve(codepoints.size());
-
-            for (const auto& codepoint : codepoints)
-            {
-                if (not _LoadChar(codepoint))
+                if (glyphSize > 0)
                 {
-                    continue;
-                }
-                if (not _RenderGlyph())
-                {
-                    continue;
-                }
+                    glyphPixels.resize(pixelOffset + glyphSize);
 
-                const FT_Bitmap& bitmap = _freetypeFace->glyph->bitmap;
-                for (unsigned int y = 0; y < bitmap.rows; y++)
-                {
-                    for (unsigned int x = 0; x < bitmap.width; x++)
+                    const int pitch = bitmap.pitch;
+                    for (unsigned int y = 0; y < bitmap.rows; y++)
                     {
-                        unsigned int atlasIndex = y * _width + (offsetX + x);
-                        unsigned int glyphIndex = y * bitmap.width + x;
-                        atlasBuffer[atlasIndex] = bitmap.buffer[glyphIndex];
+                        const UByte* sourceRow = (pitch >= 0)
+                            ? bitmap.buffer + std::size_t(y) * std::size_t(pitch)
+                            : bitmap.buffer + std::size_t(bitmap.rows - 1 - y) * std::size_t(-pitch);
+
+                        std::memcpy(glyphPixels.data() + pixelOffset + std::size_t(y) * bitmap.width,
+                                    sourceRow, bitmap.width);
                     }
                 }
 
-                Graphics::TextCharacter character = {
-                    .uvMin = { float(offsetX) / float(_width), 0.0f },
-                    .uvMax = { float(offsetX + bitmap.width) / float(_width), float(bitmap.rows) / float(_height) },
-                    .size = { int(bitmap.width), int(bitmap.rows) },
-                    .bearing = { _freetypeFace->glyph->bitmap_left, _freetypeFace->glyph->bitmap_top },
-                    .advance = static_cast<unsigned int>(_freetypeFace->glyph->advance.x)
-                };
+                renderedGlyphs.push_back(RenderedGlyph{
+                    codepoint,
+                    pixelOffset,
+                    int(bitmap.width),
+                    int(bitmap.rows),
+                    _freetypeFace->glyph->bitmap_left,
+                    _freetypeFace->glyph->bitmap_top,
+                    static_cast<UInt32>(_freetypeFace->glyph->advance.x)
+                });
 
-                _textCharacters[codepoint] = character;
-                offsetX += bitmap.width + 1;
+                _width += bitmap.width + 1;
+                _height = Math::Max(_height, static_cast<unsigned int>(bitmap.rows));
             }
 
-            _atlasImage.reset(new Image(atlasBuffer.data(), int(atlasBuffer.size()), { _width, _height }, Graphics::ImageChannels::Grey));
+            KMP_ASSERT(_width > 0 && _height > 0);
+
+            BinaryBuffer atlasBuffer(std::size_t(_width) * std::size_t(_height), 0);
+            unsigned int offsetX = 0;
+
+            for (const auto& glyph : renderedGlyphs)
+            {
+                if (glyph.width > 0 && glyph.height > 0)
+                {
+                    for (int y = 0; y < glyph.height; y++)
+                    {
+                        std::memcpy(atlasBuffer.data() + std::size_t(y) * _width + offsetX,
+                                    glyphPixels.data() + glyph.pixelOffset + std::size_t(y) * std::size_t(glyph.width),
+                                    std::size_t(glyph.width));
+                    }
+                }
+
+                const Graphics::TextCharacter character = {
+                    .uvMin = { float(offsetX) / float(_width), 0.0f },
+                    .uvMax = { float(offsetX + glyph.width) / float(_width), float(glyph.height) / float(_height) },
+                    .size = { glyph.width, glyph.height },
+                    .bearing = { glyph.bearingX, glyph.bearingY },
+                    .advance = glyph.advance
+                };
+
+                _textCharacters.insert_or_assign(glyph.codepoint, character);
+                offsetX += static_cast<unsigned int>(glyph.width) + 1;
+            }
+
+            _atlasImage.reset(new Image(atlasBuffer.data(), int(atlasBuffer.size()), { int(_width), int(_height) }, Graphics::ImageChannels::Grey));
         }}
         //--------------------------------------------------------------------------
 

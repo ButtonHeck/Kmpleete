@@ -36,8 +36,7 @@ namespace Kmpleete
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
         private:
-            void _CalculateAtlasSize(const Localization::CodepointVector& codepoints);
-            void _CreateImage(const Localization::CodepointVector& codepoints);
+            void _BuildAtlas(const Localization::CodepointVector& codepoints);
 
             KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
             KMP_NODISCARD bool _RenderGlyph();
