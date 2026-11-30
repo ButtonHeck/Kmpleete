@@ -79,7 +79,11 @@ namespace Kmpleete
 
             for (const auto& codepoint : codepoints)
             {
-                if (not _RenderGlyph(codepoint))
+                if (not _LoadChar(codepoint))
+                {
+                    continue;
+                }
+                if (not _RenderGlyph())
                 {
                     continue;
                 }
@@ -100,7 +104,11 @@ namespace Kmpleete
 
             for (const auto& codepoint : codepoints)
             {
-                if (not _RenderGlyph(codepoint))
+                if (not _LoadChar(codepoint))
+                {
+                    continue;
+                }
+                if (not _RenderGlyph())
                 {
                     continue;
                 }
@@ -132,11 +140,19 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        bool FontAtlas::_RenderGlyph(const Localization::Codepoint& codepoint)
+        bool FontAtlas::_LoadChar(const Localization::Codepoint& codepoint)
         {
             KMP_ASSERT(_freetypeFace);
 
-            return (FT_Load_Char(_freetypeFace, codepoint, FT_LOAD_RENDER) == FT_Err_Ok) && (FT_Render_Glyph(_freetypeFace->glyph, FT_RENDER_MODE_SDF) == FT_Err_Ok);
+            return (FT_Load_Char(_freetypeFace, codepoint, FT_LOAD_RENDER) == FT_Err_Ok);
+        }
+        //--------------------------------------------------------------------------
+
+        bool FontAtlas::_RenderGlyph()
+        {
+            KMP_ASSERT(_freetypeFace);
+
+            return (FT_Render_Glyph(_freetypeFace->glyph, FT_RENDER_MODE_SDF) == FT_Err_Ok);
         }
         //--------------------------------------------------------------------------
 

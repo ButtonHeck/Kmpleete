@@ -39,7 +39,8 @@ namespace Kmpleete
             void _CalculateAtlasSize(const Localization::CodepointVector& codepoints);
             void _CreateImage(const Localization::CodepointVector& codepoints);
 
-            KMP_NODISCARD bool _RenderGlyph(const Localization::Codepoint& codepoint);
+            KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
+            KMP_NODISCARD bool _RenderGlyph();
             void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
                                      const Math::Point2F& viewportMin, const Math::Size2F& viewportSize) const;
 
