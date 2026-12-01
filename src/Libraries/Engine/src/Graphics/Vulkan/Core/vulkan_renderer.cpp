@@ -739,7 +739,7 @@ namespace Kmpleete
             KMP_ASSERT(_commandPool);
 
             _drawCommandBuffers.reserve(NumConcurrentFrames);
-            for (size_t i = 0; i < NumConcurrentFrames; i++)
+            for (SizeT i = 0; i < NumConcurrentFrames; i++)
             {
                 _drawCommandBuffers.emplace_back(_device, _commandPool->GetVkCommandPool());
             }

@@ -53,7 +53,7 @@ namespace Kmpleete
         };
         struct InstanceShaderData
         {
-            InstanceShaderData(std::size_t size, std::size_t alignment)
+            InstanceShaderData(SizeT size, SizeT alignment)
                 : model((Math::Mat4*)Utils::AlignedAlloc(size, alignment))
             {}
 
@@ -72,7 +72,7 @@ namespace Kmpleete
 
         CommonShaderData _commonShaderData;
         UPtr<InstanceShaderData> _instanceShaderData;
-        size_t _dynamicAlignment;
+        SizeT _dynamicAlignment;
         Vector<float> _rotationsAngles;
         Graphics::OrthographicCamera _camera;
 

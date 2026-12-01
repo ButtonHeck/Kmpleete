@@ -69,7 +69,7 @@ namespace Kmpleete
         struct BufferElement
         {
             ShaderDataType type;
-            size_t offset;
+            SizeT offset;
             UInt32 location;
             bool normalized;
 

@@ -259,7 +259,7 @@ namespace Kmpleete
         void VulkanSwapchain::_CreateSwapchainImageViewsSRGB() KMP_PROFILING(ProfileLevelImportant)
         {
             _swapchainImageViewsSRGB.resize(_swapchainImages.size());
-            for (size_t i = 0; i < _swapchainImages.size(); i++)
+            for (SizeT i = 0; i < _swapchainImages.size(); i++)
             {
                 const auto& subresourceRange = VKPresets::ImageSubresourceRange_Color_Layer1_Level1;
                 _swapchainImageViewsSRGB[i] = _imageCreatorDelegate.CreateVkImageView(_swapchainImages[i], VK_ImageView_2D, _swapchainImageFormatSRGB, subresourceRange);
@@ -270,7 +270,7 @@ namespace Kmpleete
         void VulkanSwapchain::_CreateSwapchainImageViewsLinear() KMP_PROFILING(ProfileLevelImportant)
         {
             _swapchainImageViewsLinear.resize(_swapchainImages.size());
-            for (size_t i = 0; i < _swapchainImages.size(); i++)
+            for (SizeT i = 0; i < _swapchainImages.size(); i++)
             {
                 const auto& subresourceRange = VKPresets::ImageSubresourceRange_Color_Layer1_Level1;
                 _swapchainImageViewsLinear[i] = _imageCreatorDelegate.CreateVkImageView(_swapchainImages[i], VK_ImageView_2D, _swapchainImageFormatLinear, subresourceRange);

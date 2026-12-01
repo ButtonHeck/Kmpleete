@@ -1,28 +1,29 @@
 #include "Kmpleete/Utils/function_utils.h"
 #include "Kmpleete/Base/functional.h"
+#include "Kmpleete/Base/types_aliases.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 
 TEST_CASE("GetArgsCount 0", "[utils][function]")
 {
-    REQUIRE(Kmpleete::Utils::GetArgsCount() == size_t(0));
+    REQUIRE(Kmpleete::Utils::GetArgsCount() == Kmpleete::SizeT(0));
 }
 
 TEST_CASE("GetArgsCount 1", "[utils][function]")
 {
     const auto arg1 = 0;
-    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1) == size_t(1));
-    REQUIRE(Kmpleete::Utils::GetArgsCount(nullptr) == size_t(1));
-    REQUIRE(Kmpleete::Utils::GetArgsCount((arg1 ? arg1 : 42)) == size_t(1));
+    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1) == Kmpleete::SizeT(1));
+    REQUIRE(Kmpleete::Utils::GetArgsCount(nullptr) == Kmpleete::SizeT(1));
+    REQUIRE(Kmpleete::Utils::GetArgsCount((arg1 ? arg1 : 42)) == Kmpleete::SizeT(1));
 }
 
 TEST_CASE("GetArgsCount 2", "[utils][function]")
 {
     const auto arg1 = 0;
     const auto arg2 = "s";
-    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1, arg2) == size_t(2));
-    REQUIRE(Kmpleete::Utils::GetArgsCount(nullptr, nullptr) == size_t(2));
+    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1, arg2) == Kmpleete::SizeT(2));
+    REQUIRE(Kmpleete::Utils::GetArgsCount(nullptr, nullptr) == Kmpleete::SizeT(2));
 }
 
 TEST_CASE("GetArgsCount 3", "[utils][function]")
@@ -30,7 +31,7 @@ TEST_CASE("GetArgsCount 3", "[utils][function]")
     const auto arg1 = 0;
     const auto arg2 = "s";
     const auto arg3 = 'c';
-    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1, arg2, arg3) == size_t(3));
+    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1, arg2, arg3) == Kmpleete::SizeT(3));
 }
 
 TEST_CASE("GetArgsCount 4", "[utils][function]")
@@ -40,7 +41,7 @@ TEST_CASE("GetArgsCount 4", "[utils][function]")
     const auto arg2 = "s";
     const auto arg3 = 'c';
     const auto arg4 = S();
-    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1, arg2, arg3, arg4) == size_t(4));
+    REQUIRE(Kmpleete::Utils::GetArgsCount(arg1, arg2, arg3, arg4) == Kmpleete::SizeT(4));
 }
 //--------------------------------------------------------------------------
 

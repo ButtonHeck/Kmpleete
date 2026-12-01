@@ -9,7 +9,7 @@ namespace Kmpleete
 {
     namespace Utils
     {
-        void* AlignedAlloc(size_t size, size_t alignment)
+        void* AlignedAlloc(SizeT size, SizeT alignment)
         {
             if (alignment == 0)
             {

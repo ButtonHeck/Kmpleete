@@ -114,7 +114,7 @@ namespace Kmpleete
                 return element1.location < element2.location;
             });
 
-            size_t offset = 0;
+            SizeT offset = 0;
             _stride = 0;
 
             for (auto& element : _elements)

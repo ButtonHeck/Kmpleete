@@ -103,7 +103,7 @@ namespace Kmpleete
 
                 const auto& bitmap = _freetypeFace->glyph->bitmap;
                 const auto pixelOffset = glyphPixels.size();
-                const auto glyphSize = std::size_t(bitmap.width) * std::size_t(bitmap.rows);
+                const auto glyphSize = SizeT(bitmap.width) * SizeT(bitmap.rows);
 
                 if (glyphSize > 0)
                 {
@@ -113,10 +113,10 @@ namespace Kmpleete
                     for (unsigned int y = 0; y < bitmap.rows; y++)
                     {
                         const UByte* sourceRow = (pitch >= 0)
-                            ? bitmap.buffer + std::size_t(y) * std::size_t(pitch)
-                            : bitmap.buffer + std::size_t(bitmap.rows - 1 - y) * std::size_t(-pitch);
+                            ? bitmap.buffer + SizeT(y) * SizeT(pitch)
+                            : bitmap.buffer + SizeT(bitmap.rows - 1 - y) * SizeT(-pitch);
 
-                        std::memcpy(glyphPixels.data() + pixelOffset + std::size_t(y) * bitmap.width,
+                        std::memcpy(glyphPixels.data() + pixelOffset + SizeT(y) * bitmap.width,
                                     sourceRow, bitmap.width);
                     }
                 }
@@ -141,7 +141,7 @@ namespace Kmpleete
 
         void FontAtlas::_BuildAtlasCharactersAndImage(const Localization::CodepointVector& codepoints, const Vector<RenderedGlyph>& renderedGlyphs, const BinaryBuffer& glyphPixels) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            BinaryBuffer atlasBuffer(std::size_t(_width) * std::size_t(_height), 0);
+            BinaryBuffer atlasBuffer(SizeT(_width) * SizeT(_height), 0);
             unsigned int offsetX = 0;
             _textCharacters.reserve(codepoints.size());
 
@@ -151,9 +151,9 @@ namespace Kmpleete
                 {
                     for (int y = 0; y < glyph.height; y++)
                     {
-                        std::memcpy(atlasBuffer.data() + std::size_t(y) * _width + offsetX,
-                                    glyphPixels.data() + glyph.pixelOffset + std::size_t(y) * std::size_t(glyph.width),
-                                    std::size_t(glyph.width));
+                        std::memcpy(atlasBuffer.data() + SizeT(y) * _width + offsetX,
+                                    glyphPixels.data() + glyph.pixelOffset + SizeT(y) * SizeT(glyph.width),
+                                    SizeT(glyph.width));
                     }
                 }
 

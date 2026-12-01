@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Kmpleete/Base/kmpleete_api.h"
+#include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Application/frame_listener.h"
 #include "Kmpleete/Window/window.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
@@ -58,7 +59,7 @@ namespace Kmpleete
         };
         struct ColorShaderData
         {
-            ColorShaderData(std::size_t size, std::size_t alignment)
+            ColorShaderData(SizeT size, SizeT alignment)
                 : color((Math::Vec4F*)Utils::AlignedAlloc(size, alignment))
             {}
 
@@ -78,7 +79,7 @@ namespace Kmpleete
         UInt32 _indexCount;
         MatricesShaderData _matricesShaderData;
         UPtr<ColorShaderData> _colorsShaderData;
-        size_t _dynamicAlignment;
+        SizeT _dynamicAlignment;
         Time::Timer _colorRandomizingTimer;
         Array<UInt32, ColorsInstancesCount> _colorsIndices;
         Graphics::PerspectiveCamera _camera;

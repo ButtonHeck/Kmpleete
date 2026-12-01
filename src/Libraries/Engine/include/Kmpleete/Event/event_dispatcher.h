@@ -87,7 +87,7 @@ namespace Kmpleete
                 }
 
                 auto& handlers = _handlersMap[eventTypeID];
-                for (size_t handlerIndex = 0; handlerIndex < handlers.size(); handlerIndex++)
+                for (SizeT handlerIndex = 0; handlerIndex < handlers.size(); handlerIndex++)
                 {
                     const auto& handler = handlers[handlerIndex];
                     if (handler)

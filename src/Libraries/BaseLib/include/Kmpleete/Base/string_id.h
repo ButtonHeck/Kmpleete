@@ -27,7 +27,7 @@ namespace Kmpleete
         }
 
         StringID sid = 0;
-        size_t index = 0;
+        SizeT index = 0;
         while (cstr[index] != 0)
         {
             sid = 37 * sid + static_cast<StringID>(17) * cstr[index];
@@ -53,7 +53,7 @@ namespace Kmpleete
 #define KMP_SID_PARAM(str) str.c_str()
 #endif
 
-    KMP_NODISCARD consteval StringID operator ""_sid(const char* cstr, std::size_t)
+    KMP_NODISCARD consteval StringID operator ""_sid(const char* cstr, SizeT)
     {
         return ToStringID(cstr);
     }

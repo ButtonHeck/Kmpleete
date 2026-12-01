@@ -77,7 +77,7 @@ namespace Kmpleete
         void InputManager::_PropagateSingleActionEvent(const ActionEvent& actionEvent)
         {
             const auto& taggedCallbacks = _actionCallbacks[actionEvent.id];
-            for (size_t i = 0; i < taggedCallbacks.size(); i++)
+            for (SizeT i = 0; i < taggedCallbacks.size(); i++)
             {
                 auto& taggedCallback = taggedCallbacks[i];
                 taggedCallback.callback();

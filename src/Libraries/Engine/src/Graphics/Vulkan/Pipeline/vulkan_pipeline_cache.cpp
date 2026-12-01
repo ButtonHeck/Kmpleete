@@ -91,7 +91,7 @@ namespace Kmpleete
 
         void VulkanPipelineCache::_SerializeCache() KMP_PROFILING(ProfileLevelImportant)
         {
-            size_t cacheSize = 0ULL;
+            SizeT cacheSize = 0ULL;
             vkGetPipelineCacheData(_device, _cache, &cacheSize, nullptr);
 
             BinaryBuffer cacheData(cacheSize);

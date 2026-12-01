@@ -2,6 +2,7 @@
 
 #include "Kmpleete/Base/kmpleete_api.h"
 #include "Kmpleete/Base/string_id.h"
+#include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Assets/assets_interface.h"
 #include "Kmpleete/Profile/profiler.h"
 
@@ -43,7 +44,7 @@ namespace std
     template<>
     struct hash<Kmpleete::Assets::Asset>
     {
-        size_t operator()(const Kmpleete::Assets::Asset& asset) const
+        Kmpleete::SizeT operator()(const Kmpleete::Assets::Asset& asset) const
         {
             return asset._sid;
         }

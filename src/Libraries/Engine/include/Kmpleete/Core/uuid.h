@@ -31,7 +31,7 @@ namespace std
     template<>
     struct hash<Kmpleete::UUID>
     {
-        size_t operator()(const Kmpleete::UUID& uuid) const
+        Kmpleete::SizeT operator()(const Kmpleete::UUID& uuid) const
         {
             return Kmpleete::UInt64(uuid);
         }

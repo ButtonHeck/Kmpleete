@@ -37,7 +37,7 @@ namespace Kmpleete
             {
                 KMP_LOG_INFO("start compiling from source files...");
 
-                for (size_t i = 0; i < _parameters.shaderSourceFiles.size(); i++)
+                for (SizeT i = 0; i < _parameters.shaderSourceFiles.size(); i++)
                 {
                     const auto& shaderSourceFile = _parameters.shaderSourceFiles[i];
                     const auto& shaderBinaryDestinationFile = _parameters.shaderBinaryDestinationFiles[i];
@@ -58,7 +58,7 @@ namespace Kmpleete
             {
                 KMP_LOG_INFO("start compiling from json files...");
 
-                for (size_t i = 0; i < _parameters.sourceJsonFiles.size(); i++)
+                for (SizeT i = 0; i < _parameters.sourceJsonFiles.size(); i++)
                 {
                     const auto processJsonReturnCode = _ProcessSingleJson(_parameters.sourceJsonFiles[i]);
                     if (processJsonReturnCode != ReturnCode::Ok)

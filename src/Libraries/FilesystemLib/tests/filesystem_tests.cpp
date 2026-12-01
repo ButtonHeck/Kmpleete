@@ -2,6 +2,7 @@
 #include "Kmpleete/Utils/string_utils.h"
 #include "Kmpleete/Core/uuid.h"
 #include "Kmpleete/Base/platform.h"
+#include "Kmpleete/Base/types_aliases.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -492,7 +493,7 @@ TEST_CASE("Filesystem read binary files functions", "[core][filesystem]")
             Kmpleete::Vector<Kmpleete::UByte> contentToRead;
             REQUIRE_NOTHROW(contentToRead = Kmpleete::Filesystem::ReadFileAsBinary(path));
             REQUIRE_FALSE(contentToRead.empty());
-            REQUIRE(contentToRead.size() == size_t(5));
+            REQUIRE(contentToRead.size() == Kmpleete::SizeT(5));
         }
         else
         {

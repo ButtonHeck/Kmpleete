@@ -12,11 +12,14 @@
 #include <queue>
 #include <initializer_list>
 #include <utility>
+#include <cstddef>
 
 
 namespace Kmpleete
 {
     //! Codestyle-friendly aliases for commonly used types
+
+    using SizeT = std::size_t;
 
     template<typename T>
     using Vector = std::vector<T>;
@@ -33,7 +36,7 @@ namespace Kmpleete
     template<typename Value, typename Comparator = std::less<Value>>
     using Set = std::set<Value, Comparator>;
 
-    template<typename Value, size_t Size>
+    template<typename Value, SizeT Size>
     using Array = std::array<Value, Size>;
 
     template<typename Value>

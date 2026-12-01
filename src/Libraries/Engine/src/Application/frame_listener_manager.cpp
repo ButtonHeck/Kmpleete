@@ -82,7 +82,7 @@ namespace Kmpleete
     }}
     //--------------------------------------------------------------------------
 
-    size_t FrameListenerManager::FrameListenersCount() const noexcept
+    SizeT FrameListenerManager::FrameListenersCount() const noexcept
     {
         return _listeners.size();
     }

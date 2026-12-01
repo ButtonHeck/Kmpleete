@@ -66,7 +66,7 @@ namespace Kmpleete
             Vector<VkVertexInputBindingDescription> inputBindingsDescriptions(_layouts.size());
             Vector<VkVertexInputAttributeDescription> attributeDescriptions;
 
-            for (size_t i = 0; i < _layouts.size(); i++)
+            for (SizeT i = 0; i < _layouts.size(); i++)
             {
                 const auto binding = UInt32(baseBinding + i);
                 const auto& layout = _layouts[i];
@@ -104,7 +104,7 @@ namespace Kmpleete
 
         Pair<Vector<VkVertexInputBindingDescription2EXT>, Vector<VkVertexInputAttributeDescription2EXT>> VulkanVertexBuffer::_GetDynamicBindingsDescriptionsFromCache(UInt32 baseBinding) const noexcept KMP_PROFILING(ProfileLevelMinorVerbose)
         {
-            for (size_t i = 0; i < _layouts.size(); i++)
+            for (SizeT i = 0; i < _layouts.size(); i++)
             {
                 const auto binding = UInt32(baseBinding + i);
 
@@ -125,7 +125,7 @@ namespace Kmpleete
             Vector<VkVertexInputBindingDescription2EXT> inputBindingsDescriptions;
             Vector<VkVertexInputAttributeDescription2EXT> attributeDescriptions;
 
-            for (size_t i = 0; i < _layouts.size(); i++)
+            for (SizeT i = 0; i < _layouts.size(); i++)
             {
                 const auto binding = UInt32(baseBinding + i);
                 const auto& layout = _layouts[i];

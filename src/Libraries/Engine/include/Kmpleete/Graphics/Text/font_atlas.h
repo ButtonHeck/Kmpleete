@@ -11,8 +11,6 @@
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Profile/profiler.h"
 
-#include <cstddef>
-
 
 struct FT_FaceRec_;
 
@@ -42,7 +40,7 @@ namespace Kmpleete
             struct RenderedGlyph
             {
                 Localization::Codepoint codepoint;
-                std::size_t pixelOffset;
+                SizeT pixelOffset;
                 int width;
                 int height;
                 int bearingX;

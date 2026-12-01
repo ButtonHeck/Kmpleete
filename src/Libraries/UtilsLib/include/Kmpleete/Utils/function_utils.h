@@ -2,10 +2,7 @@
 
 #include "Kmpleete/Base/kmpleete_api.h"
 #include "Kmpleete/Base/platform.h"
-
-#if not defined (KMP_COMPILER_MSVC)
-    #include <cstddef>
-#endif
+#include "Kmpleete/Base/types_aliases.h"
 
 
 //! Shortcut for binding a class member function, e.g.:
@@ -22,7 +19,7 @@ namespace Kmpleete
     namespace Utils
     {
         template<typename ...TArgs>
-        KMP_NODISCARD constexpr size_t GetArgsCount(TArgs&&...)
+        KMP_NODISCARD constexpr SizeT GetArgsCount(TArgs&&...)
         {
             return sizeof...(TArgs);
         }

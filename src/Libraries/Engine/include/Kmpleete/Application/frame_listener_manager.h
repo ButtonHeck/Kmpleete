@@ -38,7 +38,7 @@ namespace Kmpleete
         bool AddFrameListener(NonNull<FrameListener*> frameListener);
         bool RemoveFrameListener(NonNull<FrameListener*> frameListener);
 
-        KMP_NODISCARD size_t FrameListenersCount() const noexcept;
+        KMP_NODISCARD SizeT FrameListenersCount() const noexcept;
 
     private:
         friend class WindowApplication;
