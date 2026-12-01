@@ -266,12 +266,14 @@ namespace Kmpleete
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true)
         });
-        renderer.Draw(textRenderData.offsets.at(Assets::FontAssetManager::DefaultFontSID).vertexCount, 1, textRenderData.offsets.at(Assets::FontAssetManager::DefaultFontSID).vertexOffset, 0);
+        const auto& font1offsetData = textRenderData.offsets.at({ Assets::FontAssetManager::DefaultFontSID, 0 });
+        renderer.Draw(font1offsetData.vertexCount, 1, font1offsetData.vertexOffset, 0);
         
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true)
         });
-        renderer.Draw(textRenderData.offsets.at("OpenSans-Regular.ttf"_sid).vertexCount, 1, textRenderData.offsets.at("OpenSans-Regular.ttf"_sid).vertexOffset, 0);
+        const auto& font2offsetData = textRenderData.offsets.at({ "OpenSans-Regular.ttf"_sid, 0 });
+        renderer.Draw(font2offsetData.vertexCount, 1, font2offsetData.vertexOffset, 0);
 
 
         renderer.EndRendering();
@@ -486,37 +488,37 @@ namespace Kmpleete
     void TextRenderingFrameListener::_GenerateTextVertices()
     {
         _textManager.AddBuffer("text1"_sid, 
-            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, 
+            { { Assets::FontAssetManager::DefaultFontSID, 0 }, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional, 
               32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC } }
         );
         _textManager.SetBufferRender("text1"_sid, true);
 
         _textManager.AddBuffer("text2"_sid,
-            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, 
+            { { Assets::FontAssetManager::DefaultFontSID, 0 }, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional, 
               48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetBufferRender("text2"_sid, true);
 
         _textManager.AddBuffer("text3"_sid,
-            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, 
+            { { Assets::FontAssetManager::DefaultFontSID, 0 }, Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, 
               48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetBufferRender("text3"_sid, true);
 
         _textManager.AddBuffer("text4"_sid,
-            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, 
+            { { Assets::FontAssetManager::DefaultFontSID, 0 }, Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional, 
               48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetBufferRender("text4"_sid, true);
 
         _textManager.AddBuffer("text5"_sid,
-            { Assets::FontAssetManager::DefaultFontSID, Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, 
+            { { Assets::FontAssetManager::DefaultFontSID, 0 }, Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional, 
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.SetBufferRender("text5"_sid, true);
 
         _textManager.AddBuffer("text6"_sid,
-            { "OpenSans-Regular.ttf"_sid, Localization::TranslationType::Direct, TranslationDomain, "other font"_sid, NullOptional,
+            { { "OpenSans-Regular.ttf"_sid, 0 }, Localization::TranslationType::Direct, TranslationDomain, "other font"_sid, NullOptional,
               48.0f, { -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC } }
         );
         _textManager.SetBufferRender("text6"_sid, true);

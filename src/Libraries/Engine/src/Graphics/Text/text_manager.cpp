@@ -52,7 +52,7 @@ namespace Kmpleete
 
             _ResetRenderData();
 
-            HashMap<StringID, Vector<TextCharacterVertex>> temporaryBuffers;
+            Map<TextBufferStorageParameters, Vector<TextCharacterVertex>> temporaryBuffers;
             _FillTemporaryBuffers(temporaryBuffers, forced);
             _FillRenderData(temporaryBuffers);
 
@@ -69,13 +69,13 @@ namespace Kmpleete
         bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
             TextBufferParameters storeParameters = parameters;
-            const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.fontSid);
+            const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.storageParameters.fontSid);
             KMP_ASSERT(fontAsset);
             const auto fontAssetSid = fontAsset->GetStringID();
-            if (fontAssetSid != storeParameters.fontSid)
+            if (fontAssetSid != storeParameters.storageParameters.fontSid)
             {
-                KMP_LOG_WARN("font with sid '{}' not found, default will be used", parameters.fontSid);
-                storeParameters.fontSid = fontAssetSid;
+                KMP_LOG_WARN("font with sid '{}' not found, default will be used", parameters.storageParameters.fontSid);
+                storeParameters.storageParameters.fontSid = fontAssetSid;
             }
             const auto* font = &fontAsset->GetFont();
             KMP_ASSERT(font);
@@ -273,7 +273,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillTemporaryBuffers(HashMap<StringID, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -289,14 +289,14 @@ namespace Kmpleete
                     AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
                 }
 
-                const auto& bufferFontSid = bufferEntry.parameters.fontSid;
-                auto vertexBufferTempIter = temporaryBuffers.find(bufferFontSid);
+                const auto& storageParameters = bufferEntry.parameters.storageParameters;
+                auto vertexBufferTempIter = temporaryBuffers.find(storageParameters);
                 if (vertexBufferTempIter == temporaryBuffers.cend())
                 {
-                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(bufferFontSid, Vector<TextCharacterVertex>());
+                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(storageParameters, Vector<TextCharacterVertex>());
                     if (not hasEmplaced)
                     {
-                        KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}'", bufferFontSid);
+                        KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}', layer tag '{}'", storageParameters.fontSid, storageParameters.layerTag);
                         continue;
                     }
 
@@ -309,14 +309,14 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(HashMap<StringID, Vector<TextCharacterVertex>>& temporaryBuffers) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             UInt32 offset = 0;
-            for (auto& [fontSid, temporaryVertices] : temporaryBuffers)
+            for (auto& [storageParameters, temporaryVertices] : temporaryBuffers)
             {
                 const auto vertexCount = UInt32(temporaryVertices.size());
                 Utils::MergeVectors(temporaryVertices, _renderData.vertices);
-                _renderData.offsets[fontSid] = TextRenderOffsetsData{ .vertexCount = vertexCount, .vertexOffset = offset };
+                _renderData.offsets[storageParameters] = TextRenderOffsetsData{ .vertexCount = vertexCount, .vertexOffset = offset };
                 offset += vertexCount;
             }
         }}

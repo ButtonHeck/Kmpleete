@@ -15,6 +15,9 @@ namespace Kmpleete
 {
     namespace Graphics
     {
+        static constexpr Int32 DefaultTextBufferLayerTag = 0;
+
+
         //! Helper struct to keep current uniform state for both text manager and its buffer entries
         //! @see TextManager
         struct TextUniformState
@@ -46,10 +49,41 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextUniformState>::value);
 
 
+        //! Required parameters for storing and querying ranges of the render data buffer
+        struct TextBufferStorageParameters
+        {
+            StringID fontSid;
+            Int32 layerTag = DefaultTextBufferLayerTag;
+
+            KMP_NODISCARD inline bool operator<(const TextBufferStorageParameters& other) const noexcept
+            {
+                if (layerTag < other.layerTag)
+                {
+                    return true;
+                }
+                if (layerTag > other.layerTag)
+                {
+                    return false;
+                }
+
+                return fontSid < other.fontSid;
+            }
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextBufferStorageParameters>::value);
+        static_assert(IsCopyAssignable<TextBufferStorageParameters>::value);
+        static_assert(IsTriviallyCopyable<TextBufferStorageParameters>::value);
+        static_assert(IsMoveConstructible<TextBufferStorageParameters>::value);
+        static_assert(IsMoveAssignable<TextBufferStorageParameters>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferStorageParameters>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferStorageParameters>::value);
+
+
         //! Helper struct to store parameters of a text buffer creation
         struct TextBufferParameters
         {
-            StringID fontSid;
+            TextBufferStorageParameters storageParameters;
             Localization::TranslationType translationType;
             Localization::DomainStrSID translationDomainSid;
             Localization::SourceStrSID translationSourceSid;
@@ -114,7 +148,7 @@ namespace Kmpleete
         struct TextRenderData
         {
             HashSet<StringID> bufferSids;
-            HashMap<StringID, TextRenderOffsetsData> offsets;
+            Map<TextBufferStorageParameters, TextRenderOffsetsData> offsets;
             Vector<TextCharacterVertex> vertices;
             Vector<Math::Rect2F> boundingBoxes;
 

@@ -43,8 +43,8 @@ namespace Kmpleete
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
             void _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             void _ResetRenderData();
-            void _FillTemporaryBuffers(HashMap<StringID, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced);
-            void _FillRenderData(HashMap<StringID, Vector<TextCharacterVertex>>& temporaryBuffers);
+            void _FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced);
+            void _FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
