@@ -1,5 +1,7 @@
 #include "Kmpleete/Localization/localization_base.h"
 
+#include <boost/algorithm/string.hpp>
+
 
 namespace Kmpleete
 {
@@ -10,11 +12,11 @@ namespace Kmpleete
             static const LocaleStr EnUTF8Str = LocaleEnUTF8Keyword;
             static const LocaleStr RuUTF8Str = LocaleRuUTF8Keyword;
 
-            if (EnUTF8Str.starts_with(localeAlias))
+            if (boost::algorithm::istarts_with(EnUTF8Str, localeAlias) || localeAlias == LocaleEnName)
             {
                 return EnUTF8Str;
             }
-            else if (RuUTF8Str.starts_with(localeAlias))
+            else if (boost::algorithm::istarts_with(RuUTF8Str, localeAlias) || localeAlias == LocaleRuName)
             {
                 return RuUTF8Str;
             }
