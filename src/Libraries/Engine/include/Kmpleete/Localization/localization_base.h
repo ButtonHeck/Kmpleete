@@ -57,6 +57,9 @@ namespace Kmpleete
         using CodepointVector = Vector<Codepoint>;
 
 
+        KMP_NODISCARD KMP_API LocaleStr GetLocaleFromAliasName(const LocaleStr& localeAlias);
+
+
         //! This defines what form of a word is used (plural or singular),
         //! moreover some languages may have multiple plural form, thus the engine
         //! includes at least two of them.

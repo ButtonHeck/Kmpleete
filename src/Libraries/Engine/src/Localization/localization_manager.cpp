@@ -306,15 +306,17 @@ namespace Kmpleete
         {
             KMP_ASSERT(_library);
 
-            if (_currentLocale == localeString)
+            const auto newLocaleString = GetLocaleFromAliasName(localeString);
+
+            if (_currentLocale == newLocaleString)
             {
-                KMP_LOG_INFO("locale '{}' already set", localeString);
+                KMP_LOG_INFO("locale '{}' already set", newLocaleString);
                 return false;
             }
 
             try
             {
-                const auto testLocale = localeString.empty() ? std::locale::classic() : std::locale(localeString);
+                const auto testLocale = newLocaleString.empty() ? std::locale::classic() : std::locale(newLocaleString);
                 _currentLocale = testLocale.name();
                 _currentLocaleSid = ToStringID(_currentLocale);
                 std::setlocale(LC_ALL, _currentLocale.c_str());
@@ -329,7 +331,7 @@ namespace Kmpleete
             }
             catch (KMP_MB_UNUSED const Exception& e)
             {
-                KMP_LOG_ERROR("cannot set locale '{}' - {}", localeString, e.what());
+                KMP_LOG_ERROR("cannot set locale '{}' - {}", newLocaleString, e.what());
                 return false;
             }
         }}

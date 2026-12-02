@@ -5,6 +5,25 @@ namespace Kmpleete
 {
     namespace Localization
     {
+        LocaleStr GetLocaleFromAliasName(const LocaleStr& localeAlias)
+        {
+            static const LocaleStr EnUTF8Str = LocaleEnUTF8Keyword;
+            static const LocaleStr RuUTF8Str = LocaleRuUTF8Keyword;
+
+            if (EnUTF8Str.starts_with(localeAlias))
+            {
+                return EnUTF8Str;
+            }
+            else if (RuUTF8Str.starts_with(localeAlias))
+            {
+                return RuUTF8Str;
+            }
+
+            return localeAlias;
+        }
+        //--------------------------------------------------------------------------
+
+
         PluralityForm PluralityFormDispatcherEn::GetPluralityForm(int count) const noexcept
         {
             return count == 1 ? PluralityFormSingular : PluralityFormPlural1;
