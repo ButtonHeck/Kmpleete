@@ -155,34 +155,34 @@ namespace Kmpleete
 
 //! The "meat" macro that formats function signature
 #define _KMP_PROFILE_STRING_REPLACE(name, line) \
-    constexpr auto fixedNameCdecl##line             = ::Kmpleete::SourceLocation::ReplaceString(name, "__cdecl ", "");\
-    constexpr auto fixedNameKmpleete##line          = ::Kmpleete::SourceLocation::ReplaceString(fixedNameCdecl##line.data, "Kmpleete::", "");\
-    constexpr auto fixedNameUPtr##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameKmpleete##line.data, "std::unique_ptr", "UPtr");\
-    constexpr auto fixedNamePtr##line               = ::Kmpleete::SourceLocation::ReplaceString(fixedNameUPtr##line.data, "std::shared_ptr", "Ptr");\
-    constexpr auto fixedNameString##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePtr##line.data, "std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >", "String");\
-    constexpr auto fixedNameWString##line           = ::Kmpleete::SourceLocation::ReplaceString(fixedNameString##line.data, "std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >", "WString");\
-    constexpr auto fixedNameInt64##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedNameWString##line.data, "__int64", "int64");\
-    constexpr auto fixedNamePath##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameInt64##line.data, "std::filesystem::path", "Filepath");\
-    constexpr auto fixedNameArray##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePath##line.data, "std::array", "Array");\
-    constexpr auto fixedNameClass##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedNameArray##line.data, "class ", "");\
-    constexpr auto fixedNameStruct##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNameClass##line.data, "struct ", "");\
-    constexpr auto fixedNameVector##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNameStruct##line.data, "std::vector", "Vector");\
-    constexpr auto fixedNameVoidParams##line        = ::Kmpleete::SourceLocation::ReplaceString(fixedNameVector##line.data, "(void)", "()");\
-    constexpr auto fixedNameRapidjson##line         = ::Kmpleete::SourceLocation::ReplaceString(fixedNameVoidParams##line.data, "rapidjson::GenericDocument<rapidjson::UTF8<char>,rapidjson::MemoryPoolAllocator<rapidjson::CrtAllocator>,rapidjson::CrtAllocator>", "rapidjson::Document");\
-    constexpr auto fixedName_T##line                = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRapidjson##line.data, "_T *", "");\
-    constexpr auto fixedNameKHR_T##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedName_T##line.data, "KHR_T *", "");\
-    constexpr auto fixedNameFTFace##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNameKHR_T##line.data, "FT_FaceRec_ *", "FT_Face");\
-    constexpr auto fixedNameFTLibrary##line         = ::Kmpleete::SourceLocation::ReplaceString(fixedNameFTFace##line.data, "FT_LibraryRec_", "FT_Library");\
-    constexpr auto fixedNameVectorCodepoint##line   = ::Kmpleete::SourceLocation::ReplaceString(fixedNameFTLibrary##line.data, "Vector<wchar_t,std::allocator<wchar_t> >", "Vector<Codepoint>");\
-    constexpr auto fixedNameBinaryBuffer##line      = ::Kmpleete::SourceLocation::ReplaceString(fixedNameVectorCodepoint##line.data, "Vector<unsigned char,std::allocator<unsigned char> >", "BinaryBuffer");\
-    constexpr auto fixedNameNonNull##line           = ::Kmpleete::SourceLocation::ReplaceString(fixedNameBinaryBuffer##line.data, "gsl::not_null", "NonNull");\
-    constexpr auto fixedNameRef##line               = ::Kmpleete::SourceLocation::ReplaceString(fixedNameNonNull##line.data, "std::reference_wrapper", "Ref");\
-    constexpr auto fixedNameOptional##line          = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRef##line.data, "std::optional", "Optional");\
-    constexpr auto fixedNameEnum##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameOptional##line.data, "enum ", "");\
-    constexpr auto fixedNameRValuePreSpace##line    = ::Kmpleete::SourceLocation::ReplaceString(fixedNameEnum##line.data, " &&", "&&");\
-    constexpr auto fixedNameLValuePreSpace##line    = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRValuePreSpace##line.data, " &", "&");\
-    constexpr auto fixedNamePtrPreSpace##line       = ::Kmpleete::SourceLocation::ReplaceString(fixedNameLValuePreSpace##line.data, " *", "*");\
-    constexpr auto fixedNameCommaSpace##line        = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePtrPreSpace##line.data, ",", ", ");
+    static constexpr auto fixedNameCdecl##line             = ::Kmpleete::SourceLocation::ReplaceString(name, "__cdecl ", "");\
+    static constexpr auto fixedNameKmpleete##line          = ::Kmpleete::SourceLocation::ReplaceString(fixedNameCdecl##line.data, "Kmpleete::", "");\
+    static constexpr auto fixedNameUPtr##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameKmpleete##line.data, "std::unique_ptr", "UPtr");\
+    static constexpr auto fixedNamePtr##line               = ::Kmpleete::SourceLocation::ReplaceString(fixedNameUPtr##line.data, "std::shared_ptr", "Ptr");\
+    static constexpr auto fixedNameString##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePtr##line.data, "std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >", "String");\
+    static constexpr auto fixedNameWString##line           = ::Kmpleete::SourceLocation::ReplaceString(fixedNameString##line.data, "std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class std::allocator<wchar_t> >", "WString");\
+    static constexpr auto fixedNameInt64##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedNameWString##line.data, "__int64", "int64");\
+    static constexpr auto fixedNamePath##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameInt64##line.data, "std::filesystem::path", "Filepath");\
+    static constexpr auto fixedNameArray##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePath##line.data, "std::array", "Array");\
+    static constexpr auto fixedNameClass##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedNameArray##line.data, "class ", "");\
+    static constexpr auto fixedNameStruct##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNameClass##line.data, "struct ", "");\
+    static constexpr auto fixedNameVector##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNameStruct##line.data, "std::vector", "Vector");\
+    static constexpr auto fixedNameVoidParams##line        = ::Kmpleete::SourceLocation::ReplaceString(fixedNameVector##line.data, "(void)", "()");\
+    static constexpr auto fixedNameRapidjson##line         = ::Kmpleete::SourceLocation::ReplaceString(fixedNameVoidParams##line.data, "rapidjson::GenericDocument<rapidjson::UTF8<char>,rapidjson::MemoryPoolAllocator<rapidjson::CrtAllocator>,rapidjson::CrtAllocator>", "rapidjson::Document");\
+    static constexpr auto fixedName_T##line                = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRapidjson##line.data, "_T *", "");\
+    static constexpr auto fixedNameKHR_T##line             = ::Kmpleete::SourceLocation::ReplaceString(fixedName_T##line.data, "KHR_T *", "");\
+    static constexpr auto fixedNameFTFace##line            = ::Kmpleete::SourceLocation::ReplaceString(fixedNameKHR_T##line.data, "FT_FaceRec_ *", "FT_Face");\
+    static constexpr auto fixedNameFTLibrary##line         = ::Kmpleete::SourceLocation::ReplaceString(fixedNameFTFace##line.data, "FT_LibraryRec_", "FT_Library");\
+    static constexpr auto fixedNameVectorCodepoint##line   = ::Kmpleete::SourceLocation::ReplaceString(fixedNameFTLibrary##line.data, "Vector<wchar_t,std::allocator<wchar_t> >", "Vector<Codepoint>");\
+    static constexpr auto fixedNameBinaryBuffer##line      = ::Kmpleete::SourceLocation::ReplaceString(fixedNameVectorCodepoint##line.data, "Vector<unsigned char,std::allocator<unsigned char> >", "BinaryBuffer");\
+    static constexpr auto fixedNameNonNull##line           = ::Kmpleete::SourceLocation::ReplaceString(fixedNameBinaryBuffer##line.data, "gsl::not_null", "NonNull");\
+    static constexpr auto fixedNameRef##line               = ::Kmpleete::SourceLocation::ReplaceString(fixedNameNonNull##line.data, "std::reference_wrapper", "Ref");\
+    static constexpr auto fixedNameOptional##line          = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRef##line.data, "std::optional", "Optional");\
+    static constexpr auto fixedNameEnum##line              = ::Kmpleete::SourceLocation::ReplaceString(fixedNameOptional##line.data, "enum ", "");\
+    static constexpr auto fixedNameRValuePreSpace##line    = ::Kmpleete::SourceLocation::ReplaceString(fixedNameEnum##line.data, " &&", "&&");\
+    static constexpr auto fixedNameLValuePreSpace##line    = ::Kmpleete::SourceLocation::ReplaceString(fixedNameRValuePreSpace##line.data, " &", "&");\
+    static constexpr auto fixedNamePtrPreSpace##line       = ::Kmpleete::SourceLocation::ReplaceString(fixedNameLValuePreSpace##line.data, " *", "*");\
+    static constexpr auto fixedNameCommaSpace##line        = ::Kmpleete::SourceLocation::ReplaceString(fixedNamePtrPreSpace##line.data, ",", ", ");
 
 //! Function signature formatter macro, for constructors use KMP_PROFILE_CONSTRUCTOR_END or KMP_PROFILE_CONSTRUCTOR_END_COPYABLE
 #define _KMP_PROFILE_SCOPE_LINE2(name, line, level) \
