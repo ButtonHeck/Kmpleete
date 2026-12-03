@@ -35,6 +35,8 @@ namespace Kmpleete
             bool RemoveBuffer(const StringID& bufferSid);
 
             void SetBufferRender(const StringID& bufferSid, bool render);
+            void SetBuffersRender(const Vector<StringID>& buffersSids, bool render);
+
             void SetBufferPixelSize(const StringID& bufferSid, float pixelSize);
             void SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate);
             void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);

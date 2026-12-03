@@ -122,6 +122,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         void TextManager::SetBufferRender(const StringID& bufferSid, bool render) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
@@ -144,6 +145,16 @@ namespace Kmpleete
             }
         }}
         //--------------------------------------------------------------------------
+
+        void TextManager::SetBuffersRender(const Vector<StringID>& buffersSids, bool render)
+        {
+            for (const auto& bufferSid : buffersSids)
+            {
+                SetBufferRender(bufferSid, render);
+            }
+        }
+        //--------------------------------------------------------------------------
+
 
         void TextManager::SetBufferPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
         {

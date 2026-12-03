@@ -499,38 +499,28 @@ namespace Kmpleete
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional,
               32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC } }
         );
-        _textManager.SetBufferRender("text1"_sid, true);
-
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional,
               48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetBufferRender("text2"_sid, true);
-
         _textManager.AddBuffer("text3"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "govern"_sid, NullOptional, 
               48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetBufferRender("text3"_sid, true);
-
         _textManager.AddBuffer("text4"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid, NullOptional,
               48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetBufferRender("text4"_sid, true);
-
         _textManager.AddBuffer("text5"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional,
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
-        _textManager.SetBufferRender("text5"_sid, true);
-
         _textManager.AddBuffer("text6"_sid,
             { { "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }, Localization::TranslationType::Direct, TranslationDomain, "other font"_sid, NullOptional,
               48.0f, { -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC } }
         );
-        _textManager.SetBufferRender("text6"_sid, true);
 
+        _textManager.SetBuffersRender({ "text1"_sid, "text2"_sid, "text3"_sid, "text4"_sid, "text5"_sid, "text6"_sid }, true);
         _textManager.Update("forced"_true);
     }
     //--------------------------------------------------------------------------
