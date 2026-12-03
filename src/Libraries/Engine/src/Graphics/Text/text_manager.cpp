@@ -118,6 +118,7 @@ namespace Kmpleete
 
         bool TextManager::RemoveBuffer(const StringID& bufferSid) KMP_PROFILING(ProfileLevelImportant)
         {
+            SetBufferRender(bufferSid, false);
             return _buffers.erase(bufferSid) != 0;
         }}
         //--------------------------------------------------------------------------

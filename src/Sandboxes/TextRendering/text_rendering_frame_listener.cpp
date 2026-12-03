@@ -347,6 +347,20 @@ namespace Kmpleete
         {
             _textManager.SetBufferRender("text2"_sid, text2);
         }
+        ImGui::SameLine();
+        if (ImGui::Button("Add##text2"))
+        {
+            _textManager.AddBuffer("text2"_sid,
+                { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional,
+                  48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+            );
+            _textManager.SetBufferRender("text2"_sid, text2);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Remove##text2"))
+        {
+            _textManager.RemoveBuffer("text2"_sid);
+        }
         if (ImGui::Checkbox("Text 3", &text3))
         {
             _textManager.SetBufferRender("text3"_sid, text3);
