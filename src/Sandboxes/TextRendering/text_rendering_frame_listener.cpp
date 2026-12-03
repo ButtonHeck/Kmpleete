@@ -269,15 +269,15 @@ namespace Kmpleete
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true)
         });
-        const auto& font1offsetData = textRenderData.offsets.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst });
+        const auto& font1offsetData = textRenderData.storageRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst });
         renderer.Draw(font1offsetData.vertexCount, 1, font1offsetData.vertexOffset, 0);
-        const auto& font1offsetData2 = textRenderData.offsets.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond });
+        const auto& font1offsetData2 = textRenderData.storageRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond });
         renderer.Draw(font1offsetData2.vertexCount, 1, font1offsetData2.vertexOffset, 0);
         
         renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
             descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true)
         });
-        const auto& font2offsetData = textRenderData.offsets.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond });
+        const auto& font2offsetData = textRenderData.storageRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond });
         renderer.Draw(font2offsetData.vertexCount, 1, font2offsetData.vertexOffset, 0);
 
 

@@ -125,20 +125,20 @@ namespace Kmpleete
 
 
         //! Vertices buffer data required during draw calls
-        struct TextRenderOffsetsData
+        struct TextRenderBufferRange
         {
             UInt32 vertexCount = 0;
             UInt32 vertexOffset = 0;
         };
         //--------------------------------------------------------------------------
 
-        static_assert(IsCopyConstructible<TextRenderOffsetsData>::value);
-        static_assert(IsCopyAssignable<TextRenderOffsetsData>::value);
-        static_assert(IsTriviallyCopyable<TextRenderOffsetsData>::value);
-        static_assert(IsMoveConstructible<TextRenderOffsetsData>::value);
-        static_assert(IsMoveAssignable<TextRenderOffsetsData>::value);
-        static_assert(IsTriviallyMoveConstructible<TextRenderOffsetsData>::value);
-        static_assert(IsTriviallyMoveAssignable<TextRenderOffsetsData>::value);
+        static_assert(IsCopyConstructible<TextRenderBufferRange>::value);
+        static_assert(IsCopyAssignable<TextRenderBufferRange>::value);
+        static_assert(IsTriviallyCopyable<TextRenderBufferRange>::value);
+        static_assert(IsMoveConstructible<TextRenderBufferRange>::value);
+        static_assert(IsMoveAssignable<TextRenderBufferRange>::value);
+        static_assert(IsTriviallyMoveConstructible<TextRenderBufferRange>::value);
+        static_assert(IsTriviallyMoveAssignable<TextRenderBufferRange>::value);
 
 
         //! Necessary information for text rendering, each time the "_dirty" flag is set (e.g. some
@@ -148,9 +148,10 @@ namespace Kmpleete
         struct TextRenderData
         {
             HashSet<StringID> bufferSids;
-            Map<TextBufferStorageParameters, TextRenderOffsetsData> offsets;
+            Map<TextBufferStorageParameters, TextRenderBufferRange> storageRanges;
             Vector<TextCharacterVertex> vertices;
             HashMap<StringID, Math::Rect2F> boundingBoxes;
+            HashMap<StringID, TextRenderBufferRange> textBuffersRanges;
 
         private:
             friend class TextManager;

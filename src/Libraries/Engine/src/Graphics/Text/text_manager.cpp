@@ -52,7 +52,7 @@ namespace Kmpleete
 
             _ResetRenderData();
 
-            Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>> sortedVertices;
+            Map<TextBufferStorageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>> sortedVertices;
             _PrepareSortedStorageVertices(sortedVertices, forced);
             _FillRenderData(sortedVertices);
 
@@ -278,14 +278,16 @@ namespace Kmpleete
         void TextManager::_ResetRenderData()
         {
             _renderData._dirty = false;
-            _renderData.offsets.clear();
+            _renderData.storageRanges.clear();
             _renderData.vertices.clear();
             _renderData.boundingBoxes.clear();
             _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
+            _renderData.textBuffersRanges.clear();
+            _renderData.textBuffersRanges.reserve(_renderData.bufferSids.size());
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_PrepareSortedStorageVertices(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_PrepareSortedStorageVertices(Map<TextBufferStorageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -305,7 +307,7 @@ namespace Kmpleete
                 auto vertexBufferTempIter = sortedVertices.find(storageParameters);
                 if (vertexBufferTempIter == sortedVertices.cend())
                 {
-                    auto [iter, hasEmplaced] = sortedVertices.emplace(storageParameters, Vector<TextCharacterVerticesBufferPtr>());
+                    auto [iter, hasEmplaced] = sortedVertices.emplace(storageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>());
                     if (not hasEmplaced)
                     {
                         KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}', layer tag '{}'", storageParameters.fontSid, storageParameters.layerTag);
@@ -315,26 +317,31 @@ namespace Kmpleete
                     vertexBufferTempIter = iter;
                 }
 
-                vertexBufferTempIter->second.push_back(&bufferEntry.buffer.vertices);
-                _renderData.boundingBoxes.insert_or_assign(bufferSid, bufferEntry.buffer.boundingBox);
+                vertexBufferTempIter->second.push_back({ bufferSid, &bufferEntry.buffer.vertices });
+                _renderData.boundingBoxes[bufferSid] = bufferEntry.buffer.boundingBox;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            UInt32 offset = 0;
+            UInt32 storageOffset = 0;
+            UInt32 bufferOffset = 0;
             for (auto& [storageParameters, bufferPtrs] : sortedVertices)
             {
-                for (const auto* bufferPtr : bufferPtrs)
+                for (const auto& [bufferSid, bufferVerticesPtr] : bufferPtrs)
                 {
-                    KMP_ASSERT(bufferPtr);
-                    Utils::AppendVectors(*bufferPtr, _renderData.vertices);
+                    KMP_ASSERT(bufferVerticesPtr);
+                    Utils::AppendVectors(*bufferVerticesPtr, _renderData.vertices);
+
+                    const auto bufferVertexCount = UInt32(bufferVerticesPtr->size());
+                    _renderData.textBuffersRanges[bufferSid] = TextRenderBufferRange{ .vertexCount = bufferVertexCount, .vertexOffset = bufferOffset };
+                    bufferOffset += bufferVertexCount;
                 }
 
-                const auto vertexCount = UInt32(_renderData.vertices.size()) - offset;
-                _renderData.offsets[storageParameters] = TextRenderOffsetsData{ .vertexCount = vertexCount, .vertexOffset = offset};
-                offset += vertexCount;
+                const auto vertexCount = UInt32(_renderData.vertices.size()) - storageOffset;
+                _renderData.storageRanges[storageParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = storageOffset };
+                storageOffset += vertexCount;
             }
         }}
         //--------------------------------------------------------------------------
