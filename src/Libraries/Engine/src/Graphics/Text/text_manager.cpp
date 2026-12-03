@@ -316,7 +316,7 @@ namespace Kmpleete
                 }
 
                 vertexBufferTempIter->second.push_back(&bufferEntry.buffer.vertices);
-                _renderData.boundingBoxes.push_back(bufferEntry.buffer.boundingBox);
+                _renderData.boundingBoxes.insert_or_assign(bufferSid, bufferEntry.buffer.boundingBox);
             }
         }}
         //--------------------------------------------------------------------------

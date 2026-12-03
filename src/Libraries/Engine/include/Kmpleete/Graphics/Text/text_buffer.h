@@ -150,7 +150,7 @@ namespace Kmpleete
             HashSet<StringID> bufferSids;
             Map<TextBufferStorageParameters, TextRenderOffsetsData> offsets;
             Vector<TextCharacterVertex> vertices;
-            Vector<Math::Rect2F> boundingBoxes;
+            HashMap<StringID, Math::Rect2F> boundingBoxes;
 
         private:
             friend class TextManager;
