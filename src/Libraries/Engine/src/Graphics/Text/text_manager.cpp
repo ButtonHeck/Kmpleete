@@ -52,7 +52,7 @@ namespace Kmpleete
 
             _ResetRenderData();
 
-            Map<TextBufferStorageParameters, Vector<TextCharacterVertex>> temporaryBuffers;
+            Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>> temporaryBuffers;
             _FillTemporaryBuffers(temporaryBuffers, forced);
             _FillRenderData(temporaryBuffers);
 
@@ -285,7 +285,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& temporaryBuffers, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -305,7 +305,7 @@ namespace Kmpleete
                 auto vertexBufferTempIter = temporaryBuffers.find(storageParameters);
                 if (vertexBufferTempIter == temporaryBuffers.cend())
                 {
-                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(storageParameters, Vector<TextCharacterVertex>());
+                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(storageParameters, Vector<TextCharacterVerticesBufferPtr>());
                     if (not hasEmplaced)
                     {
                         KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}', layer tag '{}'", storageParameters.fontSid, storageParameters.layerTag);
@@ -315,20 +315,24 @@ namespace Kmpleete
                     vertexBufferTempIter = iter;
                 }
 
-                Utils::AppendVectors(bufferEntry.buffer.vertices, vertexBufferTempIter->second);
+                vertexBufferTempIter->second.push_back(&bufferEntry.buffer.vertices);
                 _renderData.boundingBoxes.push_back(bufferEntry.buffer.boundingBox);
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& temporaryBuffers) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             UInt32 offset = 0;
-            for (auto& [storageParameters, temporaryVertices] : temporaryBuffers)
+            for (auto& [storageParameters, bufferPtrs] : temporaryBuffers)
             {
-                const auto vertexCount = UInt32(temporaryVertices.size());
-                Utils::MergeVectors(temporaryVertices, _renderData.vertices);
-                _renderData.offsets[storageParameters] = TextRenderOffsetsData{ .vertexCount = vertexCount, .vertexOffset = offset };
+                for (const auto* bufferPtr : bufferPtrs)
+                {
+                    Utils::AppendVectors(*bufferPtr, _renderData.vertices);
+                }
+
+                const auto vertexCount = UInt32(_renderData.vertices.size()) - offset;
+                _renderData.offsets[storageParameters] = TextRenderOffsetsData{ .vertexCount = vertexCount, .vertexOffset = offset};
                 offset += vertexCount;
             }
         }}

@@ -42,11 +42,13 @@ namespace Kmpleete
             void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);
 
         private:
+            using TextCharacterVerticesBufferPtr = Vector<TextCharacterVertex>*;
+
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
             void _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             void _ResetRenderData();
-            void _FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers, bool forced);
-            void _FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVertex>>& temporaryBuffers);
+            void _FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& temporaryBuffers, bool forced);
+            void _FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& temporaryBuffers);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
