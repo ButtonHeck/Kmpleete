@@ -49,13 +49,13 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextUniformState>::value);
 
 
-        //! Required parameters for storing and querying ranges of the render data buffer
-        struct TextBufferStorageParameters
+        //! Required parameters for clustered storing and querying ranges of the render data buffer
+        struct TextBufferClusterParameters
         {
             StringID fontSid;
             Int32 layerTag = DefaultTextBufferLayerTag;
 
-            KMP_NODISCARD inline bool operator<(const TextBufferStorageParameters& other) const noexcept
+            KMP_NODISCARD inline bool operator<(const TextBufferClusterParameters& other) const noexcept
             {
                 if (layerTag < other.layerTag)
                 {
@@ -71,19 +71,19 @@ namespace Kmpleete
         };
         //--------------------------------------------------------------------------
 
-        static_assert(IsCopyConstructible<TextBufferStorageParameters>::value);
-        static_assert(IsCopyAssignable<TextBufferStorageParameters>::value);
-        static_assert(IsTriviallyCopyable<TextBufferStorageParameters>::value);
-        static_assert(IsMoveConstructible<TextBufferStorageParameters>::value);
-        static_assert(IsMoveAssignable<TextBufferStorageParameters>::value);
-        static_assert(IsTriviallyMoveConstructible<TextBufferStorageParameters>::value);
-        static_assert(IsTriviallyMoveAssignable<TextBufferStorageParameters>::value);
+        static_assert(IsCopyConstructible<TextBufferClusterParameters>::value);
+        static_assert(IsCopyAssignable<TextBufferClusterParameters>::value);
+        static_assert(IsTriviallyCopyable<TextBufferClusterParameters>::value);
+        static_assert(IsMoveConstructible<TextBufferClusterParameters>::value);
+        static_assert(IsMoveAssignable<TextBufferClusterParameters>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferClusterParameters>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferClusterParameters>::value);
 
 
         //! Helper struct to store parameters of a text buffer creation
         struct TextBufferParameters
         {
-            TextBufferStorageParameters storageParameters;
+            TextBufferClusterParameters clusterParameters;
             Localization::TranslationType translationType;
             Localization::DomainStrSID translationDomainSid;
             Localization::SourceStrSID translationSourceSid;
@@ -148,10 +148,10 @@ namespace Kmpleete
         struct TextRenderData
         {
             HashSet<StringID> bufferSids;
-            Map<TextBufferStorageParameters, TextRenderBufferRange> storageRanges;
+            Map<TextBufferClusterParameters, TextRenderBufferRange> clustersRanges;
             Vector<TextCharacterVertex> vertices;
             HashMap<StringID, Math::Rect2F> boundingBoxes;
-            HashMap<StringID, TextRenderBufferRange> textBuffersRanges;
+            HashMap<StringID, TextRenderBufferRange> buffersRanges;
 
         private:
             friend class TextManager;

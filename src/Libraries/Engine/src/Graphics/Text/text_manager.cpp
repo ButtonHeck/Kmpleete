@@ -52,8 +52,8 @@ namespace Kmpleete
 
             _ResetRenderData();
 
-            Map<TextBufferStorageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>> sortedVertices;
-            _PrepareSortedStorageVertices(sortedVertices, forced);
+            Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>> sortedVertices;
+            _PrepareClusters(sortedVertices, forced);
             _FillRenderData(sortedVertices);
 
             Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
@@ -69,13 +69,13 @@ namespace Kmpleete
         bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
             TextBufferParameters storeParameters = parameters;
-            const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.storageParameters.fontSid);
+            const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.clusterParameters.fontSid);
             KMP_ASSERT(fontAsset);
             const auto fontAssetSid = fontAsset->GetStringID();
-            if (fontAssetSid != storeParameters.storageParameters.fontSid)
+            if (fontAssetSid != storeParameters.clusterParameters.fontSid)
             {
-                KMP_LOG_WARN("font with sid '{}' not found, default will be used", parameters.storageParameters.fontSid);
-                storeParameters.storageParameters.fontSid = fontAssetSid;
+                KMP_LOG_WARN("font with sid '{}' not found, default will be used", parameters.clusterParameters.fontSid);
+                storeParameters.clusterParameters.fontSid = fontAssetSid;
             }
             const auto* font = &fontAsset->GetFont();
             KMP_ASSERT(font);
@@ -278,16 +278,16 @@ namespace Kmpleete
         void TextManager::_ResetRenderData()
         {
             _renderData._dirty = false;
-            _renderData.storageRanges.clear();
+            _renderData.clustersRanges.clear();
             _renderData.vertices.clear();
             _renderData.boundingBoxes.clear();
             _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
-            _renderData.textBuffersRanges.clear();
-            _renderData.textBuffersRanges.reserve(_renderData.bufferSids.size());
+            _renderData.buffersRanges.clear();
+            _renderData.buffersRanges.reserve(_renderData.bufferSids.size());
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_PrepareSortedStorageVertices(Map<TextBufferStorageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -303,14 +303,14 @@ namespace Kmpleete
                     AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
                 }
 
-                const auto& storageParameters = bufferEntry.parameters.storageParameters;
-                auto vertexBufferTempIter = sortedVertices.find(storageParameters);
+                const auto& clusterParameters = bufferEntry.parameters.clusterParameters;
+                auto vertexBufferTempIter = sortedVertices.find(clusterParameters);
                 if (vertexBufferTempIter == sortedVertices.cend())
                 {
-                    auto [iter, hasEmplaced] = sortedVertices.emplace(storageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>());
+                    auto [iter, hasEmplaced] = sortedVertices.emplace(clusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>());
                     if (not hasEmplaced)
                     {
-                        KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}', layer tag '{}'", storageParameters.fontSid, storageParameters.layerTag);
+                        KMP_LOG_ERROR("failed to emplace clustered vertices buffer for font sid '{}', layer tag '{}'", clusterParameters.fontSid, clusterParameters.layerTag);
                         continue;
                     }
 
@@ -323,11 +323,11 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            UInt32 storageOffset = 0;
+            UInt32 clusterOffset = 0;
             UInt32 bufferOffset = 0;
-            for (auto& [storageParameters, bufferPtrs] : sortedVertices)
+            for (auto& [clusterParameters, bufferPtrs] : sortedVertices)
             {
                 for (const auto& [bufferSid, bufferVerticesPtr] : bufferPtrs)
                 {
@@ -335,13 +335,13 @@ namespace Kmpleete
                     Utils::AppendVectors(*bufferVerticesPtr, _renderData.vertices);
 
                     const auto bufferVertexCount = UInt32(bufferVerticesPtr->size());
-                    _renderData.textBuffersRanges[bufferSid] = TextRenderBufferRange{ .vertexCount = bufferVertexCount, .vertexOffset = bufferOffset };
+                    _renderData.buffersRanges[bufferSid] = TextRenderBufferRange{ .vertexCount = bufferVertexCount, .vertexOffset = bufferOffset };
                     bufferOffset += bufferVertexCount;
                 }
 
-                const auto vertexCount = UInt32(_renderData.vertices.size()) - storageOffset;
-                _renderData.storageRanges[storageParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = storageOffset };
-                storageOffset += vertexCount;
+                const auto vertexCount = UInt32(_renderData.vertices.size()) - clusterOffset;
+                _renderData.clustersRanges[clusterParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = clusterOffset };
+                clusterOffset += vertexCount;
             }
         }}
         //--------------------------------------------------------------------------
