@@ -52,9 +52,9 @@ namespace Kmpleete
 
             _ResetRenderData();
 
-            Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>> temporaryBuffers;
-            _FillTemporaryBuffers(temporaryBuffers, forced);
-            _FillRenderData(temporaryBuffers);
+            Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>> sortedVertices;
+            _PrepareSortedStorageVertices(sortedVertices, forced);
+            _FillRenderData(sortedVertices);
 
             Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
         }}
@@ -285,7 +285,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillTemporaryBuffers(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& temporaryBuffers, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_PrepareSortedStorageVertices(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -302,10 +302,10 @@ namespace Kmpleete
                 }
 
                 const auto& storageParameters = bufferEntry.parameters.storageParameters;
-                auto vertexBufferTempIter = temporaryBuffers.find(storageParameters);
-                if (vertexBufferTempIter == temporaryBuffers.cend())
+                auto vertexBufferTempIter = sortedVertices.find(storageParameters);
+                if (vertexBufferTempIter == sortedVertices.cend())
                 {
-                    auto [iter, hasEmplaced] = temporaryBuffers.emplace(storageParameters, Vector<TextCharacterVerticesBufferPtr>());
+                    auto [iter, hasEmplaced] = sortedVertices.emplace(storageParameters, Vector<TextCharacterVerticesBufferPtr>());
                     if (not hasEmplaced)
                     {
                         KMP_LOG_ERROR("failed to emplace temporary vertices buffer for font sid '{}', layer tag '{}'", storageParameters.fontSid, storageParameters.layerTag);
@@ -321,13 +321,14 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& temporaryBuffers) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillRenderData(Map<TextBufferStorageParameters, Vector<TextCharacterVerticesBufferPtr>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             UInt32 offset = 0;
-            for (auto& [storageParameters, bufferPtrs] : temporaryBuffers)
+            for (auto& [storageParameters, bufferPtrs] : sortedVertices)
             {
                 for (const auto* bufferPtr : bufferPtrs)
                 {
+                    KMP_ASSERT(bufferPtr);
                     Utils::AppendVectors(*bufferPtr, _renderData.vertices);
                 }
 
