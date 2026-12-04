@@ -31,7 +31,7 @@ namespace Kmpleete
             void Update(bool forced = false);
             KMP_NODISCARD const TextRenderData& GetTextRenderData() const noexcept;
 
-            bool AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, bool replace = false);
+            bool AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender = true, bool replace = false);
             bool RemoveBuffer(const StringID& bufferSid);
 
             void SetBufferRender(const StringID& bufferSid, bool render);

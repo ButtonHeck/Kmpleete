@@ -74,7 +74,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
+        bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender /*= true*/, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
             TextBufferParameters storeParameters = parameters;
             const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.clusterParameters.fontSid);
@@ -118,6 +118,11 @@ namespace Kmpleete
             else
             {
                 _AddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters);
+            }
+
+            if (setRender.has_value())
+            {
+                SetBufferRender(bufferSid, setRender.value());
             }
 
             return true;
@@ -321,7 +326,7 @@ namespace Kmpleete
                 auto& bufferEntry = bufferIter->second;
                 if (bufferEntry.state != _state || forced)
                 {
-                    AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
+                    AddBuffer(bufferSid, bufferEntry.parameters, NullOptional, "replace"_true);
                 }
 
                 const auto& clusterParameters = bufferEntry.parameters.clusterParameters;
@@ -389,7 +394,7 @@ namespace Kmpleete
                     continue;
                 }
 
-                AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
+                AddBuffer(bufferSid, bufferEntry.parameters, NullOptional, "replace"_true);
 
                 const auto& bufferRange = bufferRangeIter->second;
                 std::memcpy(

@@ -543,7 +543,6 @@ namespace Kmpleete
               48.0f, { -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC } }
         );
 
-        _textManager.SetBuffersRender({ "text1"_sid, "text2"_sid, "text3"_sid, "text4"_sid, "text5"_sid, "text6"_sid }, true);
         _textManager.Update("forced"_true);
     }
     //--------------------------------------------------------------------------
