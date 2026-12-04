@@ -28,7 +28,7 @@ namespace Kmpleete
             if (_state.locale != localeSid)
             {
                 _state.locale = localeSid;
-                _renderData._dirty = true;
+                _renderData._validity = TextRenderData::Validity::Invalid;
             }
         }
         //--------------------------------------------------------------------------
@@ -38,14 +38,14 @@ namespace Kmpleete
             if (_state.scale != scale)
             {
                 _state.scale = scale;
-                _renderData._dirty = true;
+                _renderData._validity = TextRenderData::Validity::Invalid;
             }
         }
         //--------------------------------------------------------------------------
 
         void TextManager::Update(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            if (not _renderData._dirty && not forced)
+            if (_renderData._validity == TextRenderData::Validity::Valid && not forced)
             {
                 return;
             }
@@ -137,12 +137,16 @@ namespace Kmpleete
                 const auto [iter, isAdded] = _renderData.bufferSids.insert(bufferSid);
                 if (isAdded)
                 {
-                    _renderData._dirty = true;
+                    _renderData._validity = TextRenderData::Validity::Invalid;
                 }
             }
             else
             {
-                _renderData._dirty |= (_renderData.bufferSids.erase(bufferSid) != 0);
+                const auto erased = (_renderData.bufferSids.erase(bufferSid) != 0);
+                if (erased)
+                {
+                    _renderData._validity = TextRenderData::Validity::Invalid;
+                }
             }
         }}
         //--------------------------------------------------------------------------
@@ -180,7 +184,10 @@ namespace Kmpleete
             bufferIter->second.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {
-                _renderData._dirty = true;
+                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
+                    ? TextRenderData::Validity::Invalid
+                    : TextRenderData::Validity::BufferInvalid
+                );
             }
         }}
         //--------------------------------------------------------------------------
@@ -202,7 +209,10 @@ namespace Kmpleete
             bufferIter->second.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {
-                _renderData._dirty = true;
+                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
+                    ? TextRenderData::Validity::Invalid
+                    : TextRenderData::Validity::BufferInvalid
+                );
             }
         }}
         //--------------------------------------------------------------------------
@@ -224,7 +234,10 @@ namespace Kmpleete
             bufferIter->second.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {
-                _renderData._dirty = true;
+                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
+                    ? TextRenderData::Validity::Invalid
+                    : TextRenderData::Validity::BufferInvalid
+                );
             }
         }}
         //--------------------------------------------------------------------------
@@ -277,7 +290,7 @@ namespace Kmpleete
 
         void TextManager::_ResetRenderData()
         {
-            _renderData._dirty = false;
+            _renderData._validity = TextRenderData::Validity::Valid;
             _renderData.clustersRanges.clear();
             _renderData.vertices.clear();
             _renderData.boundingBoxes.clear();

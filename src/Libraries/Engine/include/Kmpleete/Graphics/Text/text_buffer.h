@@ -155,7 +155,15 @@ namespace Kmpleete
 
         private:
             friend class TextManager;
-            bool _dirty = false;
+
+            enum class Validity
+            {
+                Valid,
+                BufferInvalid,
+                Invalid
+            };
+
+            Validity _validity = Validity::Valid;
         };
         //--------------------------------------------------------------------------
 
