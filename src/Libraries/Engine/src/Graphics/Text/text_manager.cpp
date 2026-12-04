@@ -10,6 +10,8 @@
 #include "Kmpleete/Log/log.h"
 #include "Kmpleete/Profile/profiler.h"
 
+#include <cstring>
+
 
 namespace Kmpleete
 {
@@ -50,11 +52,17 @@ namespace Kmpleete
                 return;
             }
 
-            _ResetRenderData();
-
-            Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>> sortedVertices;
-            _PrepareClusters(sortedVertices, forced);
-            _FillRenderData(sortedVertices);
+            if (_renderData._validity == TextRenderData::Validity::Invalid || forced)
+            {
+                _ResetRenderData();
+                Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>> sortedVertices;
+                _PrepareClusters(sortedVertices, forced);
+                _FillRenderData(sortedVertices);
+            }
+            else
+            {
+                _UpdateIndividualBuffers();
+            }
 
             Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
         }}
@@ -355,6 +363,41 @@ namespace Kmpleete
                 const auto vertexCount = UInt32(_renderData.vertices.size()) - clusterOffset;
                 _renderData.clustersRanges[clusterParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = clusterOffset };
                 clusterOffset += vertexCount;
+            }
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_UpdateIndividualBuffers() KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            for (const auto& bufferSid : _renderData.bufferSids)
+            {
+                const auto& bufferIter = _buffers.find(bufferSid);
+                if (bufferIter == _buffers.cend())
+                {
+                    continue;
+                }
+
+                auto& bufferEntry = bufferIter->second;
+                if (bufferEntry.state == _state)
+                {
+                    continue;
+                }
+
+                const auto& bufferRangeIter = _renderData.buffersRanges.find(bufferSid);
+                if (bufferRangeIter == _renderData.buffersRanges.cend())
+                {
+                    continue;
+                }
+
+                AddBuffer(bufferSid, bufferEntry.parameters, "replace"_true);
+
+                const auto& bufferRange = bufferRangeIter->second;
+                std::memcpy(
+                    _renderData.vertices.data() + bufferRange.vertexOffset,
+                    bufferEntry.buffer.vertices.data(),
+                    bufferEntry.buffer.vertices.size() * sizeof(TextCharacterVertex)
+                );
+                _renderData.boundingBoxes[bufferSid] = bufferEntry.buffer.boundingBox;
             }
         }}
         //--------------------------------------------------------------------------

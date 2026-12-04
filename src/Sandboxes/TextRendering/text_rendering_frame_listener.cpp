@@ -330,6 +330,7 @@ namespace Kmpleete
         static auto text3 = true;
         static auto text4 = true;
         static auto text5 = true;
+        static int text5size = 48;
         static auto text6 = true;
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -372,6 +373,14 @@ namespace Kmpleete
         if (ImGui::Checkbox("Text 5", &text5))
         {
             _textManager.SetBufferRender("text5"_sid, text5);
+        }
+        ImGui::SameLine();
+        {
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
+            if (ImGui::SliderInt("Size5##text5", &text5size, 1, 72))
+            {
+                _textManager.SetBufferPixelSize("text5"_sid, float(text5size));
+            }
         }
         if (ImGui::Checkbox("Text 6", &text6))
         {
