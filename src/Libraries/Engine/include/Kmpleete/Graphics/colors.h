@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Math/geometry.h"
 
 
@@ -91,8 +92,22 @@ namespace Kmpleete
             static constexpr auto Black =       Color(0.0f, 0.0f, 0.0f, 1.0f);
 
 
-            KMP_NODISCARD KMP_API Color ToSRBG(const Color& rgbaLinear);
+            KMP_NODISCARD KMP_API Color ToSRGB(const Color& rgbaLinear);
             KMP_NODISCARD KMP_API Color ToLinear(const Color& rgbaSRGB);
+
+
+            using Color8I = UInt32;
+
+            KMP_NODISCARD constexpr inline Color8I ToColor8I(UInt8 r, UInt8 g, UInt8 b, UInt8 a)
+            {
+                return (Color8I(r) << 0) |
+                       (Color8I(g) << 8) |
+                       (Color8I(b) << 16) |
+                       (Color8I(a) << 24);
+            }
+
+            KMP_NODISCARD KMP_API Color8I ToSRGB(const Color8I& rgbaLinear);
+            KMP_NODISCARD KMP_API Color8I ToLinear(const Color8I& rgbaSRGB);
         }
     }
 }

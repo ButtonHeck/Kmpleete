@@ -10,7 +10,7 @@ namespace Kmpleete
     {
         namespace Colors
         {
-            Color ToSRBG(const Color& rgbaLinear)
+            Color ToSRGB(const Color& rgbaLinear)
             {
                 const auto rgb = Math::Vec3F(rgbaLinear);
                 return Color(glm::convertLinearToSRGB(rgb), rgbaLinear.a);
@@ -21,6 +21,23 @@ namespace Kmpleete
             {
                 const auto rgb = Math::Vec3F(rgbaSRGB);
                 return Color(glm::convertSRGBToLinear(rgb), rgbaSRGB.a);
+            }
+            //--------------------------------------------------------------------------
+
+
+            Color8I ToSRGB(const Color8I& rgbaLinear)
+            {
+                auto vectorizedColor = glm::unpackUnorm4x8(rgbaLinear);
+                vectorizedColor = ToSRGB(vectorizedColor);
+                return Color8I(glm::packUnorm4x8(vectorizedColor));
+            }
+            //--------------------------------------------------------------------------
+
+            Color8I ToLinear(const Color8I& rgbaSRGB)
+            {
+                auto vectorizedColor = glm::unpackUnorm4x8(rgbaSRGB);
+                vectorizedColor = ToLinear(vectorizedColor);
+                return Color8I(glm::packUnorm4x8(vectorizedColor));
             }
             //--------------------------------------------------------------------------
         }
