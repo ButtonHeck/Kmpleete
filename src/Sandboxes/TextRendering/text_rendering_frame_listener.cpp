@@ -408,7 +408,7 @@ namespace Kmpleete
             ImGuiColorEditFlags_PickerHueBar;
         if (ImGui::ColorPicker4("Text1 color", (float*)&text1color, colorEdiFlags))
         {
-             const auto newColor = Graphics::Colors::ToColor_8I(UInt8(text1color.x * 255), UInt8(text1color.y * 255), UInt8(text1color.z * 255));
+             const auto newColor = Graphics::Colors::FloatsToColor_8I(text1color.x, text1color.y, text1color.z);
             _textManager.SetBufferColor("text1"_sid, newColor);
         }
 

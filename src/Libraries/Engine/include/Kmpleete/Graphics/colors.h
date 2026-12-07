@@ -106,6 +106,16 @@ namespace Kmpleete
                        (Color_8I(a) << 24);
             }
 
+            KMP_NODISCARD constexpr inline Color_8I FloatsToColor_8I(float r, float g, float b, float a = 1.0f)
+            {
+                return ToColor_8I(UInt8(r * 255), UInt8(g * 255), UInt8(b * 255), UInt8(a * 255));
+            }
+
+            KMP_NODISCARD constexpr inline Color_8I ToColor_8I(const Color_32F& color32)
+            {
+                return FloatsToColor_8I(color32.r, color32.g, color32.b, color32.a);
+            }
+
             static constexpr auto Red_8I =          ToColor_8I(255, 0,      0,      255);
             static constexpr auto Red90_8I =        ToColor_8I(229, 0,      0,      255);
             static constexpr auto Red80_8I =        ToColor_8I(204, 0,      0,      255);
