@@ -98,7 +98,7 @@ namespace Kmpleete
 
             using Color_8I = UInt32;
 
-            KMP_NODISCARD constexpr inline Color_8I ToColor_8I(UInt8 r, UInt8 g, UInt8 b, UInt8 a)
+            KMP_NODISCARD constexpr inline Color_8I ToColor_8I(UInt8 r, UInt8 g, UInt8 b, UInt8 a = 255)
             {
                 return (Color_8I(r) << 0) |
                        (Color_8I(g) << 8) |

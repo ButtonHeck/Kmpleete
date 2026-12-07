@@ -304,7 +304,7 @@ namespace Kmpleete
         const auto imguiViewportPos = ImGui::GetMainViewport()->WorkPos;
         const auto imguiViewportSize = ImGui::GetMainViewport()->WorkSize;
         const auto imguiSettingsWindowWidth = 300 * imguiScale;
-        const auto imguiSettingsWindowHeight = 300 * imguiScale;
+        const auto imguiSettingsWindowHeight = 500 * imguiScale;
         const auto imguiWindowPos = ImVec2{ imguiViewportPos.x + imguiViewportSize.x - 16 - imguiSettingsWindowWidth, imguiViewportPos.y + 16 };
         ImGui::SetNextWindowPos(imguiWindowPos, ImGuiCond_Always);
         ImGui::Begin("TextRendering controls", nullptr, controlsWindowFlags);
@@ -333,6 +333,8 @@ namespace Kmpleete
         static auto text5 = true;
         static int text5size = 48;
         static auto text6 = true;
+        static ImVec4 text1color;
+
         if (ImGui::Checkbox("Text 1", &text1))
         {
             _textManager.SetBufferRender("text1"_sid, text1);
@@ -395,6 +397,19 @@ namespace Kmpleete
         if (ImGui::SliderFloat("T1_coordY", &text1coord.y, -1.0f, 1.0f, "%.1f"))
         {
             _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+        }
+        const ImGuiColorEditFlags colorEdiFlags =
+            ImGuiColorEditFlags_NoSmallPreview |
+            ImGuiColorEditFlags_NoTooltip |
+            ImGuiColorEditFlags_NoLabel |
+            ImGuiColorEditFlags_NoSidePreview |
+            ImGuiColorEditFlags_NoInputs |
+            ImGuiColorEditFlags_NoAlpha |
+            ImGuiColorEditFlags_PickerHueBar;
+        if (ImGui::ColorPicker4("Text1 color", (float*)&text1color, colorEdiFlags))
+        {
+             const auto newColor = Graphics::Colors::ToColor_8I(UInt8(text1color.x * 255), UInt8(text1color.y * 255), UInt8(text1color.z * 255));
+            _textManager.SetBufferColor("text1"_sid, newColor);
         }
 
         if (drawBBoxes)

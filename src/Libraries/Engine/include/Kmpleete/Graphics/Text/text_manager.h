@@ -40,6 +40,7 @@ namespace Kmpleete
             void SetBufferPixelSize(const StringID& bufferSid, float pixelSize);
             void SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate);
             void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);
+            void SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color);
 
         private:
             using TextCharacterVerticesBufferPtr = Vector<TextCharacterVertex>*;

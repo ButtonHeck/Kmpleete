@@ -255,6 +255,31 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.color == color)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.color = color;
+            bufferIter->second.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
+                    ? TextRenderData::Validity::Invalid
+                    : TextRenderData::Validity::BufferInvalid
+                );
+            }
+        }}
+        //--------------------------------------------------------------------------
+
         const Localization::TranslationStr& TextManager::_FindText(const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (parameters.translationType == Localization::TranslationType::Direct)
