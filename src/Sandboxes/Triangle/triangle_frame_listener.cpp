@@ -62,7 +62,7 @@ namespace Kmpleete
         struct Vertex
         {
             float position[3];
-            Graphics::Colors::Color color;
+            Graphics::Colors::Color_32F color;
         };
         //--------------------------------------------------------------------------
     }
@@ -174,17 +174,17 @@ namespace Kmpleete
 
         const Vector<Vertex> vertices{
             // main RGB triangle
-            { { -0.95f, -0.97f, 0.2f }, Graphics::Colors::Red },
-            { {  0.95f, -0.95f, 0.2f }, Graphics::Colors::Green },
-            { { -0.92f,  0.95f, 0.2f }, Graphics::Colors::Blue }
+            { { -0.95f, -0.97f, 0.2f }, Graphics::Colors::Red_32F },
+            { {  0.95f, -0.95f, 0.2f }, Graphics::Colors::Green_32F },
+            { { -0.92f,  0.95f, 0.2f }, Graphics::Colors::Blue_32F }
         };
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Vertex));
 
         const Vector<Vertex> vertices2{
             // black-to-white triangle above main RGB triangle
-            { { -0.50f,  0.90f, 0.1f }, Graphics::Colors::Black },
-            { { -0.75f,  0.25f, 0.1f }, Graphics::Colors::Grey50 },
-            { { -0.25f,  0.25f, 0.1f }, Graphics::Colors::White },
+            { { -0.50f,  0.90f, 0.1f }, Graphics::Colors::Black_32F },
+            { { -0.75f,  0.25f, 0.1f }, Graphics::Colors::Grey50_32F },
+            { { -0.25f,  0.25f, 0.1f }, Graphics::Colors::White_32F },
 
             // reddish triangle below main RGB triangle
             { { -0.00f,  0.40f, 0.8f }, { 1.0f, 0.3f, 0.3f, 1.0f } },

@@ -41,7 +41,7 @@ namespace Kmpleete
         struct BufferedColorVertex
         {
             float position[2];
-            Graphics::Colors::Color color;
+            Graphics::Colors::Color_32F color;
         };
     }
 
@@ -87,14 +87,14 @@ namespace Kmpleete
 
         const Vector<BufferedColorVertex> bufferedColorVertices{
             // Top-right
-            { { 0.05f, -0.05f }, Graphics::Colors::Red },
-            { { 0.95f, -0.05f }, Graphics::Colors::Green },
-            { { 0.05f, -0.95f }, Graphics::Colors::Blue },
+            { { 0.05f, -0.05f }, Graphics::Colors::Red_32F },
+            { { 0.95f, -0.05f }, Graphics::Colors::Green_32F },
+            { { 0.05f, -0.95f }, Graphics::Colors::Blue_32F },
 
             // Bottom-right
-            { { 0.05f,  0.95f }, Graphics::Colors::Red },
-            { { 0.95f,  0.95f }, Graphics::Colors::Green },
-            { { 0.05f,  0.05f }, Graphics::Colors::Blue }
+            { { 0.05f,  0.95f }, Graphics::Colors::Red_32F },
+            { { 0.95f,  0.95f }, Graphics::Colors::Green_32F },
+            { { 0.05f,  0.05f }, Graphics::Colors::Blue_32F }
         };
         const auto bufferedColorBufferSize = UInt32(bufferedColorVertices.size() * sizeof(BufferedColorVertex));
 

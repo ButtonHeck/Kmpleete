@@ -53,7 +53,7 @@ namespace Kmpleete
             Bool,
             Int1, Int2, Int3, Int4,
             Float1, Float2, Float3, Float4,
-            Float4Packed8Unorm,
+            Float4Packed8UNorm,
             Mat3, Mat4
         };
         //--------------------------------------------------------------------------

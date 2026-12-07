@@ -44,7 +44,7 @@ namespace Kmpleete
         struct InstanceData
         {
             float position[2];
-            Graphics::Colors::Color color;
+            Graphics::Colors::Color_32F color;
         };
     }
 
@@ -90,24 +90,24 @@ namespace Kmpleete
 
         const Vector<InstanceData> instanceData{
             // Top row - 8 items
-            { { -0.8f, -0.4f }, Graphics::Colors::Red },
-            { { -0.6f, -0.4f }, Graphics::Colors::Green },
-            { { -0.4f, -0.4f }, Graphics::Colors::Blue },
-            { { -0.2f, -0.4f }, Graphics::Colors::White },
-            { {  0.0f, -0.4f }, Graphics::Colors::Yellow },
-            { {  0.2f, -0.4f }, Graphics::Colors::Magenta },
-            { {  0.4f, -0.4f }, Graphics::Colors::Cyan },
-            { {  0.6f, -0.4f }, Graphics::Colors::Grey50 },
+            { { -0.8f, -0.4f }, Graphics::Colors::Red_32F },
+            { { -0.6f, -0.4f }, Graphics::Colors::Green_32F },
+            { { -0.4f, -0.4f }, Graphics::Colors::Blue_32F },
+            { { -0.2f, -0.4f }, Graphics::Colors::White_32F },
+            { {  0.0f, -0.4f }, Graphics::Colors::Yellow_32F },
+            { {  0.2f, -0.4f }, Graphics::Colors::Magenta_32F },
+            { {  0.4f, -0.4f }, Graphics::Colors::Cyan_32F },
+            { {  0.6f, -0.4f }, Graphics::Colors::Grey50_32F },
 
             // Bottom row - 8 items
-            { { -0.8f, 0.4f }, Graphics::Colors::Red },
-            { { -0.6f, 0.4f }, Graphics::Colors::Green },
-            { { -0.4f, 0.4f }, Graphics::Colors::Blue },
-            { { -0.2f, 0.4f }, Graphics::Colors::White },
-            { {  0.0f, 0.4f }, Graphics::Colors::Yellow },
-            { {  0.2f, 0.4f }, Graphics::Colors::Magenta },
-            { {  0.4f, 0.4f }, Graphics::Colors::Cyan },
-            { {  0.6f, 0.4f }, Graphics::Colors::Grey50 },
+            { { -0.8f, 0.4f }, Graphics::Colors::Red_32F },
+            { { -0.6f, 0.4f }, Graphics::Colors::Green_32F },
+            { { -0.4f, 0.4f }, Graphics::Colors::Blue_32F },
+            { { -0.2f, 0.4f }, Graphics::Colors::White_32F },
+            { {  0.0f, 0.4f }, Graphics::Colors::Yellow_32F },
+            { {  0.2f, 0.4f }, Graphics::Colors::Magenta_32F },
+            { {  0.4f, 0.4f }, Graphics::Colors::Cyan_32F },
+            { {  0.6f, 0.4f }, Graphics::Colors::Grey50_32F },
         };
         const auto instanceBufferSize = UInt32(instanceData.size() * sizeof(InstanceData));
 

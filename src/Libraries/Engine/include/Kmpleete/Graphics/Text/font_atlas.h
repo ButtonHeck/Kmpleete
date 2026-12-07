@@ -31,9 +31,9 @@ namespace Kmpleete
             ~FontAtlas() = default;
 
             KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color8I& color) const;
+                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const;
             KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color8I& color) const;
+                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const;
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
         private:
@@ -57,7 +57,7 @@ namespace Kmpleete
             KMP_NODISCARD bool _RenderGlyph();
 
             void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
-                                     const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color8I& color) const;
+                                     const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color) const;
 
         private:
             FT_FaceRec_* _freetypeFace;

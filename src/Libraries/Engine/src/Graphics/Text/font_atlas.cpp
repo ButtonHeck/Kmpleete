@@ -31,14 +31,14 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                           const Math::Size2F& viewportSize, float scale, const Colors::Color8I& color) const
+                                                           const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const
         {
             return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color);
         }
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                           const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color8I& color) const KMP_PROFILING(ProfileLevelImportant)
+                                                           const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
 
@@ -190,7 +190,7 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         void FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
-                                            const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color8I& color) const
+                                            const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color) const
         {
             const auto fontCharIter = _textCharacters.find(c);
             if (fontCharIter == _textCharacters.cend())

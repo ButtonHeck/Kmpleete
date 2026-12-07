@@ -114,7 +114,7 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                      const Math::Size2F& viewportSize, float scale, const Colors::Color8I& color) const KMP_PROFILING(ProfileLevelImportant)
+                                                      const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
@@ -129,7 +129,7 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                      const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color8I& color) const KMP_PROFILING(ProfileLevelImportant)
+                                                      const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())

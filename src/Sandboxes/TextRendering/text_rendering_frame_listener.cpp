@@ -501,7 +501,7 @@ namespace Kmpleete
                 Graphics::BufferLayout{
                     Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexPositionAttributeIndex },
                     Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexUVAttributeIndex },
-                    Graphics::BufferElement{ Graphics::ShaderDataType::Float4Packed8Unorm, VertexColorAttributeIndex }
+                    Graphics::BufferElement{ Graphics::ShaderDataType::Float4Packed8UNorm, VertexColorAttributeIndex }
                 }
             });
         }
@@ -522,7 +522,7 @@ namespace Kmpleete
     {
         _textManager.AddBuffer("text1"_sid, 
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional,
-              32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::Colors::Black8I }
+              32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::Colors::Red40_8I }
         );
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional,

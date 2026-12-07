@@ -105,14 +105,14 @@ namespace Kmpleete
         };
         const auto vertexInstancedBufferSize = UInt32(verticesInstanced.size() * sizeof(Vertex));
 
-        const Vector<Graphics::Colors::Color> verticesColorsInstanced{
-            Graphics::Colors::Red,
-            Graphics::Colors::Green,
-            Graphics::Colors::Blue,
-            Graphics::Colors::White,
-            Graphics::Colors::Grey50
+        const Vector<Graphics::Colors::Color_32F> verticesColorsInstanced{
+            Graphics::Colors::Red_32F,
+            Graphics::Colors::Green_32F,
+            Graphics::Colors::Blue_32F,
+            Graphics::Colors::White_32F,
+            Graphics::Colors::Grey50_32F
         };
-        const auto vertexColorsInstancedBufferSize = UInt32(verticesColorsInstanced.size() * sizeof(Graphics::Colors::Color));
+        const auto vertexColorsInstancedBufferSize = UInt32(verticesColorsInstanced.size() * sizeof(Graphics::Colors::Color_32F));
 
         const Vector<UInt32> indices{ 0, 1, 2 };
         _indexCount = UInt32(indices.size());

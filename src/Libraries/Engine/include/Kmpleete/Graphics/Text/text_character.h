@@ -35,7 +35,7 @@ namespace Kmpleete
         {
             Math::Vec2F position;
             Math::Vec2F uv;
-            Colors::Color8I color;
+            Colors::Color_8I color;
         };
         //--------------------------------------------------------------------------
 

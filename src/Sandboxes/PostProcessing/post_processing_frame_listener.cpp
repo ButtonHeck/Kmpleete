@@ -56,7 +56,7 @@ namespace Kmpleete
         struct Vertex
         {
             float position[2];
-            Graphics::Colors::Color color;
+            Graphics::Colors::Color_32F color;
         };
 
         struct VertexResolve
@@ -100,9 +100,9 @@ namespace Kmpleete
         const auto& renderer = vulkanDevice.GetRenderer();
 
         const Vector<Vertex> vertices{
-            { { -0.9f,  0.9f }, Graphics::Colors::Red },
-            { {  0.9f,  0.9f }, Graphics::Colors::Green },
-            { {  0.0f, -0.9f }, Graphics::Colors::Blue }
+            { { -0.9f,  0.9f }, Graphics::Colors::Red_32F },
+            { {  0.9f,  0.9f }, Graphics::Colors::Green_32F },
+            { {  0.0f, -0.9f }, Graphics::Colors::Blue_32F }
         };
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Vertex));
 

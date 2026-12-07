@@ -91,7 +91,7 @@ namespace Kmpleete
             Optional<int> translationCount;
             float pixelSize;
             Math::ViewportCoordinate viewportCoordinate;
-            Colors::Color8I color = Colors::Black8I;
+            Colors::Color_8I color = Colors::Black_8I;
             StringID viewportSid = GraphicsBackend::WindowViewportSID;
         };
         //--------------------------------------------------------------------------

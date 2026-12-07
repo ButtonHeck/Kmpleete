@@ -10,34 +10,34 @@ namespace Kmpleete
     {
         namespace Colors
         {
-            Color ToSRGB(const Color& rgbaLinear)
+            Color_32F ToSRGB(const Color_32F& rgbaLinear)
             {
                 const auto rgb = Math::Vec3F(rgbaLinear);
-                return Color(glm::convertLinearToSRGB(rgb), rgbaLinear.a);
+                return Color_32F(glm::convertLinearToSRGB(rgb), rgbaLinear.a);
             }
             //--------------------------------------------------------------------------
 
-            Color ToLinear(const Color& rgbaSRGB)
+            Color_32F ToLinear(const Color_32F& rgbaSRGB)
             {
                 const auto rgb = Math::Vec3F(rgbaSRGB);
-                return Color(glm::convertSRGBToLinear(rgb), rgbaSRGB.a);
+                return Color_32F(glm::convertSRGBToLinear(rgb), rgbaSRGB.a);
             }
             //--------------------------------------------------------------------------
 
 
-            Color8I ToSRGB(const Color8I& rgbaLinear)
+            Color_8I ToSRGB(const Color_8I& rgbaLinear)
             {
                 auto vectorizedColor = glm::unpackUnorm4x8(rgbaLinear);
                 vectorizedColor = ToSRGB(vectorizedColor);
-                return Color8I(glm::packUnorm4x8(vectorizedColor));
+                return Color_8I(glm::packUnorm4x8(vectorizedColor));
             }
             //--------------------------------------------------------------------------
 
-            Color8I ToLinear(const Color8I& rgbaSRGB)
+            Color_8I ToLinear(const Color_8I& rgbaSRGB)
             {
                 auto vectorizedColor = glm::unpackUnorm4x8(rgbaSRGB);
                 vectorizedColor = ToLinear(vectorizedColor);
-                return Color8I(glm::packUnorm4x8(vectorizedColor));
+                return Color_8I(glm::packUnorm4x8(vectorizedColor));
             }
             //--------------------------------------------------------------------------
         }
