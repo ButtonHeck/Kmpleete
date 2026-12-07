@@ -4,6 +4,7 @@
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Base/optional.h"
+#include "Kmpleete/Graphics/colors.h"
 #include "Kmpleete/Graphics/Text/font_parameters.h"
 #include "Kmpleete/Graphics/Text/font_atlas.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
@@ -44,9 +45,9 @@ namespace Kmpleete
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
             KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Size2F& viewportSize, float scale) const;
+                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color8I& color) const;
             KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize) const;
+                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color8I& color) const;
 
         private:
             void _UpdateParameters() noexcept;

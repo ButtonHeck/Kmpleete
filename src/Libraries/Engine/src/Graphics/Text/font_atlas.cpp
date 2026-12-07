@@ -31,14 +31,14 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                           const Math::Size2F& viewportSize, float scale) const
+                                                           const Math::Size2F& viewportSize, float scale, const Colors::Color8I& color) const
         {
-            return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM));
+            return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color);
         }
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
-                                                           const Math::Size2F& viewportSize, float scale, float pixelSize) const KMP_PROFILING(ProfileLevelImportant)
+                                                           const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color8I& color) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
 
@@ -61,7 +61,7 @@ namespace Kmpleete
 
             for (const auto& c : text)
             {
-                _GenerateTextVertex(c, x, y, textBuffer, overallScale, viewportCoordinateMin, viewportSize);
+                _GenerateTextVertex(c, x, y, textBuffer, overallScale, viewportCoordinateMin, viewportSize, color);
             }
 
             return textBuffer;
@@ -190,7 +190,7 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         void FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
-                                            const Math::Point2F& viewportMin, const Math::Size2F& viewportSize) const
+                                            const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color8I& color) const
         {
             const auto fontCharIter = _textCharacters.find(c);
             if (fontCharIter == _textCharacters.cend())
@@ -209,13 +209,13 @@ namespace Kmpleete
             const auto p3 = Math::MappedPoint({ xpos + w, ypos },     viewportMin, viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
             const auto p4 = Math::MappedPoint({ xpos + w, ypos - h }, viewportMin, viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
 
-            textBuffer.vertices.push_back({ p1, fontChar.uvMin });
-            textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y) });
-            textBuffer.vertices.push_back({ p3, fontChar.uvMax });
+            textBuffer.vertices.push_back({ p1, fontChar.uvMin, color });
+            textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), color });
+            textBuffer.vertices.push_back({ p3, fontChar.uvMax, color });
 
-            textBuffer.vertices.push_back({ p1, fontChar.uvMin });
-            textBuffer.vertices.push_back({ p3, fontChar.uvMax });
-            textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y) });
+            textBuffer.vertices.push_back({ p1, fontChar.uvMin, color });
+            textBuffer.vertices.push_back({ p3, fontChar.uvMax, color });
+            textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), color });
 
             x += (fontChar.advance >> 6) * scale;
 

@@ -106,6 +106,9 @@ namespace Kmpleete
                        (Color8I(a) << 24);
             }
 
+            static constexpr auto White8I = ToColor8I(255, 255, 255, 255);
+            static constexpr auto Black8I = ToColor8I(0, 0, 0, 255);
+
             KMP_NODISCARD KMP_API Color8I ToSRGB(const Color8I& rgbaLinear);
             KMP_NODISCARD KMP_API Color8I ToLinear(const Color8I& rgbaSRGB);
         }

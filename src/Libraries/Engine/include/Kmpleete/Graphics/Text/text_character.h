@@ -3,6 +3,7 @@
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/type_traits.h"
 #include "Kmpleete/Math/geometry.h"
+#include "Kmpleete/Graphics/colors.h"
 
 
 namespace Kmpleete
@@ -34,6 +35,7 @@ namespace Kmpleete
         {
             Math::Vec2F position;
             Math::Vec2F uv;
+            Colors::Color8I color;
         };
         //--------------------------------------------------------------------------
 

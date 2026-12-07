@@ -58,6 +58,7 @@ namespace Kmpleete
 
     static constexpr auto VertexPositionAttributeIndex = 0;
     static constexpr auto VertexUVAttributeIndex = 1;
+    static constexpr auto VertexColorAttributeIndex = 2;
 
     static constexpr auto MS_ColorAttachment = "color_attachment_ms"_sid;
     static constexpr auto MS_DepthStencilAttachment = "depth_attachment_ms"_sid;
@@ -254,7 +255,7 @@ namespace Kmpleete
         renderer.InsertImageMemoryBarrier(vulkanTextureAttachmentManager.GetTextureAttachment(MS_DepthStencilAttachment), imageBarrierParameters);
 
         auto preset = Graphics::VKPresets::RenderingAttachmentInfo_Color_ClearStore;
-        preset.clearValue.color = { 0.05f, 0.05f, 0.05f, 0.0f };
+        preset.clearValue.color = { 1.0f, 1.0f, 1.0f, 0.0f };
         const auto colorAttachmentInfo = vulkanTextureAttachmentManager.GetRenderingAttachmentInfo(
             preset,
             MS_ColorAttachment, 0ULL, VK_Resolve_Average, VK_ImageLayout_AttachmentOptimal, "swapchain image for non-MSAA"_true, "use swapchain SRGB"_false
@@ -398,8 +399,8 @@ namespace Kmpleete
 
         if (drawBBoxes)
         {
-            const auto bboxFillColor = IM_COL32(255, 255, 255, 25);
-            const auto bboxBorderColor = IM_COL32(255, 255, 255, 50);
+            const auto bboxFillColor = IM_COL32(100, 100, 100, 25);
+            const auto bboxBorderColor = IM_COL32(100, 100, 100, 50);
             const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
             for (const auto& [bufferSid, boundingBox] : boundingBoxes)
             {
@@ -499,7 +500,8 @@ namespace Kmpleete
             vulkanBufferManager.CreateVertexBuffer(VertexBuffer_SID, vertexBufferSize, {
                 Graphics::BufferLayout{
                     Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexPositionAttributeIndex },
-                    Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexUVAttributeIndex }
+                    Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexUVAttributeIndex },
+                    Graphics::BufferElement{ Graphics::ShaderDataType::Float4Packed8Unorm, VertexColorAttributeIndex }
                 }
             });
         }
@@ -520,7 +522,7 @@ namespace Kmpleete
     {
         _textManager.AddBuffer("text1"_sid, 
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid, NullOptional,
-              32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC } }
+              32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::Colors::Black8I }
         );
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid, NullOptional,

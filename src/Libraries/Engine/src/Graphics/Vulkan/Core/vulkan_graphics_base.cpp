@@ -43,6 +43,8 @@ namespace Kmpleete
                 return VK_Format_RGB32_SFloat;
             case ShaderDataType::Float4:
                 return VK_Format_RGBA32_SFloat;
+            case ShaderDataType::Float4Packed8Unorm:
+                return VK_Format_RGBA8_UNorm;
             default:
                 break;
             }

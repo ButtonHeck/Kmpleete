@@ -8,6 +8,7 @@
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
+#include "Kmpleete/Graphics/colors.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
 
 
@@ -90,6 +91,7 @@ namespace Kmpleete
             Optional<int> translationCount;
             float pixelSize;
             Math::ViewportCoordinate viewportCoordinate;
+            Colors::Color8I color = Colors::Black8I;
             StringID viewportSid = GraphicsBackend::WindowViewportSID;
         };
         //--------------------------------------------------------------------------
