@@ -70,15 +70,15 @@ namespace Kmpleete
         struct BufferElement
         {
             ShaderDataType type;
-            SizeT offset;
             UInt32 location;
+            SizeT offset;
             bool normalized;
 
             BufferElement() = default;
             BufferElement(ShaderDataType dataType, UInt32 loc, bool isNormalized = false)
                 : type(dataType)
-                , offset(0)
                 , location(loc)
+                , offset(0)
                 , normalized(isNormalized)
             {}
         };

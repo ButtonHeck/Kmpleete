@@ -120,19 +120,19 @@ namespace Kmpleete
 
         vulkanBufferManager.CreateVertexBuffer(VertexBuffer_SID, vertexBufferSize, {
             Graphics::BufferLayout{
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexPositionAttributeIndex }
+                Graphics::BufferElement(Graphics::ShaderDataType::Float2, VertexPositionAttributeIndex)
             }
         });
 
         vulkanBufferManager.CreateVertexBuffer(VertexBufferPosInstanced_SID, vertexInstancedBufferSize, {
             Graphics::BufferLayout({
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexPositionInstancedAttributeIndex }
+                Graphics::BufferElement(Graphics::ShaderDataType::Float2, VertexPositionInstancedAttributeIndex)
             }, "instanced"_true)
         });
 
         vulkanBufferManager.CreateVertexBuffer(VertexBufferColorsInstanced_SID, vertexColorsInstancedBufferSize, {
             Graphics::BufferLayout({
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float4, VertexColorInstancedAttributeIndex }
+                Graphics::BufferElement(Graphics::ShaderDataType::Float4, VertexColorInstancedAttributeIndex)
             }, "instanced"_true)
         });
 

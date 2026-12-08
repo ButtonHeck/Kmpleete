@@ -100,14 +100,14 @@ namespace Kmpleete
 
         vulkanBufferManager.CreateVertexBuffer(VertexBufferFixed_SID, fixedColorBufferSize, {
             Graphics::BufferLayout{
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float2, 0 }
+                Graphics::BufferElement(Graphics::ShaderDataType::Float2, 0)
             }
         });
 
         vulkanBufferManager.CreateVertexBuffer(VertexBufferBuffered_SID, bufferedColorBufferSize, {
             Graphics::BufferLayout{
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float2, 0 },
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float4, 1 },
+                Graphics::BufferElement(Graphics::ShaderDataType::Float2, 0),
+                Graphics::BufferElement(Graphics::ShaderDataType::Float4, 1),
             }
         });
         

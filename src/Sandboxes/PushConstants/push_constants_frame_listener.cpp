@@ -71,7 +71,7 @@ namespace Kmpleete
 
         vulkanBufferManager.CreateVertexBuffer(VertexBuffer_SID, vertexBufferSize, {
             Graphics::BufferLayout{
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float2, VertexPositionAttributeIndex }
+                Graphics::BufferElement(Graphics::ShaderDataType::Float2, VertexPositionAttributeIndex)
             }
         });
         

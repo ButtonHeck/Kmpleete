@@ -215,8 +215,8 @@ namespace Kmpleete
 
         vulkanBufferManager.CreateVertexBuffer(VertexBuffer_SID, vertexBufferSize + vertex2BufferSize, {
             Graphics::BufferLayout{
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float3, VertexPositionAttributeIndex },
-                Graphics::BufferElement{ Graphics::ShaderDataType::Float4, VertexColorAttributeIndex }
+                Graphics::BufferElement(Graphics::ShaderDataType::Float3, VertexPositionAttributeIndex),
+                Graphics::BufferElement(Graphics::ShaderDataType::Float4, VertexColorAttributeIndex)
             }
         });
 
