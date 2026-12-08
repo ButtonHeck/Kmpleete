@@ -287,12 +287,12 @@ namespace Kmpleete
             }
 
             auto& textLocalizedParameters = std::get<TextBufferLocalizationSource>(bufferIter->second.parameters.textSourceParameters);
-            if (textLocalizedParameters.translationCount.has_value() && textLocalizedParameters.translationCount.value() == count)
+            if (textLocalizedParameters.count.has_value() && textLocalizedParameters.count.value() == count)
             {
                 return;
             }
 
-            textLocalizedParameters.translationCount = count;
+            textLocalizedParameters.count = count;
             bufferIter->second.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {
@@ -350,31 +350,31 @@ namespace Kmpleete
         {
             if (parameters.translationType == Localization::TranslationType::Direct)
             {
-                return _localizationManager.Translation(parameters.translationDomainSid, parameters.translationSourceSid);
+                return _localizationManager.Translation(parameters.domainSid, parameters.sourceSid);
             }
             else if (parameters.translationType == Localization::TranslationType::Plural)
             {
-                if (parameters.translationCount == NullOptional)
+                if (parameters.count == NullOptional)
                 {
                     KMP_LOG_ERROR("cannot find text with plurality without count");
                     return Localization::NoTranslation();
                 }
 
-                return _localizationManager.TranslationPlural(parameters.translationDomainSid, parameters.translationSourceSid, parameters.translationCount.value());
+                return _localizationManager.TranslationPlural(parameters.domainSid, parameters.sourceSid, parameters.count.value());
             }
             else if (parameters.translationType == Localization::TranslationType::Contexted)
             {
-                return _localizationManager.TranslationCtx(parameters.translationDomainSid, parameters.translationSourceSid);
+                return _localizationManager.TranslationCtx(parameters.domainSid, parameters.sourceSid);
             }
             else if (parameters.translationType == Localization::TranslationType::ContextedPlural)
             {
-                if (parameters.translationCount == NullOptional)
+                if (parameters.count == NullOptional)
                 {
                     KMP_LOG_ERROR("cannot find text with plurality without count");
                     return Localization::NoTranslation();
                 }
 
-                return _localizationManager.TranslationPluralCtx(parameters.translationDomainSid, parameters.translationSourceSid, parameters.translationCount.value());
+                return _localizationManager.TranslationPluralCtx(parameters.domainSid, parameters.sourceSid, parameters.count.value());
             }
 
             KMP_LOG_ERROR("unknown translation function type");
@@ -390,8 +390,8 @@ namespace Kmpleete
                 if (textLocalizedParameters.translationType == Localization::TranslationType::Plural ||
                     textLocalizedParameters.translationType == Localization::TranslationType::ContextedPlural)
                 {
-                    KMP_ASSERT(textLocalizedParameters.translationCount.has_value());
-                    const auto processedText = Localization::Functions::Format(text, textLocalizedParameters.translationCount.value());
+                    KMP_ASSERT(textLocalizedParameters.count.has_value());
+                    const auto processedText = Localization::Functions::Format(text, textLocalizedParameters.count.value());
                     _AddTextBuffer(bufferSid, processedText, font, viewport, parameters);
                 }
                 else

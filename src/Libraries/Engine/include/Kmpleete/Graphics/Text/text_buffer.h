@@ -87,9 +87,9 @@ namespace Kmpleete
         struct TextBufferLocalizationSource
         {
             Localization::TranslationType translationType;
-            Localization::DomainStrSID translationDomainSid;
-            Localization::SourceStrSID translationSourceSid;
-            Optional<int> translationCount;
+            Localization::DomainStrSID domainSid;
+            Localization::SourceStrSID sourceSid;
+            Optional<int> count;
         };
         //--------------------------------------------------------------------------
 
