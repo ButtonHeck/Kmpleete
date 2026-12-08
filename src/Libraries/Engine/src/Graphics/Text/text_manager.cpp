@@ -301,6 +301,34 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetBufferText(const StringID& bufferSid, const String& text) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (not std::holds_alternative<String>(bufferIter->second.parameters.textSourceParameters))
+            {
+                return;
+            }
+
+            auto& bufferText = std::get<String>(bufferIter->second.parameters.textSourceParameters);
+            if (bufferText == text)
+            {
+                return;
+            }
+
+            bufferText = text;
+            bufferIter->second.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                _renderData._validity = TextRenderData::Validity::Invalid;
+            }
+        }}
+        //--------------------------------------------------------------------------
+
         const Localization::TranslationStr& TextManager::_FindText(const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (std::holds_alternative<String>(parameters.textSourceParameters))

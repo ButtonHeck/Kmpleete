@@ -335,6 +335,7 @@ namespace Kmpleete
         static int text5count = 0;
         static auto text6 = true;
         static ImVec4 text1color;
+        static auto text7 = true;
 
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -408,6 +409,15 @@ namespace Kmpleete
         if (ImGui::Checkbox("Text 6", &text6))
         {
             _textManager.SetBufferRender("text6"_sid, text6);
+        }
+        if (ImGui::Checkbox("Text 7", &text7))
+        {
+            _textManager.SetBufferRender("text7"_sid, text7);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Change text"))
+        {
+            _textManager.SetBufferText("text7"_sid, "Text updated successfully!");
         }
 
         if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
@@ -584,6 +594,11 @@ namespace Kmpleete
             { { "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "other font"_sid, NullOptional },
               48.0f, { -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC } }
+        );
+        _textManager.AddBuffer("text7"_sid,
+            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+              "Text from source code",
+              48.0f, { -0.8f, -0.2f, Math::ViewportCoordinate::Mode::NDC } }
         );
 
         _textManager.Update("forced"_true);
