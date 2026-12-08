@@ -302,42 +302,46 @@ namespace Kmpleete
             else if (std::holds_alternative<TextBufferLocalizationSource>(parameters.textSourceParameters))
             {
                 const auto& textLocalizedParameters = std::get<TextBufferLocalizationSource>(parameters.textSourceParameters);
-                if (textLocalizedParameters.translationType == Localization::TranslationType::Direct)
-                {
-                    return _localizationManager.Translation(textLocalizedParameters.translationDomainSid, textLocalizedParameters.translationSourceSid);
-                }
-                else if (textLocalizedParameters.translationType == Localization::TranslationType::Plural)
-                {
-                    if (textLocalizedParameters.translationCount == NullOptional)
-                    {
-                        KMP_LOG_ERROR("cannot find text with plurality without count");
-                        return Localization::NoTranslation();
-                    }
-
-                    return _localizationManager.TranslationPlural(textLocalizedParameters.translationDomainSid, textLocalizedParameters.translationSourceSid, textLocalizedParameters.translationCount.value());
-                }
-                else if (textLocalizedParameters.translationType == Localization::TranslationType::Contexted)
-                {
-                    return _localizationManager.TranslationCtx(textLocalizedParameters.translationDomainSid, textLocalizedParameters.translationSourceSid);
-                }
-                else if (textLocalizedParameters.translationType == Localization::TranslationType::ContextedPlural)
-                {
-                    if (textLocalizedParameters.translationCount == NullOptional)
-                    {
-                        KMP_LOG_ERROR("cannot find text with plurality without count");
-                        return Localization::NoTranslation();
-                    }
-
-                    return _localizationManager.TranslationPluralCtx(textLocalizedParameters.translationDomainSid, textLocalizedParameters.translationSourceSid, textLocalizedParameters.translationCount.value());
-                }
-                else
-                {
-                    KMP_LOG_ERROR("unknown translation function type");
-                    return Localization::NoTranslation();
-                }
+                return _FindText(textLocalizedParameters);
             }
 
             KMP_LOG_ERROR("text buffer source parameters type is unknown");
+            return Localization::NoTranslation();
+        }}
+        //--------------------------------------------------------------------------
+
+        const Localization::TranslationStr& TextManager::_FindText(const TextBufferLocalizationSource& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            if (parameters.translationType == Localization::TranslationType::Direct)
+            {
+                return _localizationManager.Translation(parameters.translationDomainSid, parameters.translationSourceSid);
+            }
+            else if (parameters.translationType == Localization::TranslationType::Plural)
+            {
+                if (parameters.translationCount == NullOptional)
+                {
+                    KMP_LOG_ERROR("cannot find text with plurality without count");
+                    return Localization::NoTranslation();
+                }
+
+                return _localizationManager.TranslationPlural(parameters.translationDomainSid, parameters.translationSourceSid, parameters.translationCount.value());
+            }
+            else if (parameters.translationType == Localization::TranslationType::Contexted)
+            {
+                return _localizationManager.TranslationCtx(parameters.translationDomainSid, parameters.translationSourceSid);
+            }
+            else if (parameters.translationType == Localization::TranslationType::ContextedPlural)
+            {
+                if (parameters.translationCount == NullOptional)
+                {
+                    KMP_LOG_ERROR("cannot find text with plurality without count");
+                    return Localization::NoTranslation();
+                }
+
+                return _localizationManager.TranslationPluralCtx(parameters.translationDomainSid, parameters.translationSourceSid, parameters.translationCount.value());
+            }
+
+            KMP_LOG_ERROR("unknown translation function type");
             return Localization::NoTranslation();
         }}
         //--------------------------------------------------------------------------
