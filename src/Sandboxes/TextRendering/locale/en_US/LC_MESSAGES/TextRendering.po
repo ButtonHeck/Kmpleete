@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 16:21+0300\n"
+"POT-Creation-Date: 2026-12-08 11:43+0300\n"
 "PO-Revision-Date: 2026-08-04 11:35+0300\n"
 "Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: English\n"
@@ -16,26 +16,28 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:425
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:496
 msgid "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 msgstr "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:426
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:497
 msgid "0123456789!@#$%^&*()'~`,./<>+-_=;:?"
 msgstr "0123456789!@#$%^&*()'~`,./<>+-_=;:?"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:427
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:498
 msgid "untranslated"
 msgstr "untranslated"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:428
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:499
 msgid "govern"
 msgstr "govern"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:429
-msgid "(0 text in parentheses 1)"
-msgstr "(0 text in parentheses 1)"
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:500
+msgid "({1} text in parentheses 1)"
+msgid_plural "({1} texts in parentheses 1)"
+msgstr[0] "({1} text in parentheses 1)"
+msgstr[1] "({1} texts in parentheses 1)"
 
-#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:430
+#: D:/workspace/My/Kmplete/Kmplete/src/Sandboxes/TextRendering\text_rendering_frame_listener.cpp:501
 msgid "other font"
 msgstr "other font"

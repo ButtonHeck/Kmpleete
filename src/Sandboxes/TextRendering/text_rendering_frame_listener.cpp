@@ -330,8 +330,9 @@ namespace Kmpleete
         static auto text2 = true;
         static auto text3 = true;
         static auto text4 = true;
+        static int text4size = 48;
         static auto text5 = true;
-        static int text5size = 48;
+        static int text5count = 0;
         static auto text6 = true;
         static ImVec4 text1color;
 
@@ -374,17 +375,35 @@ namespace Kmpleete
         {
             _textManager.SetBufferRender("text4"_sid, text4);
         }
+        ImGui::SameLine();
+        {
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
+            if (ImGui::SliderInt("Size##text4", &text4size, 1, 72))
+            {
+                _textManager.SetBufferPixelSize("text4"_sid, float(text4size));
+            }
+        }
         if (ImGui::Checkbox("Text 5", &text5))
         {
             _textManager.SetBufferRender("text5"_sid, text5);
         }
         ImGui::SameLine();
         {
-            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
-            if (ImGui::SliderInt("Size5##text5", &text5size, 1, 72))
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(200);
+            if (ImGui::SliderInt("Count##text5", &text5count, -1000, 1000))
             {
-                _textManager.SetBufferPixelSize("text5"_sid, float(text5size));
+                _textManager.SetBufferLocalizedTextCount("text5"_sid, text5count);
             }
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("-##text5"))
+        {
+            _textManager.SetBufferLocalizedTextCount("text5"_sid, --text5count);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("+##text5"))
+        {
+            _textManager.SetBufferLocalizedTextCount("text5"_sid, ++text5count);
         }
         if (ImGui::Checkbox("Text 6", &text6))
         {
@@ -497,7 +516,7 @@ namespace Kmpleete
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "0123456789!@#$%^&*()'~`,./<>+-_=;:?");
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "untranslated");
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "govern");
-        _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "(0 text in parentheses 1)");
+        _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "({1} text in parentheses 1)", "({1} texts in parentheses 1)", 0, "textsParenthesis"_sid);
         _localizationManager.Translate(KMP_TR_DOMAIN_TEXT_RENDERING, "other font");
     }
     //--------------------------------------------------------------------------
@@ -558,7 +577,7 @@ namespace Kmpleete
         );
         _textManager.AddBuffer("text5"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
-              Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "(0 text in parentheses 1)"_sid, NullOptional },
+              Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Plural, TranslationDomain, "textsParenthesis"_sid, 0 },
               48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
         );
         _textManager.AddBuffer("text6"_sid,
