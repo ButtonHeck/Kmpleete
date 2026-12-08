@@ -11,6 +11,8 @@
 #include "Kmpleete/Graphics/colors.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
 
+#include <variant>
+
 
 namespace Kmpleete
 {
@@ -81,14 +83,30 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextBufferClusterParameters>::value);
 
 
-        //! Helper struct to store parameters of a text buffer creation
-        struct TextBufferParameters
+        //! Parameters of text fetched from LocalizationManager
+        struct TextBufferLocalizationSource
         {
-            TextBufferClusterParameters clusterParameters;
             Localization::TranslationType translationType;
             Localization::DomainStrSID translationDomainSid;
             Localization::SourceStrSID translationSourceSid;
             Optional<int> translationCount;
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextBufferLocalizationSource>::value);
+        static_assert(IsCopyAssignable<TextBufferLocalizationSource>::value);
+        static_assert(IsTriviallyCopyable<TextBufferLocalizationSource>::value);
+        static_assert(IsMoveConstructible<TextBufferLocalizationSource>::value);
+        static_assert(IsMoveAssignable<TextBufferLocalizationSource>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferLocalizationSource>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferLocalizationSource>::value);
+
+
+        //! Helper struct to store parameters of a text buffer creation
+        struct TextBufferParameters
+        {
+            TextBufferClusterParameters clusterParameters;
+            std::variant<TextBufferLocalizationSource, String> textSourceParameters;
             float pixelSize;
             Math::ViewportCoordinate viewportCoordinate;
             Colors::Color_8I color = Colors::Black_8I;
@@ -98,11 +116,8 @@ namespace Kmpleete
 
         static_assert(IsCopyConstructible<TextBufferParameters>::value);
         static_assert(IsCopyAssignable<TextBufferParameters>::value);
-        static_assert(IsTriviallyCopyable<TextBufferParameters>::value);
         static_assert(IsMoveConstructible<TextBufferParameters>::value);
         static_assert(IsMoveAssignable<TextBufferParameters>::value);
-        static_assert(IsTriviallyMoveConstructible<TextBufferParameters>::value);
-        static_assert(IsTriviallyMoveAssignable<TextBufferParameters>::value);
 
 
         //! Single text buffer storage struct. Text manager is responsible for keeping
@@ -119,11 +134,8 @@ namespace Kmpleete
 
         static_assert(IsCopyConstructible<TextBufferParameters>::value);
         static_assert(IsCopyAssignable<TextBufferParameters>::value);
-        static_assert(IsTriviallyCopyable<TextBufferParameters>::value);
         static_assert(IsMoveConstructible<TextBufferParameters>::value);
         static_assert(IsMoveAssignable<TextBufferParameters>::value);
-        static_assert(IsTriviallyMoveConstructible<TextBufferParameters>::value);
-        static_assert(IsTriviallyMoveAssignable<TextBufferParameters>::value);
 
 
         //! Vertices buffer data required during draw calls
