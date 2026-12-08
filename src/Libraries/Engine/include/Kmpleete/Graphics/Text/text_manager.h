@@ -47,6 +47,7 @@ namespace Kmpleete
 
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferLocalizationSource& parameters);
+            KMP_NODISCARD bool _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             void _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             void _ResetRenderData();
             void _PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced);

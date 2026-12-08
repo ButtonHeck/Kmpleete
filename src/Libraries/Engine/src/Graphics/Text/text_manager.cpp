@@ -108,28 +108,8 @@ namespace Kmpleete
                 return false;
             }
 
-            if (std::holds_alternative<TextBufferLocalizationSource>(storeParameters.textSourceParameters))
+            if (not _TryAddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters))
             {
-                const auto& textLocalizedParameters = std::get<TextBufferLocalizationSource>(parameters.textSourceParameters);
-                if (textLocalizedParameters.translationType == Localization::TranslationType::Plural ||
-                    textLocalizedParameters.translationType == Localization::TranslationType::ContextedPlural)
-                {
-                    KMP_ASSERT(textLocalizedParameters.translationCount.has_value());
-                    const auto processedText = Localization::Functions::Format(textRaw, textLocalizedParameters.translationCount.value());
-                    _AddTextBuffer(bufferSid, processedText, font, viewportIter->second, storeParameters);
-                }
-                else
-                {
-                    _AddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters);
-                }
-            }
-            else if (std::holds_alternative<String>(storeParameters.textSourceParameters))
-            {
-                _AddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters);
-            }
-            else
-            {
-                KMP_LOG_ERROR("text buffer source parameters type is unknown");
                 return false;
             }
 
@@ -343,6 +323,37 @@ namespace Kmpleete
 
             KMP_LOG_ERROR("unknown translation function type");
             return Localization::NoTranslation();
+        }}
+        //--------------------------------------------------------------------------
+
+        bool TextManager::_TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportant)
+        {
+            if (std::holds_alternative<TextBufferLocalizationSource>(parameters.textSourceParameters))
+            {
+                const auto& textLocalizedParameters = std::get<TextBufferLocalizationSource>(parameters.textSourceParameters);
+                if (textLocalizedParameters.translationType == Localization::TranslationType::Plural ||
+                    textLocalizedParameters.translationType == Localization::TranslationType::ContextedPlural)
+                {
+                    KMP_ASSERT(textLocalizedParameters.translationCount.has_value());
+                    const auto processedText = Localization::Functions::Format(text, textLocalizedParameters.translationCount.value());
+                    _AddTextBuffer(bufferSid, processedText, font, viewport, parameters);
+                }
+                else
+                {
+                    _AddTextBuffer(bufferSid, text, font, viewport, parameters);
+                }
+            }
+            else if (std::holds_alternative<String>(parameters.textSourceParameters))
+            {
+                _AddTextBuffer(bufferSid, text, font, viewport, parameters);
+            }
+            else
+            {
+                KMP_LOG_ERROR("text buffer source parameters type is unknown");
+                return false;
+            }
+
+            return true;
         }}
         //--------------------------------------------------------------------------
 
