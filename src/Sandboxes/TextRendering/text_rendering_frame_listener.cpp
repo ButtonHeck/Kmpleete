@@ -339,7 +339,7 @@ namespace Kmpleete
         static auto text8 = true;
         static int text8size = 48;
         static auto text9 = true;
-        static int text9size = 48;
+        static int text9size = 36;
 
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -630,7 +630,7 @@ namespace Kmpleete
         _textManager.AddBuffer("text9"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Descend line anchor text gg",
-              48.0f, {{ -1.0f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
+              36.0f, {{ -1.0f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
         );
 
         _textManager.Update("forced"_true);
