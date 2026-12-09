@@ -336,6 +336,10 @@ namespace Kmpleete
         static auto text6 = true;
         static ImVec4 text1color;
         static auto text7 = true;
+        static auto text8 = true;
+        static int text8size = 48;
+        static auto text9 = true;
+        static int text9size = 48;
 
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -440,6 +444,30 @@ namespace Kmpleete
         {
              const auto newColor = Graphics::Colors::FloatsToColor_8I(text1color.x, text1color.y, text1color.z);
             _textManager.SetBufferColor("text1"_sid, newColor);
+        }
+        if (ImGui::Checkbox("Text 8", &text8))
+        {
+            _textManager.SetBufferRender("text8"_sid, text8);
+        }
+        ImGui::SameLine();
+        {
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
+            if (ImGui::SliderInt("Size##text8", &text8size, 1, 72))
+            {
+                _textManager.SetBufferPixelSize("text8"_sid, float(text8size));
+            }
+        }
+        if (ImGui::Checkbox("Text 9", &text9))
+        {
+            _textManager.SetBufferRender("text9"_sid, text9);
+        }
+        ImGui::SameLine();
+        {
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
+            if (ImGui::SliderInt("Size##text9", &text9size, 1, 72))
+            {
+                _textManager.SetBufferPixelSize("text9"_sid, float(text9size));
+            }
         }
 
         if (drawBBoxes)
@@ -593,6 +621,16 @@ namespace Kmpleete
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Text from source code",
               48.0f, {{ -0.8f, -0.2f, Math::ViewportCoordinate::Mode::NDC }} }
+        );
+        _textManager.AddBuffer("text8"_sid,
+            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+              "Ascend line anchor text",
+              48.0f, {{ -1.0f, -1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine } }
+        );
+        _textManager.AddBuffer("text9"_sid,
+            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+              "Descend line anchor text gg",
+              48.0f, {{ -1.0f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
         );
 
         _textManager.Update("forced"_true);

@@ -48,6 +48,15 @@ namespace Kmpleete
             float x = absoluteCoordinate.GetCoordinate().x;
             float y = absoluteCoordinate.GetCoordinate().y;
 
+            if (coordinate.anchor == CoordinateLineAnchor::AscendLine)
+            {
+                y += float(_parameters.sizeMetrics.boundingBoxMaxY);
+            }
+            else if (coordinate.anchor == CoordinateLineAnchor::DescendLine)
+            {
+                y += float(_parameters.sizeMetrics.boundingBoxMinY);
+            }
+
             const auto fontReferenceScale = pixelSize / float(_parameters.sizeMetrics.xPixelsPerEM);
             const auto overallScale = fontReferenceScale * scale;
             const auto topOffset = overallScale * float(_parameters.sizeMetrics.boundingBoxMaxY);
