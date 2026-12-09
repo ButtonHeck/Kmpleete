@@ -117,6 +117,7 @@ AddTargetSourcesGroup(Kmpleete "Graphics/Text"
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_character.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_manager.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_buffer.h
+    ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_buffer_constraints.h
     ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/font.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/font_atlas.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/text_manager.cpp

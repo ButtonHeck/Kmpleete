@@ -1,5 +1,6 @@
 #include "Kmpleete/Graphics/Text/font_atlas.h"
 #include "Kmpleete/Graphics/Text/text_buffer.h"
+#include "Kmpleete/Graphics/Text/text_buffer_constraints.h"
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Math/math.h"

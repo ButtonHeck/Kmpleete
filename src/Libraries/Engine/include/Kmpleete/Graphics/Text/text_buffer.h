@@ -10,6 +10,7 @@
 #include "Kmpleete/Graphics/graphics_backend.h"
 #include "Kmpleete/Graphics/colors.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
+#include "Kmpleete/Graphics/Text/text_buffer_constraints.h"
 
 #include <variant>
 
@@ -128,31 +129,6 @@ namespace Kmpleete
         static_assert(IsMoveAssignable<TextBufferCoordinate>::value);
         static_assert(IsTriviallyMoveConstructible<TextBufferCoordinate>::value);
         static_assert(IsTriviallyMoveAssignable<TextBufferCoordinate>::value);
-
-
-        enum class TextWrapping
-        {
-            ByChar,
-            ByWord
-        };
-
-        //! Helper struct to store constraints of a text buffer
-        struct TextBufferConstraints
-        {
-            float normalizedWidthConstraint;
-            TextWrapping textWrapping = TextWrapping::ByChar; //TODO: make ByWord default
-        };
-        //--------------------------------------------------------------------------
-
-        static_assert(IsCopyConstructible<TextBufferConstraints>::value);
-        static_assert(IsCopyAssignable<TextBufferConstraints>::value);
-        static_assert(IsTriviallyCopyable<TextBufferConstraints>::value);
-        static_assert(IsMoveConstructible<TextBufferConstraints>::value);
-        static_assert(IsMoveAssignable<TextBufferConstraints>::value);
-        static_assert(IsTriviallyMoveConstructible<TextBufferConstraints>::value);
-        static_assert(IsTriviallyMoveAssignable<TextBufferConstraints>::value);
-
-        static constexpr auto NoConstraints = TextBufferConstraints{ 0.0f, TextWrapping::ByChar };
 
 
         //! Helper struct to store parameters of a text buffer creation
