@@ -359,7 +359,7 @@ namespace Kmpleete
             _textManager.AddBuffer("text2"_sid,
                 { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
                   Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid },
-                  48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+                  48.0f, {{ 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }} }
             );
             _textManager.SetBufferRender("text2"_sid, text2);
         }
@@ -562,37 +562,37 @@ namespace Kmpleete
         _textManager.AddBuffer("text1"_sid, 
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid },
-              32.0f, { -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::Colors::Red40_8I }
+              32.0f, {{ -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I }
         );
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid },
-              48.0f, { 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+              48.0f, {{ 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text3"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "govern"_sid },
-              48.0f, { 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute } }
+              48.0f, {{ 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text4"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid },
-              48.0f, { 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute } }
+              48.0f, {{ 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text5"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Plural, TranslationDomain, "textsParenthesis"_sid, 0 },
-              48.0f, { 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute } }
+              48.0f, {{ 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text6"_sid,
             { { "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "other font"_sid },
-              48.0f, { -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC } }
+              48.0f, {{ -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text7"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Text from source code",
-              48.0f, { -0.8f, -0.2f, Math::ViewportCoordinate::Mode::NDC } }
+              48.0f, {{ -0.8f, -0.2f, Math::ViewportCoordinate::Mode::NDC }} }
         );
 
         _textManager.Update("forced"_true);

@@ -102,13 +102,41 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextBufferLocalizationSource>::value);
 
 
+        enum class CoordinateLineAnchor
+        {
+            BaseLine,
+            AscendLine,
+            DescendLine
+        };
+
+        //! Helper struct to store text buffer viewport coordinate relative to
+        //! one of possible CoordinateLineAnchor value, e.g. coordinate of 0.0 on Y-axis
+        //! will place text with its baseline at the vertical center of a viewport,
+        //! -1.0 with AscendLine will place text exactly at the top of a viewport,
+        //! 1.0 with DescendLine wil place text exactly at the bottom of a viewport
+        struct TextBufferCoordinate
+        {
+            Math::ViewportCoordinate viewportCoordinate;
+            CoordinateLineAnchor anchor = CoordinateLineAnchor::BaseLine;
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextBufferCoordinate>::value);
+        static_assert(IsCopyAssignable<TextBufferCoordinate>::value);
+        static_assert(IsTriviallyCopyable<TextBufferCoordinate>::value);
+        static_assert(IsMoveConstructible<TextBufferCoordinate>::value);
+        static_assert(IsMoveAssignable<TextBufferCoordinate>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferCoordinate>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferCoordinate>::value);
+
+
         //! Helper struct to store parameters of a text buffer creation
         struct TextBufferParameters
         {
             TextBufferClusterParameters clusterParameters;
             std::variant<TextBufferLocalizationSource, String> textSourceParameters;
             float pixelSize;
-            Math::ViewportCoordinate viewportCoordinate;
+            TextBufferCoordinate coordinate;
             Colors::Color_8I color = Colors::Black_8I;
             StringID viewportSid = GraphicsBackend::WindowViewportSID;
         };

@@ -215,12 +215,12 @@ namespace Kmpleete
                 return;
             }
 
-            if (bufferIter->second.parameters.viewportCoordinate == coordinate)
+            if (bufferIter->second.parameters.coordinate.viewportCoordinate == coordinate)
             {
                 return;
             }
 
-            bufferIter->second.parameters.viewportCoordinate = coordinate;
+            bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
             bufferIter->second.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {
@@ -425,7 +425,7 @@ namespace Kmpleete
         void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
-            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.viewportCoordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color);
+            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.coordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color);
             _buffers[bufferSid] = TextBuffer{ _state, parameters, verticesBuffer };
         }}
         //--------------------------------------------------------------------------

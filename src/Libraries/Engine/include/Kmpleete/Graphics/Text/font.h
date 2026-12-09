@@ -9,7 +9,6 @@
 #include "Kmpleete/Graphics/Text/font_atlas.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
 #include "Kmpleete/Math/geometry.h"
-#include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Profile/profiler.h"
 
@@ -22,6 +21,9 @@ namespace Kmpleete
 {
     namespace Graphics
     {
+        struct TextBufferCoordinate;
+
+
         //! Font object class, wrapper for FreeType library "Face" type, can be created both from
         //! a file or from a binary buffer.
         class KMP_API Font
@@ -44,9 +46,9 @@ namespace Kmpleete
             KMP_NODISCARD const FontParameters& GetParameters() const noexcept;
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
                                                                   const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const;
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
                                                                   const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const;
 
         private:

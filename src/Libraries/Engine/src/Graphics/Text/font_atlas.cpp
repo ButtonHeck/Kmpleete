@@ -1,4 +1,5 @@
 #include "Kmpleete/Graphics/Text/font_atlas.h"
+#include "Kmpleete/Graphics/Text/text_buffer.h"
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Math/math.h"
@@ -30,19 +31,19 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
                                                            const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const
         {
             return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color);
         }
         //--------------------------------------------------------------------------
 
-        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
                                                            const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
 
-            Math::ViewportCoordinate absoluteCoordinate = coordinate;
+            Math::ViewportCoordinate absoluteCoordinate = coordinate.viewportCoordinate;
             absoluteCoordinate.ToAbsolute(viewportSize);
             float x = absoluteCoordinate.GetCoordinate().x;
             float y = absoluteCoordinate.GetCoordinate().y;

@@ -20,6 +20,9 @@ namespace Kmpleete
 {
     namespace Graphics
     {
+        struct TextBufferCoordinate;
+
+
         //! Font atlas containing an atlas image and a map of FontCharacters for a single locale. 
         class KMP_API FontAtlas
         {
@@ -30,9 +33,9 @@ namespace Kmpleete
             FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints);
             ~FontAtlas() = default;
 
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
                                                                   const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const;
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const Math::ViewportCoordinate& coordinate, 
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
                                                                   const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const;
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
