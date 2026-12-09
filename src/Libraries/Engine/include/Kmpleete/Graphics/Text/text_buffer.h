@@ -130,6 +130,31 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextBufferCoordinate>::value);
 
 
+        enum class TextWrapping
+        {
+            ByChar,
+            ByWord
+        };
+
+        //! Helper struct to store constraints of a text buffer
+        struct TextBufferConstraints
+        {
+            float normalizedWidthConstraint;
+            TextWrapping textWrapping = TextWrapping::ByChar; //TODO: make ByWord default
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextBufferConstraints>::value);
+        static_assert(IsCopyAssignable<TextBufferConstraints>::value);
+        static_assert(IsTriviallyCopyable<TextBufferConstraints>::value);
+        static_assert(IsMoveConstructible<TextBufferConstraints>::value);
+        static_assert(IsMoveAssignable<TextBufferConstraints>::value);
+        static_assert(IsTriviallyMoveConstructible<TextBufferConstraints>::value);
+        static_assert(IsTriviallyMoveAssignable<TextBufferConstraints>::value);
+
+        static constexpr auto NoConstraints = TextBufferConstraints{ 0.0f, TextWrapping::ByChar };
+
+
         //! Helper struct to store parameters of a text buffer creation
         struct TextBufferParameters
         {
@@ -138,6 +163,7 @@ namespace Kmpleete
             float pixelSize;
             TextBufferCoordinate coordinate;
             Colors::Color_8I color = Colors::Black_8I;
+            TextBufferConstraints constraints = NoConstraints;
             StringID viewportSid = GraphicsBackend::WindowViewportSID;
         };
         //--------------------------------------------------------------------------

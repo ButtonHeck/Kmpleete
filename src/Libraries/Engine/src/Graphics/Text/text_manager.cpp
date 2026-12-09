@@ -425,7 +425,7 @@ namespace Kmpleete
         void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
-            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.coordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color);
+            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.coordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color, parameters.constraints);
             _buffers[bufferSid] = TextBuffer{ _state, parameters, verticesBuffer };
         }}
         //--------------------------------------------------------------------------

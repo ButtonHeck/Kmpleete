@@ -21,6 +21,7 @@ namespace Kmpleete
     namespace Graphics
     {
         struct TextBufferCoordinate;
+        struct TextBufferConstraints;
 
 
         //! Font atlas containing an atlas image and a map of FontCharacters for a single locale. 
@@ -33,10 +34,10 @@ namespace Kmpleete
             FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints);
             ~FontAtlas() = default;
 
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
-                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const;
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
-                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const;
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate, const Math::Size2F& viewportSize, 
+                                                                  float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
+            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate, const Math::Size2F& viewportSize, 
+                                                                  float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
             KMP_NODISCARD const Image& GetImage() const noexcept;
 
         private:
@@ -60,7 +61,8 @@ namespace Kmpleete
             KMP_NODISCARD bool _RenderGlyph();
 
             void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
-                                     const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color) const;
+                                     const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color, 
+                                     float viewportBeginX, float viewportWidthConstraint, float alignedScaledHeight) const;
 
         private:
             FT_FaceRec_* _freetypeFace;

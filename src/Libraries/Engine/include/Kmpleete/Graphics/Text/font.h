@@ -22,6 +22,7 @@ namespace Kmpleete
     namespace Graphics
     {
         struct TextBufferCoordinate;
+        struct TextBufferConstraints;
 
 
         //! Font object class, wrapper for FreeType library "Face" type, can be created both from
@@ -47,9 +48,9 @@ namespace Kmpleete
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
             KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const;
+                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
             KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const;
+                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
 
         private:
             void _UpdateParameters() noexcept;

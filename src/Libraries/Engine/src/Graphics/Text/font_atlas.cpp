@@ -31,15 +31,15 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
-                                                           const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color) const
+        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate, const Math::Size2F& viewportSize, 
+                                                           float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const
         {
-            return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color);
+            return GenerateTextVertices(text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color, constraints);
         }
         //--------------------------------------------------------------------------
 
-        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate,
-                                                           const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color) const KMP_PROFILING(ProfileLevelImportant)
+        TextVerticesBuffer FontAtlas::GenerateTextVertices(const WString& text, const TextBufferCoordinate& coordinate, const Math::Size2F& viewportSize,
+                                                           float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(_parameters.sizeMetrics.xPixelsPerEM > 0);
 
@@ -53,6 +53,8 @@ namespace Kmpleete
             const auto boundingBoxTopOffset = overallScale * float(_parameters.sizeMetrics.boundingBoxMaxY);
             const auto alignedScaledHeight = float(_parameters.sizeMetrics.alignedHeight) * overallScale;
             const auto viewportCoordinateMin = Math::Point2F{ 0.0f, 0.0f };
+            const auto viewportBeginX = x;
+            const auto viewportWidthConstraint = constraints.normalizedWidthConstraint * viewportSize.x;
 
             if (coordinate.anchor == CoordinateLineAnchor::AscendLine)
             {
@@ -74,7 +76,7 @@ namespace Kmpleete
 
             for (const auto& c : text)
             {
-                _GenerateTextVertex(c, x, y, textBuffer, overallScale, viewportCoordinateMin, viewportSize, color);
+                _GenerateTextVertex(c, x, y, textBuffer, overallScale, viewportCoordinateMin, viewportSize, color, viewportBeginX, viewportWidthConstraint, alignedScaledHeight);
             }
 
             return textBuffer;
@@ -203,7 +205,8 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         void FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
-                                            const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color) const
+                                            const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color, 
+                                            float viewportBeginX, float viewportWidthConstraint, float alignedScaledHeight) const
         {
             const auto fontCharIter = _textCharacters.find(c);
             if (fontCharIter == _textCharacters.cend())
@@ -212,10 +215,20 @@ namespace Kmpleete
             }
 
             const auto& fontChar = fontCharIter->second;
+            const float w = fontChar.size.x * scale; 
+            const float h = fontChar.size.y * scale;
+
             float xpos = x + fontChar.bearing.x * scale;
+            if (viewportWidthConstraint > 0.0f && (xpos + w) >= viewportBeginX + viewportWidthConstraint)
+            {
+                x = viewportBeginX;
+                y += alignedScaledHeight;
+                textBuffer.metrics.lineCount++;
+                textBuffer.metrics.boundingBox.size.y += alignedScaledHeight;
+                xpos = x + fontChar.bearing.x * scale;
+            }
+
             float ypos = y + (fontChar.size.y - fontChar.bearing.y) * scale;
-            float w = fontChar.size.x * scale;
-            float h = fontChar.size.y * scale;
 
             const auto p1 = Math::MappedPoint({ xpos, ypos - h },     viewportMin, viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
             const auto p2 = Math::MappedPoint({ xpos, ypos },         viewportMin, viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
@@ -231,7 +244,6 @@ namespace Kmpleete
             textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), color });
 
             x += (fontChar.advance >> 6) * scale;
-
             auto& boundingBox = textBuffer.metrics.boundingBox;
             boundingBox.size.x = Math::Max(boundingBox.size.x, x - boundingBox.position.x);
         }
