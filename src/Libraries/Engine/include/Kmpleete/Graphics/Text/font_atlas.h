@@ -53,6 +53,26 @@ namespace Kmpleete
                 UInt32 advance;
             };
 
+            //! data required for text vertices generation process
+            struct GeneratorContext
+            {
+                const float overallScale;
+                const float alignedScaledLineHeight;
+                const Math::Size2F& viewportSize;
+                const Math::Point2F viewportCoordinateMin;
+                const float viewportBeginX;
+                const float viewportWidthConstraint;
+
+                GeneratorContext(float overallScale, float alignedLineHeight, const Math::Size2F& viewportSize, float viewportBeginX, float viewportWidthConstraint)
+                    : overallScale(overallScale)
+                    , alignedScaledLineHeight(alignedLineHeight * overallScale)
+                    , viewportSize(viewportSize)
+                    , viewportCoordinateMin({ 0.0f, 0.0f })
+                    , viewportBeginX(viewportBeginX)
+                    , viewportWidthConstraint(viewportWidthConstraint)
+                {}
+            };
+
         private:
             void _BuildAtlas(const Localization::CodepointVector& codepoints);
             void _BuildAtlasData(const Localization::CodepointVector& codepoints, Vector<RenderedGlyph>& renderedGlyphs, BinaryBuffer& glyphPixels);
@@ -60,9 +80,7 @@ namespace Kmpleete
             KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
             KMP_NODISCARD bool _RenderGlyph();
 
-            void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, float scale, 
-                                     const Math::Point2F& viewportMin, const Math::Size2F& viewportSize, const Colors::Color_8I& color, 
-                                     float viewportBeginX, float viewportWidthConstraint, float alignedScaledHeight) const;
+            void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const;
 
         private:
             FT_FaceRec_* _freetypeFace;
