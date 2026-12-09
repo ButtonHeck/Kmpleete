@@ -267,20 +267,24 @@ namespace Kmpleete
 
         renderer.BeginRendering(drawArea, { colorAttachmentInfo }, depthStencilAttachmentInfo);
 
-        renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
-            descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true)
-        });
-        const auto& font1offsetData = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst });
-        renderer.Draw(font1offsetData.vertexCount, 1, font1offsetData.vertexOffset, 0);
-        const auto& font1offsetData2 = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond });
-        renderer.Draw(font1offsetData2.vertexCount, 1, font1offsetData2.vertexOffset, 0);
-        
-        renderer.BindDescriptorSets(PipelineLayout_SID, 0, {
-            descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true)
-        });
-        const auto& font2offsetData = textRenderData.clustersRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond });
-        renderer.Draw(font2offsetData.vertexCount, 1, font2offsetData.vertexOffset, 0);
-
+        if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }))
+        {
+            renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true) });
+            const auto& clusterRangeData = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst });
+            renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
+        }
+        if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }))
+        {
+            renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true) });
+            const auto& clusterRangeData = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond });
+            renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
+        }
+        if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }))
+        {
+            renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true) });
+            const auto& clusterRangeData = textRenderData.clustersRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond });
+            renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
+        }
 
         renderer.EndRendering();
     }
@@ -567,6 +571,11 @@ namespace Kmpleete
 
         const auto& vertices = _textManager.GetTextRenderData().vertices;
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::TextCharacterVertex));
+
+        if (vertexBufferSize == 0)
+        {
+            return;
+        }
 
         if (create)
         {
