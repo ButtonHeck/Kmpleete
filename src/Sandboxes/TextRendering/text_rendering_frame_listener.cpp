@@ -478,9 +478,10 @@ namespace Kmpleete
         {
             const auto bboxFillColor = IM_COL32(100, 100, 100, 25);
             const auto bboxBorderColor = IM_COL32(100, 100, 100, 50);
-            const auto& boundingBoxes = _textManager.GetTextRenderData().boundingBoxes;
-            for (const auto& [bufferSid, boundingBox] : boundingBoxes)
+            const auto& textsMetrics = _textManager.GetTextRenderData().metrics;
+            for (const auto& [bufferSid, textMetric] : textsMetrics)
             {
+                const auto& boundingBox = textMetric.boundingBox;
                 const auto rectTopLeft = ImVec2{ imguiViewportPos.x + boundingBox.position.x, imguiViewportPos.y + boundingBox.position.y };
                 const auto rectBottomRight = ImVec2{ imguiViewportPos.x + boundingBox.position.x + boundingBox.size.x, imguiViewportPos.y + boundingBox.position.y + boundingBox.size.y };
                 ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);

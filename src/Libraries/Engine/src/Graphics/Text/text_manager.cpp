@@ -435,8 +435,8 @@ namespace Kmpleete
             _renderData._validity = TextRenderData::Validity::Valid;
             _renderData.clustersRanges.clear();
             _renderData.vertices.clear();
-            _renderData.boundingBoxes.clear();
-            _renderData.boundingBoxes.reserve(_renderData.bufferSids.size());
+            _renderData.metrics.clear();
+            _renderData.metrics.reserve(_renderData.bufferSids.size());
             _renderData.buffersRanges.clear();
             _renderData.buffersRanges.reserve(_renderData.bufferSids.size());
         }
@@ -473,7 +473,7 @@ namespace Kmpleete
                 }
 
                 vertexBufferTempIter->second.push_back({ bufferSid, &bufferEntry.buffer.vertices });
-                _renderData.boundingBoxes[bufferSid] = bufferEntry.buffer.boundingBox;
+                _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
             }
         }}
         //--------------------------------------------------------------------------
@@ -531,7 +531,7 @@ namespace Kmpleete
                     bufferEntry.buffer.vertices.data(),
                     bufferEntry.buffer.vertices.size() * sizeof(TextCharacterVertex)
                 );
-                _renderData.boundingBoxes[bufferSid] = bufferEntry.buffer.boundingBox;
+                _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
             }
         }}
         //--------------------------------------------------------------------------

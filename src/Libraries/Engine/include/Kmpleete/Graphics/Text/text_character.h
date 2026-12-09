@@ -48,11 +48,28 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextCharacterVertex>::value);
 
 
-        //! Font vertices with its corresponding bonding box in window coordinates
+        //! Metrics of a single text buffer
+        struct TextVerticesBufferMetrics
+        {
+            Math::Rect2F boundingBox;
+            UInt32 lineCount = 1;
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<TextVerticesBufferMetrics>::value);
+        static_assert(IsCopyAssignable<TextVerticesBufferMetrics>::value);
+        static_assert(IsTriviallyCopyable<TextVerticesBufferMetrics>::value);
+        static_assert(IsMoveConstructible<TextVerticesBufferMetrics>::value);
+        static_assert(IsMoveAssignable<TextVerticesBufferMetrics>::value);
+        static_assert(IsTriviallyMoveConstructible<TextVerticesBufferMetrics>::value);
+        static_assert(IsTriviallyMoveAssignable<TextVerticesBufferMetrics>::value);
+
+
+        //! Font vertices with its corresponding metrics
         struct TextVerticesBuffer
         {
             Vector<TextCharacterVertex> vertices;
-            Math::Rect2F boundingBox;
+            TextVerticesBufferMetrics metrics;
         };
         //--------------------------------------------------------------------------
 

@@ -192,7 +192,7 @@ namespace Kmpleete
             HashSet<StringID> bufferSids;
             Map<TextBufferClusterParameters, TextRenderBufferRange> clustersRanges;
             Vector<TextCharacterVertex> vertices;
-            HashMap<StringID, Math::Rect2F> boundingBoxes;
+            HashMap<StringID, TextVerticesBufferMetrics> metrics;
             HashMap<StringID, TextRenderBufferRange> buffersRanges;
 
         private:

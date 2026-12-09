@@ -65,7 +65,10 @@ namespace Kmpleete
 
             TextVerticesBuffer textBuffer{
                 Vector<TextCharacterVertex>(),
-                Math::Rect2F{ { x, y - boundingBoxTopOffset }, { 0, alignedScaledHeight } }
+                TextVerticesBufferMetrics{
+                    .boundingBox = Math::Rect2F{ { x, y - boundingBoxTopOffset }, { 0, alignedScaledHeight } },
+                    .lineCount = 1 
+                }
             };
             textBuffer.vertices.reserve(6 * text.size());
 
@@ -229,7 +232,8 @@ namespace Kmpleete
 
             x += (fontChar.advance >> 6) * scale;
 
-            textBuffer.boundingBox.size.x = Math::Max(textBuffer.boundingBox.size.x, x - textBuffer.boundingBox.position.x);
+            auto& boundingBox = textBuffer.metrics.boundingBox;
+            boundingBox.size.x = Math::Max(boundingBox.size.x, x - boundingBox.position.x);
         }
         //--------------------------------------------------------------------------
     }
