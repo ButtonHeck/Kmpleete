@@ -89,7 +89,7 @@ namespace Kmpleete
             Localization::TranslationType translationType;
             Localization::DomainStrSID domainSid;
             Localization::SourceStrSID sourceSid;
-            Optional<int> count;
+            Optional<int> count = NullOptional;
         };
         //--------------------------------------------------------------------------
 
