@@ -9,6 +9,7 @@
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Localization/localization_manager.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
+#include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
 #include "Kmpleete/Graphics/Text/text_buffer.h"
 
@@ -30,6 +31,7 @@ namespace Kmpleete
             void SetScale(float scale);
             void Update(bool forced = false);
             KMP_NODISCARD const TextRenderData& GetTextRenderData() const noexcept;
+            KMP_NODISCARD BufferLayout GetTextBufferLayout(UInt32 baseLocation = 0) const noexcept;
 
             bool AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender = true, bool replace = false);
             bool RemoveBuffer(const StringID& bufferSid);

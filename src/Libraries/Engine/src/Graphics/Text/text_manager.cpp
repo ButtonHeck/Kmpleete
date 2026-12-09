@@ -74,6 +74,15 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
+        BufferLayout TextManager::GetTextBufferLayout(UInt32 baseLocation /*= 0*/) const noexcept
+        {
+            return BufferLayout{ BufferElement(ShaderDataType::Float2, baseLocation),
+                                 BufferElement(ShaderDataType::Float2, baseLocation + 1),
+                                 BufferElement(ShaderDataType::Float4Packed8UNorm, baseLocation + 2)
+            };
+        }
+        //--------------------------------------------------------------------------
+
         bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender /*= true*/, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
             TextBufferParameters storeParameters = parameters;
