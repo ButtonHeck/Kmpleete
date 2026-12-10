@@ -196,14 +196,7 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.pixelSize = pixelSize;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                    ? TextRenderData::Validity::Invalid
-                    : TextRenderData::Validity::BufferInvalid
-                );
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
         }}
         //--------------------------------------------------------------------------
 
@@ -221,14 +214,7 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                    ? TextRenderData::Validity::Invalid
-                    : TextRenderData::Validity::BufferInvalid
-                );
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
         }}
         //--------------------------------------------------------------------------
 
@@ -246,14 +232,7 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.coordinate.anchor = lineAnchor;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                    ? TextRenderData::Validity::Invalid
-                    : TextRenderData::Validity::BufferInvalid
-                );
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
         }}
         //--------------------------------------------------------------------------
 
@@ -271,14 +250,7 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.viewportSid = viewportSid;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                    ? TextRenderData::Validity::Invalid
-                    : TextRenderData::Validity::BufferInvalid
-                );
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
         }}
         //--------------------------------------------------------------------------
 
@@ -296,14 +268,7 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.color = color;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                    ? TextRenderData::Validity::Invalid
-                    : TextRenderData::Validity::BufferInvalid
-                );
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
         }}
         //--------------------------------------------------------------------------
 
@@ -327,11 +292,7 @@ namespace Kmpleete
             }
 
             textLocalizedParameters.count = count;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = TextRenderData::Validity::Invalid;
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid, "render data strictly invalid"_true);
         }}
         //--------------------------------------------------------------------------
 
@@ -355,11 +316,7 @@ namespace Kmpleete
             }
 
             bufferText = text;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = TextRenderData::Validity::Invalid;
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid, "render data strictly invalid"_true);
         }}
         //--------------------------------------------------------------------------
 
@@ -377,14 +334,7 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.constraints.normalizedWidthConstraint = widthConstraint;
-            bufferIter->second.state.upToDate = false;
-            if (_renderData.bufferSids.contains(bufferSid))
-            {
-                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                    ? TextRenderData::Validity::Invalid
-                    : TextRenderData::Validity::BufferInvalid
-                );
-            }
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
         }}
         //--------------------------------------------------------------------------
 
@@ -584,6 +534,26 @@ namespace Kmpleete
                 _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
             }
         }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_MarkTextBufferOutdated(TextBuffer& buffer, const StringID& bufferSid, bool renderDataStrictlyInvalid /*= false*/)
+        {
+            buffer.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                if (renderDataStrictlyInvalid)
+                {
+                    _renderData._validity = TextRenderData::Validity::Invalid;
+                }
+                else
+                {
+                    _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
+                        ? TextRenderData::Validity::Invalid
+                        : TextRenderData::Validity::BufferInvalid
+                    );
+                }
+            }
+        }
         //--------------------------------------------------------------------------
     }
 }

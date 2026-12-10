@@ -59,6 +59,7 @@ namespace Kmpleete
             void _PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced);
             void _FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices);
             void _UpdateIndividualBuffers();
+            void _MarkTextBufferOutdated(TextBuffer& buffer, const StringID& bufferSid, bool renderDataStrictlyInvalid = false);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
