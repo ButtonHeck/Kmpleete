@@ -307,12 +307,11 @@ namespace Kmpleete
         const auto imguiScale = ImGui::GetMainViewport()->DpiScale;
         const auto imguiViewportPos = ImGui::GetMainViewport()->WorkPos;
         const auto imguiViewportSize = ImGui::GetMainViewport()->WorkSize;
-        const auto imguiSettingsWindowWidth = 300 * imguiScale;
-        const auto imguiSettingsWindowHeight = 500 * imguiScale;
+        const auto imguiSettingsWindowWidth = 400 * imguiScale;
         const auto imguiWindowPos = ImVec2{ imguiViewportPos.x + imguiViewportSize.x - 16 - imguiSettingsWindowWidth, imguiViewportPos.y + 16 };
         ImGui::SetNextWindowPos(imguiWindowPos, ImGuiCond_Always);
         ImGui::Begin("TextRendering controls", nullptr, controlsWindowFlags);
-        ImGui::SetWindowSize(ImVec2(imguiSettingsWindowWidth, imguiSettingsWindowHeight));
+        ImGui::SetWindowSize(ImVec2(imguiSettingsWindowWidth, imguiViewportSize.y - 32));
 
         if (ImGui::Button("En"))
         {
@@ -327,10 +326,12 @@ namespace Kmpleete
         static auto drawBBoxes = true;
         ImGui::SameLine();
         ImGui::Checkbox("Draw bounding boxes", &drawBBoxes);
+        ImGui::Separator();
         
         static auto text1 = true;
         static int text1size = 36;
         static Math::Point2F text1coord = { -0.8f, 0.0f };
+        static float text1widthConstraint = 0.5f;
         static auto text2 = true;
         static auto text3 = true;
         static auto text4 = true;
@@ -357,6 +358,32 @@ namespace Kmpleete
                 _textManager.SetBufferPixelSize("text1"_sid, float(text1size));
             }
         }
+        if (ImGui::SliderFloat("Coord X##text1", &text1coord.x, -1.0f, 1.0f, "%.1f"))
+        {
+            _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+        }
+        if (ImGui::SliderFloat("Coord Y##text1", &text1coord.y, -1.0f, 1.0f, "%.1f"))
+        {
+            _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
+        }
+        const ImGuiColorEditFlags colorEdiFlags =
+            ImGuiColorEditFlags_NoSmallPreview |
+            ImGuiColorEditFlags_NoTooltip |
+            ImGuiColorEditFlags_NoLabel |
+            ImGuiColorEditFlags_NoSidePreview |
+            ImGuiColorEditFlags_NoInputs |
+            ImGuiColorEditFlags_NoAlpha |
+            ImGuiColorEditFlags_PickerHueBar;
+        if (ImGui::ColorPicker4("Color##text1", (float*)&text1color, colorEdiFlags))
+        {
+            const auto newColor = Graphics::Colors::FloatsToColor_8I(text1color.x, text1color.y, text1color.z);
+            _textManager.SetBufferColor("text1"_sid, newColor);
+        }
+        if (ImGui::SliderFloat("Width constraint##text1", &text1widthConstraint, 0.0f, 1.0f, "%.2f"))
+        {
+            _textManager.SetBufferWidthConstraint("text1"_sid, text1widthConstraint);
+        }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 2", &text2))
         {
             _textManager.SetBufferRender("text2"_sid, text2);
@@ -426,28 +453,6 @@ namespace Kmpleete
         if (ImGui::Button("Change text"))
         {
             _textManager.SetBufferText("text7"_sid, "Text updated successfully!");
-        }
-
-        if (ImGui::SliderFloat("T1_coordX", &text1coord.x, -1.0f, 1.0f, "%.1f"))
-        {
-            _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
-        }
-        if (ImGui::SliderFloat("T1_coordY", &text1coord.y, -1.0f, 1.0f, "%.1f"))
-        {
-            _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
-        }
-        const ImGuiColorEditFlags colorEdiFlags =
-            ImGuiColorEditFlags_NoSmallPreview |
-            ImGuiColorEditFlags_NoTooltip |
-            ImGuiColorEditFlags_NoLabel |
-            ImGuiColorEditFlags_NoSidePreview |
-            ImGuiColorEditFlags_NoInputs |
-            ImGuiColorEditFlags_NoAlpha |
-            ImGuiColorEditFlags_PickerHueBar;
-        if (ImGui::ColorPicker4("Text1 color", (float*)&text1color, colorEdiFlags))
-        {
-             const auto newColor = Graphics::Colors::FloatsToColor_8I(text1color.x, text1color.y, text1color.z);
-            _textManager.SetBufferColor("text1"_sid, newColor);
         }
         if (ImGui::Checkbox("Text 8", &text8))
         {

@@ -45,6 +45,7 @@ namespace Kmpleete
             void SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color);
             void SetBufferLocalizedTextCount(const StringID& bufferSid, int count);
             void SetBufferText(const StringID& bufferSid, const String& text);
+            void SetBufferWidthConstraint(const StringID& bufferSid, float widthConstraint);
 
         private:
             using TextCharacterVerticesBufferPtr = Vector<TextCharacterVertex>*;
