@@ -232,6 +232,31 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetBufferViewportCoordinateLineAnchor(const StringID& bufferSid, const CoordinateLineAnchor& lineAnchor) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.coordinate.anchor == lineAnchor)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.coordinate.anchor = lineAnchor;
+            bufferIter->second.state.upToDate = false;
+            if (_renderData.bufferSids.contains(bufferSid))
+            {
+                _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
+                    ? TextRenderData::Validity::Invalid
+                    : TextRenderData::Validity::BufferInvalid
+                );
+            }
+        }}
+        //--------------------------------------------------------------------------
+
         void TextManager::SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);

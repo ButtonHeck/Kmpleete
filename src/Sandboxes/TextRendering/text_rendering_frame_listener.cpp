@@ -369,6 +369,22 @@ namespace Kmpleete
         {
             _textManager.SetBufferViewportCoordinate("text1"_sid, { text1coord, Math::ViewportCoordinate::Mode::NDC });
         }
+        ImGui::Text("Anchor line");
+        ImGui::SameLine();
+        if (ImGui::Button("Ascend##text1"))
+        {
+            _textManager.SetBufferViewportCoordinateLineAnchor("text1"_sid, Graphics::CoordinateLineAnchor::AscendLine);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Base##text1"))
+        {
+            _textManager.SetBufferViewportCoordinateLineAnchor("text1"_sid, Graphics::CoordinateLineAnchor::BaseLine);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Descend##text1"))
+        {
+            _textManager.SetBufferViewportCoordinateLineAnchor("text1"_sid, Graphics::CoordinateLineAnchor::DescendLine);
+        }
         const ImGuiColorEditFlags colorEdiFlags =
             ImGuiColorEditFlags_NoSmallPreview |
             ImGuiColorEditFlags_NoTooltip |
