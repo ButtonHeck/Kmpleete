@@ -324,8 +324,11 @@ namespace Kmpleete
         }
 
         static auto drawBBoxes = true;
+        static auto drawGrid = true;
         ImGui::SameLine();
-        ImGui::Checkbox("Draw bounding boxes", &drawBBoxes);
+        ImGui::Checkbox("Bounding boxes", &drawBBoxes);
+        ImGui::SameLine();
+        ImGui::Checkbox("Grid", &drawGrid);
         ImGui::Separator();
         
         static auto text1 = true;
@@ -491,6 +494,30 @@ namespace Kmpleete
                 const auto rectBottomRight = ImVec2{ imguiViewportPos.x + boundingBox.position.x + boundingBox.size.x, imguiViewportPos.y + boundingBox.position.y + boundingBox.size.y };
                 ImGui::GetForegroundDrawList()->AddRectFilled(rectTopLeft, rectBottomRight, bboxFillColor);
                 ImGui::GetForegroundDrawList()->AddRect(rectTopLeft, rectBottomRight, bboxBorderColor);
+            }
+        }
+        if (drawGrid)
+        {
+            const auto gridStep = 20;
+            const auto gridColor = IM_COL32(0, 0, 0, 25);
+            const auto gridColorCenter = IM_COL32(0, 0, 0, 50);
+            const auto columnSize = imguiViewportSize.x / gridStep;
+            const auto rowSize = imguiViewportSize.y / gridStep;
+            for (auto i = 1; i < gridStep; i++)
+            {
+                ImGui::GetForegroundDrawList()->AddLine(
+                    { imguiViewportPos.x + i * columnSize, imguiViewportPos.y },
+                    { imguiViewportPos.x + i * columnSize, imguiViewportPos.y + imguiViewportSize.y }, 
+                    i == (gridStep / 2) ? gridColorCenter : gridColor,
+                    i == (gridStep / 2) ? 2.0f : 1.0f
+                );
+
+                ImGui::GetForegroundDrawList()->AddLine(
+                    { imguiViewportPos.x, imguiViewportPos.y + i * rowSize },
+                    { imguiViewportPos.x + imguiViewportSize.x, imguiViewportPos.y + i * rowSize },
+                    i == (gridStep / 2) ? gridColorCenter : gridColor,
+                    i == (gridStep / 2) ? 2.0f : 1.0f
+                );
             }
         }
 
