@@ -600,7 +600,7 @@ namespace Kmpleete
         _textManager.AddBuffer("text1"_sid, 
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid },
-              32.0f, {{ -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByChar } }
+              32.0f, {{ -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByWord } }
         );
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 

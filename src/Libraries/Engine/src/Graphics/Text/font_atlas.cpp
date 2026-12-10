@@ -1,6 +1,5 @@
 #include "Kmpleete/Graphics/Text/font_atlas.h"
 #include "Kmpleete/Graphics/Text/text_buffer.h"
-#include "Kmpleete/Graphics/Text/text_buffer_constraints.h"
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Core/assertion.h"
 #include "Kmpleete/Math/math.h"
@@ -49,12 +48,16 @@ namespace Kmpleete
             float x = absoluteCoordinate.GetCoordinate().x;
             float y = absoluteCoordinate.GetCoordinate().y;
 
+            TextBufferConstraints fixedConstraints = constraints;
+            if ((fixedConstraints.textWrapping != TextWrapping::ByChar) && (text.find(' ') == WString::npos))
+            {
+                fixedConstraints.textWrapping = TextWrapping::ByChar;
+            }
+
             const auto context = GeneratorContext(
                 pixelSize / float(_parameters.sizeMetrics.xPixelsPerEM) * scale,
                 float(_parameters.sizeMetrics.alignedHeight),
-                viewportSize,
-                x,
-                constraints.normalizedWidthConstraint * viewportSize.x
+                viewportSize, fixedConstraints, x
             );
 
             if (coordinate.anchor == CoordinateLineAnchor::AscendLine)
@@ -219,13 +222,16 @@ namespace Kmpleete
             const float h = fontChar.size.y * context.overallScale;
 
             float xpos = x + fontChar.bearing.x * context.overallScale;
-            if (context.viewportWidthConstraint > 0.0f && (xpos + w) >= context.viewportBeginX + context.viewportWidthConstraint)
+            if (context.viewportWidthConstraint > 0.0f)
             {
-                x = context.viewportBeginX;
-                y += context.alignedScaledLineHeight;
-                textBuffer.metrics.lineCount++;
-                textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
-                xpos = x + fontChar.bearing.x * context.overallScale;
+                if ((context.constraints.textWrapping == TextWrapping::ByChar) && ((xpos + w) >= context.viewportBeginX + context.viewportWidthConstraint))
+                {
+                    x = context.viewportBeginX;
+                    y += context.alignedScaledLineHeight;
+                    textBuffer.metrics.lineCount++;
+                    textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
+                    xpos = x + fontChar.bearing.x * context.overallScale;
+                }
             }
 
             float ypos = y + (fontChar.size.y - fontChar.bearing.y) * context.overallScale;

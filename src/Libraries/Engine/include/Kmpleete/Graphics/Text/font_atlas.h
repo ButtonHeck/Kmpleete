@@ -5,6 +5,7 @@
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Graphics/Text/font_parameters.h"
 #include "Kmpleete/Graphics/Text/text_character.h"
+#include "Kmpleete/Graphics/Text/text_buffer_constraints.h"
 #include "Kmpleete/Graphics/image.h"
 #include "Kmpleete/Graphics/colors.h"
 #include "Kmpleete/Localization/localization_base.h"
@@ -21,7 +22,6 @@ namespace Kmpleete
     namespace Graphics
     {
         struct TextBufferCoordinate;
-        struct TextBufferConstraints;
 
 
         //! Font atlas containing an atlas image and a map of FontCharacters for a single locale. 
@@ -60,16 +60,18 @@ namespace Kmpleete
                 const float alignedScaledLineHeight;
                 const Math::Size2F& viewportSize;
                 const Math::Point2F viewportCoordinateMin;
+                const TextBufferConstraints& constraints;
                 const float viewportBeginX;
                 const float viewportWidthConstraint;
 
-                GeneratorContext(float overallScale, float alignedLineHeight, const Math::Size2F& viewportSize, float viewportBeginX, float viewportWidthConstraint)
+                GeneratorContext(float overallScale, float alignedLineHeight, const Math::Size2F& viewportSize, const TextBufferConstraints& constraints, float viewportBeginX)
                     : overallScale(overallScale)
                     , alignedScaledLineHeight(alignedLineHeight * overallScale)
                     , viewportSize(viewportSize)
                     , viewportCoordinateMin({ 0.0f, 0.0f })
+                    , constraints(constraints)
                     , viewportBeginX(viewportBeginX)
-                    , viewportWidthConstraint(viewportWidthConstraint)
+                    , viewportWidthConstraint(constraints.normalizedWidthConstraint * viewportSize.x)
                 {}
             };
 
