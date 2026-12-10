@@ -120,6 +120,8 @@ namespace Kmpleete
         outputFileStream
             << R"rjs({"otherData":{"profileCount":")rjs"
             << _currentSession->profilesCount
+            << R"rjs(","profileLevel":")rjs"
+            << _level
             << R"rjs("},"traceEvents":[{})rjs";
     }
     //--------------------------------------------------------------------------
