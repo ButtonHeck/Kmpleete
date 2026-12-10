@@ -245,7 +245,7 @@ namespace Kmpleete
 
             x += (fontChar.advance >> 6) * context.overallScale;
             auto& boundingBox = textBuffer.metrics.boundingBox;
-            boundingBox.size.x = Math::Max(boundingBox.size.x, x - boundingBox.position.x);
+            boundingBox.size.x = Math::Max(boundingBox.size.x, xpos + w - boundingBox.position.x);
         }
         //--------------------------------------------------------------------------
     }
