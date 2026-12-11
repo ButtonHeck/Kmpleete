@@ -79,10 +79,10 @@ namespace Kmpleete
             void _BuildAtlas(const Localization::CodepointVector& codepoints);
             void _BuildAtlasData(const Localization::CodepointVector& codepoints, Vector<RenderedGlyph>& renderedGlyphs, BinaryBuffer& glyphPixels);
             void _BuildAtlasCharactersAndImage(const Localization::CodepointVector& codepoints, const Vector<RenderedGlyph>& renderedGlyphs, const BinaryBuffer& glyphPixels);
+
             KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
             KMP_NODISCARD bool _RenderGlyph();
-
-            void _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const;
+            KMP_NODISCARD bool _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const;
 
         private:
             FT_FaceRec_* _freetypeFace;

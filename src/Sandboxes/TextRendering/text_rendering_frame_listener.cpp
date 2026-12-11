@@ -335,6 +335,7 @@ namespace Kmpleete
         static int text1size = 36;
         static Math::Point2F text1coord = { -0.8f, 0.0f };
         static float text1widthConstraint = 0.5f;
+        static int text1maxLines = 3;
         static auto text2 = true;
         static auto text3 = true;
         static auto text4 = true;
@@ -401,6 +402,10 @@ namespace Kmpleete
         if (ImGui::SliderFloat("Width constraint##text1", &text1widthConstraint, 0.0f, 1.0f, "%.2f"))
         {
             _textManager.SetBufferWidthConstraint("text1"_sid, text1widthConstraint);
+        }
+        if (ImGui::SliderInt("Max lines constraint##text1", &text1maxLines, 0, 5))
+        {
+            _textManager.SetBufferMaxLinesConstraint("text1"_sid, text1maxLines);
         }
         ImGui::Separator();
         if (ImGui::Checkbox("Text 2", &text2))
@@ -648,7 +653,7 @@ namespace Kmpleete
         _textManager.AddBuffer("text1"_sid, 
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid },
-              32.0f, {{ -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByWord } }
+              32.0f, {{ -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByWord, 3 } }
         );
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 

@@ -81,7 +81,10 @@ namespace Kmpleete
 
             for (const auto& c : text)
             {
-                _GenerateTextVertex(c, x, y, textBuffer, color, context);
+                if (not _GenerateTextVertex(c, x, y, textBuffer, color, context))
+                {
+                    break;
+                }
             }
 
             return textBuffer;
@@ -209,12 +212,12 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const
+        bool FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const
         {
             const auto fontCharIter = _textCharacters.find(c);
             if (fontCharIter == _textCharacters.cend())
             {
-                return;
+                return true;
             }
 
             const auto& fontChar = fontCharIter->second;
@@ -232,6 +235,12 @@ namespace Kmpleete
                     textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
                     xpos = x + fontChar.bearing.x * context.overallScale;
                 }
+            }
+            if (context.constraints.maxLineCount > 0 && textBuffer.metrics.lineCount > context.constraints.maxLineCount)
+            {
+                textBuffer.metrics.lineCount = context.constraints.maxLineCount;
+                textBuffer.metrics.boundingBox.size.y -= context.alignedScaledLineHeight;
+                return false;
             }
 
             float ypos = y + (fontChar.size.y - fontChar.bearing.y) * context.overallScale;
@@ -252,6 +261,8 @@ namespace Kmpleete
             x += (fontChar.advance >> 6) * context.overallScale;
             auto& boundingBox = textBuffer.metrics.boundingBox;
             boundingBox.size.x = Math::Max(boundingBox.size.x, xpos + w - boundingBox.position.x);
+
+            return true;
         }
         //--------------------------------------------------------------------------
     }

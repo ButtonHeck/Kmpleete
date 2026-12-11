@@ -18,6 +18,7 @@ namespace Kmpleete
         {
             float normalizedWidthConstraint;
             TextWrapping textWrapping = TextWrapping::ByChar; //TODO: make ByWord default
+            UInt32 maxLineCount = 0;
         };
         //--------------------------------------------------------------------------
 
@@ -29,6 +30,10 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveConstructible<TextBufferConstraints>::value);
         static_assert(IsTriviallyMoveAssignable<TextBufferConstraints>::value);
 
-        static constexpr auto NoConstraints = TextBufferConstraints{ 0.0f, TextWrapping::ByChar };
+        static constexpr auto NoConstraints = TextBufferConstraints{ 
+            .normalizedWidthConstraint = 0.0f, 
+            .textWrapping = TextWrapping::ByChar,
+            .maxLineCount = 0
+        };
     }
 }

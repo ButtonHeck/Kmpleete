@@ -47,6 +47,7 @@ namespace Kmpleete
             void SetBufferLocalizedTextCount(const StringID& bufferSid, int count);
             void SetBufferText(const StringID& bufferSid, const String& text);
             void SetBufferWidthConstraint(const StringID& bufferSid, float widthConstraint);
+            void SetBufferMaxLinesConstraint(const StringID& bufferSid, UInt32 maxLines);
 
         private:
             using TextCharacterVerticesBufferPtr = Vector<TextCharacterVertex>*;

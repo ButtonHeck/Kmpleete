@@ -196,7 +196,8 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.pixelSize = pixelSize;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
+            const auto renderDataMarkStrictlyInvalid = bufferIter->second.parameters.constraints.maxLineCount > 0;
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -335,6 +336,24 @@ namespace Kmpleete
 
             bufferIter->second.parameters.constraints.normalizedWidthConstraint = widthConstraint;
             _MarkTextBufferOutdated(bufferIter->second, bufferSid);
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetBufferMaxLinesConstraint(const StringID& bufferSid, UInt32 maxLines) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.constraints.maxLineCount == maxLines)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.constraints.maxLineCount = maxLines;
+            _MarkTextBufferOutdated(bufferIter->second, bufferSid, "render data strictly invalid"_true);
         }}
         //--------------------------------------------------------------------------
 
