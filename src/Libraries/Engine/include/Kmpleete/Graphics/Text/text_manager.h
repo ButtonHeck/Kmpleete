@@ -61,6 +61,7 @@ namespace Kmpleete
             void _FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices);
             void _UpdateIndividualBuffers();
             void _UpdateRenderDataValidity(const StringID& bufferSid, bool renderDataStrictlyInvalid = false);
+            KMP_NODISCARD bool _PreUpdateBuffer(TextBuffer& buffer, const StringID& bufferSid);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;

@@ -184,8 +184,8 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
+
             bufferIter->second.state.upToDate = false;
             _UpdateRenderDataValidity(bufferSid);
         }}
@@ -203,8 +203,8 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.coordinate.anchor = lineAnchor;
+
             bufferIter->second.state.upToDate = false;
             _UpdateRenderDataValidity(bufferSid);
         }}
@@ -222,8 +222,8 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.viewportSid = viewportSid;
+
             bufferIter->second.state.upToDate = false;
             _UpdateRenderDataValidity(bufferSid);
         }}
@@ -241,8 +241,8 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.color = color;
+
             bufferIter->second.state.upToDate = false;
             _UpdateRenderDataValidity(bufferSid);
         }}
@@ -266,12 +266,9 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.pixelSize = pixelSize;
-            bufferIter->second.renderDataSynced = false;
-            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
-            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
-            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+
+            const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
             _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
@@ -294,12 +291,9 @@ namespace Kmpleete
             {
                 return;
             }
-
             textLocalizedParameters.count = count;
-            bufferIter->second.renderDataSynced = false;
-            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
-            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
-            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+
+            const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
             _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
@@ -322,12 +316,9 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferText = text;
-            bufferIter->second.renderDataSynced = false;
-            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
-            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
-            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+
+            const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
             _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
@@ -344,12 +335,9 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.constraints.normalizedWidthConstraint = widthConstraint;
-            bufferIter->second.renderDataSynced = false;
-            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
-            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
-            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+
+            const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
             _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
@@ -366,12 +354,9 @@ namespace Kmpleete
             {
                 return;
             }
-
             bufferIter->second.parameters.constraints.maxLineCount = maxLines;
-            bufferIter->second.renderDataSynced = false;
-            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
-            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
-            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+
+            const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
             _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
@@ -598,6 +583,15 @@ namespace Kmpleete
                     );
                 }
             }
+        }
+        //--------------------------------------------------------------------------
+
+        bool TextManager::_PreUpdateBuffer(TextBuffer& buffer, const StringID& bufferSid)
+        {
+            buffer.renderDataSynced = false;
+            const auto oldVerticesCount = buffer.buffer.vertices.size();
+            const auto newVerticesCount = AddBuffer(bufferSid, buffer.parameters, NullOptional, "replace"_true);
+            return oldVerticesCount != newVerticesCount;
         }
         //--------------------------------------------------------------------------
     }
