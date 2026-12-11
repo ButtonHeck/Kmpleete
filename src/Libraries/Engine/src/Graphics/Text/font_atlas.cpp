@@ -14,6 +14,9 @@ namespace Kmpleete
 {
     namespace Graphics
     {
+        static constexpr wchar_t Whitespace = ' ';
+
+
         FontAtlas::FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints)
             : KMP_PROFILE_CONSTRUCTOR_START_BASE_CLASS()
               _freetypeFace(freetypeFace)
@@ -49,7 +52,7 @@ namespace Kmpleete
             float y = absoluteCoordinate.GetCoordinate().y;
 
             TextBufferConstraints fixedConstraints = constraints;
-            if ((fixedConstraints.textWrapping != TextWrapping::ByChar) && (text.find(' ') == WString::npos))
+            if ((fixedConstraints.textWrapping != TextWrapping::ByChar) && (text.find(Whitespace) == WString::npos))
             {
                 fixedConstraints.textWrapping = TextWrapping::ByChar;
             }
@@ -79,9 +82,12 @@ namespace Kmpleete
             };
             textBuffer.vertices.reserve(6 * text.size());
 
-            for (const auto& c : text)
+            SizeT wordBeginIndex = 0;
+            bool previousCharIsWhitespace = false;
+            for (SizeT charIndex = 0; charIndex < text.size();)
             {
-                if (not _GenerateTextVertex(c, x, y, textBuffer, color, context))
+                const auto& c = text[charIndex];
+                if (not _GenerateTextVertex(c, x, y, textBuffer, color, context, charIndex, wordBeginIndex, previousCharIsWhitespace))
                 {
                     break;
                 }
@@ -212,12 +218,19 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        bool FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const
+        bool FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context, 
+                                            SizeT& charIndex, SizeT& wordBeginIndex, bool& previousCharIsWhitespace) const
         {
             const auto fontCharIter = _textCharacters.find(c);
             if (fontCharIter == _textCharacters.cend())
             {
+                ++charIndex;
                 return true;
+            }
+
+            if (previousCharIsWhitespace && c != Whitespace)
+            {
+                wordBeginIndex = charIndex;
             }
 
             const auto& fontChar = fontCharIter->second;
@@ -225,15 +238,26 @@ namespace Kmpleete
             const float h = fontChar.size.y * context.overallScale;
 
             float xpos = x + fontChar.bearing.x * context.overallScale;
-            if (context.viewportWidthConstraint > 0.0f)
+            if ((context.viewportWidthConstraint > 0.0f) && ((xpos + w) >= context.viewportBeginX + context.viewportWidthConstraint))
             {
-                if ((context.constraints.textWrapping == TextWrapping::ByChar) && ((xpos + w) >= context.viewportBeginX + context.viewportWidthConstraint))
+                if (context.constraints.textWrapping == TextWrapping::ByChar)
                 {
                     x = context.viewportBeginX;
                     y += context.alignedScaledLineHeight;
                     textBuffer.metrics.lineCount++;
                     textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
                     xpos = x + fontChar.bearing.x * context.overallScale;
+                }
+                else if (context.constraints.textWrapping == TextWrapping::ByWord)
+                {
+                    x = context.viewportBeginX;
+                    y += context.alignedScaledLineHeight;
+                    textBuffer.metrics.lineCount++;
+                    textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
+                    const auto truncateCount = (charIndex - wordBeginIndex) * 6;
+                    textBuffer.vertices.resize(textBuffer.vertices.size() - truncateCount);
+                    charIndex = wordBeginIndex;
+                    return true;
                 }
             }
             if (context.constraints.maxLineCount > 0 && textBuffer.metrics.lineCount > context.constraints.maxLineCount)
@@ -262,6 +286,8 @@ namespace Kmpleete
             auto& boundingBox = textBuffer.metrics.boundingBox;
             boundingBox.size.x = Math::Max(boundingBox.size.x, xpos + w - boundingBox.position.x);
 
+            previousCharIsWhitespace = (c == Whitespace);
+            ++charIndex;
             return true;
         }
         //--------------------------------------------------------------------------

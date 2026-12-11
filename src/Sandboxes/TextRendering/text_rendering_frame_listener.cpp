@@ -349,6 +349,8 @@ namespace Kmpleete
         static int text8size = 48;
         static auto text9 = true;
         static int text9size = 36;
+        static auto text10 = true;
+        static int text10size = 36;
 
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -500,6 +502,18 @@ namespace Kmpleete
             if (ImGui::SliderInt("Size##text9", &text9size, 1, 72))
             {
                 _textManager.SetBufferPixelSize("text9"_sid, float(text9size));
+            }
+        }
+        if (ImGui::Checkbox("Text 10", &text1))
+        {
+            _textManager.SetBufferRender("text10"_sid, text1);
+        }
+        ImGui::SameLine();
+        {
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
+            if (ImGui::SliderInt("Size##text10", &text10size, 1, 72))
+            {
+                _textManager.SetBufferPixelSize("text10"_sid, float(text10size));
             }
         }
 
@@ -694,6 +708,11 @@ namespace Kmpleete
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Descend line anchor text gg",
               36.0f, {{ -1.0f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
+        );
+        _textManager.AddBuffer("text10"_sid,
+            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+              "Text that should be separated by words, if not - please fix appropriately!",
+              36.0f, {{ -0.4f, 0.3f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.4f, Graphics::TextWrapping::ByWord, 3 } }
         );
 
         _textManager.Update("forced"_true);

@@ -82,7 +82,8 @@ namespace Kmpleete
 
             KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
             KMP_NODISCARD bool _RenderGlyph();
-            KMP_NODISCARD bool _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context) const;
+            KMP_NODISCARD bool _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context, 
+                                                   SizeT& charIndex, SizeT& wordBeginIndex, bool& previousCharIsWhitespace) const;
 
         private:
             FT_FaceRec_* _freetypeFace;
