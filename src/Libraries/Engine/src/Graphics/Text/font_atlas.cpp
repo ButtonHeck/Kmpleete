@@ -15,6 +15,7 @@ namespace Kmpleete
     namespace Graphics
     {
         static constexpr wchar_t Whitespace = ' ';
+        static constexpr auto VerticesPerChar = 6;
 
 
         FontAtlas::FontAtlas(FT_FaceRec_* freetypeFace, const FontParameters& parameters, const Localization::CodepointVector& codepoints)
@@ -57,37 +58,36 @@ namespace Kmpleete
                 fixedConstraints.textWrapping = TextWrapping::ByChar;
             }
 
-            const auto context = GeneratorContext(
+            const auto staticContext = GeneratorStaticContext(
                 pixelSize / float(_parameters.sizeMetrics.xPixelsPerEM) * scale,
                 float(_parameters.sizeMetrics.alignedHeight),
-                viewportSize, fixedConstraints, x
+                viewportSize, fixedConstraints, x, color
             );
 
             if (coordinate.anchor == CoordinateLineAnchor::AscendLine)
             {
-                y += float(_parameters.sizeMetrics.boundingBoxMaxY) * context.overallScale;
+                y += float(_parameters.sizeMetrics.boundingBoxMaxY) * staticContext.overallScale;
             }
             else if (coordinate.anchor == CoordinateLineAnchor::DescendLine)
             {
-                y += float(_parameters.sizeMetrics.boundingBoxMinY) * context.overallScale;
+                y += float(_parameters.sizeMetrics.boundingBoxMinY) * staticContext.overallScale;
             }
 
-            const auto boundingBoxTopOffset = context.overallScale * float(_parameters.sizeMetrics.boundingBoxMaxY);
+            const auto boundingBoxTopOffset = staticContext.overallScale * float(_parameters.sizeMetrics.boundingBoxMaxY);
             TextVerticesBuffer textBuffer{
                 Vector<TextCharacterVertex>(),
                 TextVerticesBufferMetrics{
-                    .boundingBox = Math::Rect2F{ { x, y - boundingBoxTopOffset }, { 0, context.alignedScaledLineHeight } },
+                    .boundingBox = Math::Rect2F{ { x, y - boundingBoxTopOffset }, { 0, staticContext.alignedScaledLineHeight } },
                     .lineCount = 1 
                 }
             };
-            textBuffer.vertices.reserve(6 * text.size());
+            textBuffer.vertices.reserve(VerticesPerChar * text.size());
 
-            SizeT wordBeginIndex = 0;
-            bool previousCharIsWhitespace = false;
-            for (SizeT charIndex = 0; charIndex < text.size();)
+            auto dynamicContext = GeneratorDynamicContext(x, y, textBuffer);
+            for (dynamicContext.currentCharIndex; dynamicContext.currentCharIndex < text.size();)
             {
-                const auto& c = text[charIndex];
-                if (not _GenerateTextVertex(c, x, y, textBuffer, color, context, charIndex, wordBeginIndex, previousCharIsWhitespace))
+                const auto& c = text[dynamicContext.currentCharIndex];
+                if (not _GenerateTextVertex(c, staticContext, dynamicContext))
                 {
                     break;
                 }
@@ -218,76 +218,75 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        bool FontAtlas::_GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context, 
-                                            SizeT& charIndex, SizeT& wordBeginIndex, bool& previousCharIsWhitespace) const
+        bool FontAtlas::_GenerateTextVertex(const wchar_t& c, const GeneratorStaticContext& staticContext, GeneratorDynamicContext& dynamicContext) const
         {
             const auto fontCharIter = _textCharacters.find(c);
             if (fontCharIter == _textCharacters.cend())
             {
-                ++charIndex;
+                ++dynamicContext.currentCharIndex;
                 return true;
             }
 
-            if (previousCharIsWhitespace && c != Whitespace)
+            if (dynamicContext.previousCharIsWhitespace && c != Whitespace)
             {
-                wordBeginIndex = charIndex;
+                dynamicContext.wordBeginIndex = dynamicContext.currentCharIndex;
             }
 
             const auto& fontChar = fontCharIter->second;
-            const float w = fontChar.size.x * context.overallScale; 
-            const float h = fontChar.size.y * context.overallScale;
+            const float w = fontChar.size.x * staticContext.overallScale;
+            const float h = fontChar.size.y * staticContext.overallScale;
 
-            float xpos = x + fontChar.bearing.x * context.overallScale;
-            if ((context.viewportWidthConstraint > 0.0f) && ((xpos + w) >= context.viewportBeginX + context.viewportWidthConstraint))
+            float xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
+            if ((staticContext.viewportWidthConstraint > 0.0f) && ((xpos + w) >= staticContext.viewportBeginX + staticContext.viewportWidthConstraint))
             {
-                if (context.constraints.textWrapping == TextWrapping::ByChar)
+                if (staticContext.constraints.textWrapping == TextWrapping::ByChar)
                 {
-                    x = context.viewportBeginX;
-                    y += context.alignedScaledLineHeight;
-                    textBuffer.metrics.lineCount++;
-                    textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
-                    xpos = x + fontChar.bearing.x * context.overallScale;
+                    dynamicContext.x = staticContext.viewportBeginX;
+                    dynamicContext.y += staticContext.alignedScaledLineHeight;
+                    dynamicContext.textBuffer.metrics.lineCount++;
+                    dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
+                    xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
                 }
-                else if (context.constraints.textWrapping == TextWrapping::ByWord)
+                else if (staticContext.constraints.textWrapping == TextWrapping::ByWord)
                 {
-                    x = context.viewportBeginX;
-                    y += context.alignedScaledLineHeight;
-                    textBuffer.metrics.lineCount++;
-                    textBuffer.metrics.boundingBox.size.y += context.alignedScaledLineHeight;
-                    const auto truncateCount = (charIndex - wordBeginIndex) * 6;
-                    textBuffer.vertices.resize(textBuffer.vertices.size() - truncateCount);
-                    charIndex = wordBeginIndex;
+                    dynamicContext.x = staticContext.viewportBeginX;
+                    dynamicContext.y += staticContext.alignedScaledLineHeight;
+                    dynamicContext.textBuffer.metrics.lineCount++;
+                    dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
+                    const auto truncateCount = (dynamicContext.currentCharIndex - dynamicContext.wordBeginIndex) * VerticesPerChar;
+                    dynamicContext.textBuffer.vertices.resize(dynamicContext.textBuffer.vertices.size() - truncateCount);
+                    dynamicContext.currentCharIndex = dynamicContext.wordBeginIndex;
                     return true;
                 }
             }
-            if (context.constraints.maxLineCount > 0 && textBuffer.metrics.lineCount > context.constraints.maxLineCount)
+            if (staticContext.constraints.maxLineCount > 0 && dynamicContext.textBuffer.metrics.lineCount > staticContext.constraints.maxLineCount)
             {
-                textBuffer.metrics.lineCount = context.constraints.maxLineCount;
-                textBuffer.metrics.boundingBox.size.y -= context.alignedScaledLineHeight;
+                dynamicContext.textBuffer.metrics.lineCount = staticContext.constraints.maxLineCount;
+                dynamicContext.textBuffer.metrics.boundingBox.size.y -= staticContext.alignedScaledLineHeight;
                 return false;
             }
 
-            float ypos = y + (fontChar.size.y - fontChar.bearing.y) * context.overallScale;
+            const float ypos = dynamicContext.y + (fontChar.size.y - fontChar.bearing.y) * staticContext.overallScale;
 
-            const auto p1 = Math::MappedPoint({ xpos, ypos - h },     context.viewportCoordinateMin, context.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-            const auto p2 = Math::MappedPoint({ xpos, ypos },         context.viewportCoordinateMin, context.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-            const auto p3 = Math::MappedPoint({ xpos + w, ypos },     context.viewportCoordinateMin, context.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-            const auto p4 = Math::MappedPoint({ xpos + w, ypos - h }, context.viewportCoordinateMin, context.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+            const auto p1 = Math::MappedPoint({ xpos, ypos - h },     staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+            const auto p2 = Math::MappedPoint({ xpos, ypos },         staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+            const auto p3 = Math::MappedPoint({ xpos + w, ypos },     staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+            const auto p4 = Math::MappedPoint({ xpos + w, ypos - h }, staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
 
-            textBuffer.vertices.push_back({ p1, fontChar.uvMin, color });
-            textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), color });
-            textBuffer.vertices.push_back({ p3, fontChar.uvMax, color });
+            dynamicContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin, staticContext.color });
+            dynamicContext.textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), staticContext.color });
+            dynamicContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax, staticContext.color });
 
-            textBuffer.vertices.push_back({ p1, fontChar.uvMin, color });
-            textBuffer.vertices.push_back({ p3, fontChar.uvMax, color });
-            textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), color });
+            dynamicContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin, staticContext.color });
+            dynamicContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax, staticContext.color });
+            dynamicContext.textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), staticContext.color });
 
-            x += (fontChar.advance >> 6) * context.overallScale;
-            auto& boundingBox = textBuffer.metrics.boundingBox;
+            dynamicContext.x += (fontChar.advance >> 6) * staticContext.overallScale;
+            auto& boundingBox = dynamicContext.textBuffer.metrics.boundingBox;
             boundingBox.size.x = Math::Max(boundingBox.size.x, xpos + w - boundingBox.position.x);
 
-            previousCharIsWhitespace = (c == Whitespace);
-            ++charIndex;
+            dynamicContext.previousCharIsWhitespace = (c == Whitespace);
+            ++dynamicContext.currentCharIndex;
             return true;
         }
         //--------------------------------------------------------------------------

@@ -53,8 +53,8 @@ namespace Kmpleete
                 UInt32 advance;
             };
 
-            //! data required for text vertices generation process
-            struct GeneratorContext
+            //! Data required for text vertices generation process that is constant for all vertices
+            struct GeneratorStaticContext
             {
                 const float overallScale;
                 const float alignedScaledLineHeight;
@@ -63,8 +63,9 @@ namespace Kmpleete
                 const TextBufferConstraints& constraints;
                 const float viewportBeginX;
                 const float viewportWidthConstraint;
+                const Colors::Color_8I& color;
 
-                GeneratorContext(float overallScale, float alignedLineHeight, const Math::Size2F& viewportSize, const TextBufferConstraints& constraints, float viewportBeginX)
+                GeneratorStaticContext(float overallScale, float alignedLineHeight, const Math::Size2F& viewportSize, const TextBufferConstraints& constraints, float viewportBeginX, const Colors::Color_8I& color)
                     : overallScale(overallScale)
                     , alignedScaledLineHeight(alignedLineHeight * overallScale)
                     , viewportSize(viewportSize)
@@ -72,6 +73,27 @@ namespace Kmpleete
                     , constraints(constraints)
                     , viewportBeginX(viewportBeginX)
                     , viewportWidthConstraint(constraints.normalizedWidthConstraint * viewportSize.x)
+                    , color(color)
+                {}
+            };
+
+            //! Data required for text vertices generation process that is changing each time new character is processed
+            struct GeneratorDynamicContext
+            {
+                float& x;
+                float& y;
+                TextVerticesBuffer& textBuffer;
+                SizeT currentCharIndex;
+                SizeT wordBeginIndex;
+                bool previousCharIsWhitespace;
+
+                GeneratorDynamicContext(float& x, float& y, TextVerticesBuffer& textBuffer)
+                    : x(x)
+                    , y(y)
+                    , textBuffer(textBuffer)
+                    , currentCharIndex(0)
+                    , wordBeginIndex(0)
+                    , previousCharIsWhitespace(false)
                 {}
             };
 
@@ -82,8 +104,7 @@ namespace Kmpleete
 
             KMP_NODISCARD bool _LoadChar(const Localization::Codepoint& codepoint);
             KMP_NODISCARD bool _RenderGlyph();
-            KMP_NODISCARD bool _GenerateTextVertex(const wchar_t& c, float& x, float& y, TextVerticesBuffer& textBuffer, const Colors::Color_8I& color, const GeneratorContext& context, 
-                                                   SizeT& charIndex, SizeT& wordBeginIndex, bool& previousCharIsWhitespace) const;
+            KMP_NODISCARD bool _GenerateTextVertex(const wchar_t& c, const GeneratorStaticContext& staticContext, GeneratorDynamicContext& dynamicContext) const;
 
         private:
             FT_FaceRec_* _freetypeFace;
