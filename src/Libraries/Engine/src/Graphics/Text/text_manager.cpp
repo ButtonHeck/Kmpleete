@@ -83,7 +83,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        bool TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender /*= true*/, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
+        SizeT TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender /*= true*/, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
             TextBufferParameters storeParameters = parameters;
             const auto* fontAsset = &_fontAssetManager.GetAsset(storeParameters.clusterParameters.fontSid);
@@ -101,33 +101,29 @@ namespace Kmpleete
             if (viewportIter == _viewports.cend())
             {
                 KMP_LOG_ERROR("viewport '{}' is not found", storeParameters.viewportSid);
-                return false;
+                return 0ULL;
             }
 
             if (_buffers.contains(bufferSid) && not replace)
             {
                 KMP_LOG_WARN("text buffer '{}' already added", bufferSid);
-                return false;
+                return 0ULL;
             }
 
             const auto& textRaw = _FindText(storeParameters);
             if (textRaw.empty())
             {
                 KMP_LOG_ERROR("failed to find text with given parameters");
-                return false;
+                return 0ULL;
             }
 
-            if (not _TryAddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters))
-            {
-                return false;
-            }
-
-            if (setRender.has_value())
+            const auto verticesBuffered = _TryAddTextBuffer(bufferSid, textRaw, font, viewportIter->second, storeParameters);
+            if (verticesBuffered != 0ULL && setRender.has_value())
             {
                 SetBufferRender(bufferSid, setRender.value());
             }
 
-            return true;
+            return verticesBuffered;
         }}
         //--------------------------------------------------------------------------
 
@@ -176,6 +172,82 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
 
+        void TextManager::SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.coordinate.viewportCoordinate == coordinate)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
+            bufferIter->second.state.upToDate = false;
+            _UpdateRenderDataValidity(bufferSid);
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetBufferViewportCoordinateLineAnchor(const StringID& bufferSid, const CoordinateLineAnchor& lineAnchor) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.coordinate.anchor == lineAnchor)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.coordinate.anchor = lineAnchor;
+            bufferIter->second.state.upToDate = false;
+            _UpdateRenderDataValidity(bufferSid);
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.viewportSid == viewportSid)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.viewportSid = viewportSid;
+            bufferIter->second.state.upToDate = false;
+            _UpdateRenderDataValidity(bufferSid);
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.color == color)
+            {
+                return;
+            }
+
+            bufferIter->second.parameters.color = color;
+            bufferIter->second.state.upToDate = false;
+            _UpdateRenderDataValidity(bufferSid);
+        }}
+        //--------------------------------------------------------------------------
+
         void TextManager::SetBufferPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
@@ -196,80 +268,11 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.pixelSize = pixelSize;
-            const auto renderDataMarkStrictlyInvalid = bufferIter->second.parameters.constraints.maxLineCount > 0;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid, renderDataMarkStrictlyInvalid);
-        }}
-        //--------------------------------------------------------------------------
-
-        void TextManager::SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate) KMP_PROFILING(ProfileLevelMinor)
-        {
-            const auto& bufferIter = _buffers.find(bufferSid);
-            if (bufferIter == _buffers.cend())
-            {
-                return;
-            }
-
-            if (bufferIter->second.parameters.coordinate.viewportCoordinate == coordinate)
-            {
-                return;
-            }
-
-            bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
-        }}
-        //--------------------------------------------------------------------------
-
-        void TextManager::SetBufferViewportCoordinateLineAnchor(const StringID& bufferSid, const CoordinateLineAnchor& lineAnchor) KMP_PROFILING(ProfileLevelMinor)
-        {
-            const auto& bufferIter = _buffers.find(bufferSid);
-            if (bufferIter == _buffers.cend())
-            {
-                return;
-            }
-
-            if (bufferIter->second.parameters.coordinate.anchor == lineAnchor)
-            {
-                return;
-            }
-
-            bufferIter->second.parameters.coordinate.anchor = lineAnchor;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
-        }}
-        //--------------------------------------------------------------------------
-
-        void TextManager::SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid) KMP_PROFILING(ProfileLevelMinor)
-        {
-            const auto& bufferIter = _buffers.find(bufferSid);
-            if (bufferIter == _buffers.cend())
-            {
-                return;
-            }
-
-            if (bufferIter->second.parameters.viewportSid == viewportSid)
-            {
-                return;
-            }
-
-            bufferIter->second.parameters.viewportSid = viewportSid;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
-        }}
-        //--------------------------------------------------------------------------
-
-        void TextManager::SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color) KMP_PROFILING(ProfileLevelMinor)
-        {
-            const auto& bufferIter = _buffers.find(bufferSid);
-            if (bufferIter == _buffers.cend())
-            {
-                return;
-            }
-
-            if (bufferIter->second.parameters.color == color)
-            {
-                return;
-            }
-
-            bufferIter->second.parameters.color = color;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
+            bufferIter->second.renderDataSynced = false;
+            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
+            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
+            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -293,7 +296,11 @@ namespace Kmpleete
             }
 
             textLocalizedParameters.count = count;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid, "render data strictly invalid"_true);
+            bufferIter->second.renderDataSynced = false;
+            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
+            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
+            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -317,7 +324,11 @@ namespace Kmpleete
             }
 
             bufferText = text;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid, "render data strictly invalid"_true);
+            bufferIter->second.renderDataSynced = false;
+            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
+            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
+            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -335,7 +346,11 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.constraints.normalizedWidthConstraint = widthConstraint;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid);
+            bufferIter->second.renderDataSynced = false;
+            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
+            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
+            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -353,9 +368,14 @@ namespace Kmpleete
             }
 
             bufferIter->second.parameters.constraints.maxLineCount = maxLines;
-            _MarkTextBufferOutdated(bufferIter->second, bufferSid, "render data strictly invalid"_true);
+            bufferIter->second.renderDataSynced = false;
+            const auto oldVerticesCount = bufferIter->second.buffer.vertices.size();
+            const auto newVerticesCount = AddBuffer(bufferSid, bufferIter->second.parameters, NullOptional, "replace"_true);
+            const auto renderDataMarkStrictlyInvalid = (oldVerticesCount != newVerticesCount);
+            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
+
 
         const Localization::TranslationStr& TextManager::_FindText(const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
@@ -410,8 +430,9 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        bool TextManager::_TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportant)
+        SizeT TextManager::_TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportant)
         {
+            SizeT verticesBuffered = 0ULL;
             if (std::holds_alternative<TextBufferLocalizationSource>(parameters.textSourceParameters))
             {
                 const auto& textLocalizedParameters = std::get<TextBufferLocalizationSource>(parameters.textSourceParameters);
@@ -420,32 +441,33 @@ namespace Kmpleete
                 {
                     KMP_ASSERT(textLocalizedParameters.count.has_value());
                     const auto processedText = Localization::Functions::Format(text, textLocalizedParameters.count.value());
-                    _AddTextBuffer(bufferSid, processedText, font, viewport, parameters);
+                    verticesBuffered = _AddTextBuffer(bufferSid, processedText, font, viewport, parameters);
                 }
                 else
                 {
-                    _AddTextBuffer(bufferSid, text, font, viewport, parameters);
+                    verticesBuffered = _AddTextBuffer(bufferSid, text, font, viewport, parameters);
                 }
             }
             else if (std::holds_alternative<String>(parameters.textSourceParameters))
             {
-                _AddTextBuffer(bufferSid, text, font, viewport, parameters);
+                verticesBuffered = _AddTextBuffer(bufferSid, text, font, viewport, parameters);
             }
             else
             {
                 KMP_LOG_ERROR("text buffer source parameters type is unknown");
-                return false;
+                return 0ULL;
             }
 
-            return true;
+            return verticesBuffered;
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
+        SizeT TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
             const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.coordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color, parameters.constraints);
             _buffers[bufferSid] = TextBuffer{ _state, parameters, verticesBuffer };
+            return verticesBuffer.vertices.size();
         }}
         //--------------------------------------------------------------------------
 
@@ -493,6 +515,7 @@ namespace Kmpleete
 
                 vertexBufferTempIter->second.push_back({ bufferSid, &bufferEntry.buffer.vertices });
                 _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
+                bufferEntry.renderDataSynced = true;
             }
         }}
         //--------------------------------------------------------------------------
@@ -531,7 +554,7 @@ namespace Kmpleete
                 }
 
                 auto& bufferEntry = bufferIter->second;
-                if (bufferEntry.state == _state)
+                if (bufferEntry.state == _state && bufferEntry.renderDataSynced)
                 {
                     continue;
                 }
@@ -542,7 +565,10 @@ namespace Kmpleete
                     continue;
                 }
 
-                AddBuffer(bufferSid, bufferEntry.parameters, NullOptional, "replace"_true);
+                if (bufferEntry.state != _state)
+                {
+                    AddBuffer(bufferSid, bufferEntry.parameters, NullOptional, "replace"_true);
+                }
 
                 const auto& bufferRange = bufferRangeIter->second;
                 std::memcpy(
@@ -551,13 +577,13 @@ namespace Kmpleete
                     bufferEntry.buffer.vertices.size() * sizeof(TextCharacterVertex)
                 );
                 _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
+                bufferEntry.renderDataSynced = true;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_MarkTextBufferOutdated(TextBuffer& buffer, const StringID& bufferSid, bool renderDataStrictlyInvalid /*= false*/)
+        void TextManager::_UpdateRenderDataValidity(const StringID& bufferSid, bool renderDataStrictlyInvalid /*= false*/)
         {
-            buffer.state.upToDate = false;
             if (_renderData.bufferSids.contains(bufferSid))
             {
                 if (renderDataStrictlyInvalid)

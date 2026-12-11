@@ -159,6 +159,7 @@ namespace Kmpleete
             TextUniformState state;
             TextBufferParameters parameters;
             TextVerticesBuffer buffer;
+            bool renderDataSynced = false;
         };
         //--------------------------------------------------------------------------
 

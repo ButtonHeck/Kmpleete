@@ -33,17 +33,17 @@ namespace Kmpleete
             KMP_NODISCARD const TextRenderData& GetTextRenderData() const noexcept;
             KMP_NODISCARD BufferLayout GetTextBufferLayout(UInt32 baseLocation = 0) const noexcept;
 
-            bool AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender = true, bool replace = false);
+            SizeT AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender = true, bool replace = false);
             bool RemoveBuffer(const StringID& bufferSid);
 
             void SetBufferRender(const StringID& bufferSid, bool render);
             void SetBuffersRender(const Vector<StringID>& buffersSids, bool render);
 
-            void SetBufferPixelSize(const StringID& bufferSid, float pixelSize);
             void SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate);
             void SetBufferViewportCoordinateLineAnchor(const StringID& bufferSid, const CoordinateLineAnchor& lineAnchor);
             void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);
             void SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color);
+            void SetBufferPixelSize(const StringID& bufferSid, float pixelSize);
             void SetBufferLocalizedTextCount(const StringID& bufferSid, int count);
             void SetBufferText(const StringID& bufferSid, const String& text);
             void SetBufferWidthConstraint(const StringID& bufferSid, float widthConstraint);
@@ -54,13 +54,13 @@ namespace Kmpleete
 
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferLocalizationSource& parameters);
-            KMP_NODISCARD bool _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
-            void _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
+            KMP_NODISCARD SizeT _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
+            SizeT _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             void _ResetRenderData();
             void _PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced);
             void _FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices);
             void _UpdateIndividualBuffers();
-            void _MarkTextBufferOutdated(TextBuffer& buffer, const StringID& bufferSid, bool renderDataStrictlyInvalid = false);
+            void _UpdateRenderDataValidity(const StringID& bufferSid, bool renderDataStrictlyInvalid = false);
 
         private:
             const Assets::FontAssetManager& _fontAssetManager;
