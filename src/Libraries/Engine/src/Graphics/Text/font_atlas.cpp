@@ -93,6 +93,11 @@ namespace Kmpleete
                 }
             }
 
+            for (const auto& lineWidth : dynamicContext.boundingBoxWidthsByLine)
+            {
+                textBuffer.metrics.boundingBox.size.x = Math::Max(textBuffer.metrics.boundingBox.size.x, lineWidth);
+            }
+
             return textBuffer;
         }}
         //--------------------------------------------------------------------------
@@ -244,6 +249,7 @@ namespace Kmpleete
                     dynamicContext.x = staticContext.viewportBeginX;
                     dynamicContext.y += staticContext.alignedScaledLineHeight;
                     dynamicContext.textBuffer.metrics.lineCount++;
+                    dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
                     dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
                     xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
                 }
@@ -251,7 +257,10 @@ namespace Kmpleete
                 {
                     dynamicContext.x = staticContext.viewportBeginX;
                     dynamicContext.y += staticContext.alignedScaledLineHeight;
+                    dynamicContext.boundingBoxWidthsByLine[dynamicContext.textBuffer.metrics.lineCount - 1] = dynamicContext.boundingBoxWidthInWrappingPoint;
+                    dynamicContext.boundingBoxWidthInWrappingPoint = 0.0f;
                     dynamicContext.textBuffer.metrics.lineCount++;
+                    dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
                     dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
                     const auto truncateCount = (dynamicContext.currentCharIndex - dynamicContext.wordBeginIndex) * VerticesPerChar;
                     dynamicContext.textBuffer.vertices.resize(dynamicContext.textBuffer.vertices.size() - truncateCount);
@@ -282,10 +291,16 @@ namespace Kmpleete
             dynamicContext.textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), staticContext.color });
 
             dynamicContext.x += (fontChar.advance >> 6) * staticContext.overallScale;
-            auto& boundingBox = dynamicContext.textBuffer.metrics.boundingBox;
-            boundingBox.size.x = Math::Max(boundingBox.size.x, xpos + w - boundingBox.position.x);
+            auto& currentLineWidth = dynamicContext.boundingBoxWidthsByLine[dynamicContext.textBuffer.metrics.lineCount - 1];
+            const auto currentMaxWidth = xpos + w - dynamicContext.textBuffer.metrics.boundingBox.position.x;
+            currentLineWidth = Math::Max(currentLineWidth, currentMaxWidth);
 
             dynamicContext.previousCharIsWhitespace = (c == Whitespace);
+            if (dynamicContext.previousCharIsWhitespace)
+            {
+                dynamicContext.boundingBoxWidthInWrappingPoint = Math::Max(dynamicContext.boundingBoxWidthInWrappingPoint, currentMaxWidth);
+            }
+
             ++dynamicContext.currentCharIndex;
             return true;
         }

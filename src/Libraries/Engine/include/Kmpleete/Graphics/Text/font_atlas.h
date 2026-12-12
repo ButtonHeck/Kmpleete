@@ -86,6 +86,8 @@ namespace Kmpleete
                 SizeT currentCharIndex;
                 SizeT wordBeginIndex;
                 bool previousCharIsWhitespace;
+                float boundingBoxWidthInWrappingPoint;
+                Vector<float> boundingBoxWidthsByLine;
 
                 GeneratorDynamicContext(float& x, float& y, TextVerticesBuffer& textBuffer)
                     : x(x)
@@ -94,6 +96,8 @@ namespace Kmpleete
                     , currentCharIndex(0)
                     , wordBeginIndex(0)
                     , previousCharIsWhitespace(false)
+                    , boundingBoxWidthInWrappingPoint(0.0f)
+                    , boundingBoxWidthsByLine({{ 0.0f }})
                 {}
             };
 
