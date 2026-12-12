@@ -1,8 +1,8 @@
 #include "Kmpleete/Graphics/Text/font.h"
+#include "Kmpleete/Graphics/Text/text_buffer_generator.h"
 #include "Kmpleete/Filesystem/filesystem.h"
 #include "Kmpleete/Base/exception.h"
 #include "Kmpleete/Core/assertion.h"
-#include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Localization/localization_unicode_map.h"
 #include "Kmpleete/Log/log.h"
 
@@ -114,18 +114,10 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                      const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const KMP_PROFILING(ProfileLevelImportant)
+                                                      const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const
         {
-            const auto& atlasOptional = GetAtlas(localeSid);
-            if (not atlasOptional.has_value())
-            {
-                KMP_LOG_ERROR("cannot find atlas for locale '{}' to generate text vertices", localeSid);
-                return TextVerticesBuffer();
-            }
-
-            const auto& atlas = atlasOptional.value().get();
-            return atlas.GenerateTextVertices(text, coordinate, viewportSize, scale, color, constraints);
-        }}
+            return GenerateTextVertices(localeSid, text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color, constraints);
+        }
         //--------------------------------------------------------------------------
 
         TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
@@ -139,7 +131,7 @@ namespace Kmpleete
             }
 
             const auto& atlas = atlasOptional.value().get();
-            return atlas.GenerateTextVertices(text, coordinate, viewportSize, scale, pixelSize, color, constraints);
+            return TextBufferGenerator::GenerateTextVertices(text, atlas.GetTextCharacters(), coordinate, viewportSize, scale, pixelSize, color, constraints, _parameters);
         }}
         //--------------------------------------------------------------------------
 

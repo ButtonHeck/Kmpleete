@@ -13,11 +13,12 @@ namespace Kmpleete
             ByWord
         };
 
-        //! Helper struct to store constraints of a text buffer
+        //! Text buffer's constraints that defines geometry limitations
+        //! and line-wrapping mode
         struct TextBufferConstraints
         {
             float normalizedWidthConstraint;
-            TextWrapping textWrapping = TextWrapping::ByChar; //TODO: make ByWord default
+            TextWrapping textWrapping = TextWrapping::ByWord;
             UInt32 maxLineCount = 0;
         };
         //--------------------------------------------------------------------------
@@ -32,7 +33,7 @@ namespace Kmpleete
 
         static constexpr auto NoConstraints = TextBufferConstraints{ 
             .normalizedWidthConstraint = 0.0f, 
-            .textWrapping = TextWrapping::ByChar,
+            .textWrapping = TextWrapping::ByWord,
             .maxLineCount = 0
         };
     }

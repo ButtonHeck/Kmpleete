@@ -118,9 +118,11 @@ AddTargetSourcesGroup(Kmpleete "Graphics/Text"
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_manager.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_buffer.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_buffer_constraints.h
+    ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Text/text_buffer_generator.h
     ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/font.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/font_atlas.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/text_manager.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/src/Graphics/Text/text_buffer_generator.cpp
 )
 AddTargetSourcesGroup(Kmpleete "Graphics/Vulkan/Core"
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Graphics/Vulkan/Core/vulkan_graphics_base.h
