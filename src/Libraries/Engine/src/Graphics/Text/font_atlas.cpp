@@ -257,15 +257,26 @@ namespace Kmpleete
                 {
                     dynamicContext.x = staticContext.viewportBeginX;
                     dynamicContext.y += staticContext.alignedScaledLineHeight;
-                    dynamicContext.boundingBoxWidthsByLine[dynamicContext.textBuffer.metrics.lineCount - 1] = dynamicContext.boundingBoxWidthInWrappingPoint;
-                    dynamicContext.boundingBoxWidthInWrappingPoint = 0.0f;
-                    dynamicContext.textBuffer.metrics.lineCount++;
-                    dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
-                    dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
-                    const auto truncateCount = (dynamicContext.currentCharIndex - dynamicContext.wordBeginIndex) * VerticesPerChar;
-                    dynamicContext.textBuffer.vertices.resize(dynamicContext.textBuffer.vertices.size() - truncateCount);
-                    dynamicContext.currentCharIndex = dynamicContext.wordBeginIndex;
-                    return true;
+                    const auto noCompletedWordsInCurrentLine = dynamicContext.boundingBoxWidthInWrappingPoint == 0.0f;
+                    if (noCompletedWordsInCurrentLine)
+                    {
+                        dynamicContext.textBuffer.metrics.lineCount++;
+                        dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
+                        dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
+                        xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
+                    }
+                    else
+                    {
+                        dynamicContext.boundingBoxWidthsByLine[dynamicContext.textBuffer.metrics.lineCount - 1] = dynamicContext.boundingBoxWidthInWrappingPoint;
+                        dynamicContext.boundingBoxWidthInWrappingPoint = 0.0f;
+                        dynamicContext.textBuffer.metrics.lineCount++;
+                        dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
+                        dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
+                        const auto truncateCount = (dynamicContext.currentCharIndex - dynamicContext.wordBeginIndex) * VerticesPerChar;
+                        dynamicContext.textBuffer.vertices.resize(dynamicContext.textBuffer.vertices.size() - truncateCount);
+                        dynamicContext.currentCharIndex = dynamicContext.wordBeginIndex;
+                        return true;
+                    }
                 }
             }
             if (staticContext.constraints.maxLineCount > 0 && dynamicContext.textBuffer.metrics.lineCount > staticContext.constraints.maxLineCount)
@@ -298,7 +309,7 @@ namespace Kmpleete
             dynamicContext.previousCharIsWhitespace = (c == Whitespace);
             if (dynamicContext.previousCharIsWhitespace)
             {
-                dynamicContext.boundingBoxWidthInWrappingPoint = Math::Max(dynamicContext.boundingBoxWidthInWrappingPoint, currentMaxWidth);
+                dynamicContext.boundingBoxWidthInWrappingPoint = Math::Max(dynamicContext.boundingBoxWidthInWrappingPoint, currentLineWidth);
             }
 
             ++dynamicContext.currentCharIndex;

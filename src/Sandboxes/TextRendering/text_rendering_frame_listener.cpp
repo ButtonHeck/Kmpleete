@@ -333,13 +333,13 @@ namespace Kmpleete
         
         static auto text1 = true;
         static int text1size = 36;
-        static Math::Point2F text1coord = { -0.8f, 0.0f };
+        static Math::Point2F text1coord = { -0.9f, 0.0f };
         static float text1widthConstraint = 0.5f;
         static int text1maxLines = 3;
         static auto text2 = true;
         static auto text3 = true;
         static auto text4 = true;
-        static int text4size = 48;
+        static int text4size = 30;
         static auto text5 = true;
         static int text5count = 0;
         static auto text6 = true;
@@ -351,6 +351,8 @@ namespace Kmpleete
         static int text9size = 36;
         static auto text10 = true;
         static int text10size = 36;
+        static auto text11 = true;
+        static int text11size = 36;
 
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -504,9 +506,9 @@ namespace Kmpleete
                 _textManager.SetBufferPixelSize("text9"_sid, float(text9size));
             }
         }
-        if (ImGui::Checkbox("Text 10", &text1))
+        if (ImGui::Checkbox("Text 10", &text10))
         {
-            _textManager.SetBufferRender("text10"_sid, text1);
+            _textManager.SetBufferRender("text10"_sid, text10);
         }
         ImGui::SameLine();
         {
@@ -514,6 +516,18 @@ namespace Kmpleete
             if (ImGui::SliderInt("Size##text10", &text10size, 1, 72))
             {
                 _textManager.SetBufferPixelSize("text10"_sid, float(text10size));
+            }
+        }
+        if (ImGui::Checkbox("Text 11", &text11))
+        {
+            _textManager.SetBufferRender("text11"_sid, text11);
+        }
+        ImGui::SameLine();
+        {
+            ImGuiUtils::ItemWidthGuard sliderWidthGuard(250);
+            if (ImGui::SliderInt("Size##text11", &text11size, 1, 72))
+            {
+                _textManager.SetBufferPixelSize("text11"_sid, float(text11size));
             }
         }
 
@@ -667,7 +681,7 @@ namespace Kmpleete
         _textManager.AddBuffer("text1"_sid, 
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid },
-              32.0f, {{ -0.8f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByWord, 3 } }
+              32.0f, {{ -0.9f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByWord, 3 } }
         );
         _textManager.AddBuffer("text2"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
@@ -682,7 +696,7 @@ namespace Kmpleete
         _textManager.AddBuffer("text4"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid },
-              48.0f, {{ 0.0f, 280.0f, Math::ViewportCoordinate::Mode::Absolute }} }
+              30.0f, {{ -0.3f, -0.9f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text5"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
@@ -692,12 +706,12 @@ namespace Kmpleete
         _textManager.AddBuffer("text6"_sid,
             { { "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }, 
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "other font"_sid },
-              48.0f, {{ -0.8f, 0.5f, Math::ViewportCoordinate::Mode::NDC }} }
+              48.0f, {{ -1.0f, 0.8f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text7"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Text from source code",
-              48.0f, {{ -0.8f, -0.2f, Math::ViewportCoordinate::Mode::NDC }} }
+              48.0f, {{ -1.0f, -0.3f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text8"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
@@ -706,13 +720,20 @@ namespace Kmpleete
         );
         _textManager.AddBuffer("text9"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
-              "Descend line anchor text gg",
+              "Descend line anchor text ggf",
               36.0f, {{ -1.0f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
         );
         _textManager.AddBuffer("text10"_sid,
             { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
-              "Text that should be separated by words, if not - please fix appropriately!",
-              36.0f, {{ -0.4f, 0.3f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.4f, Graphics::TextWrapping::ByWord, 3 } }
+              "Text that should be separated    by words, if not - please fix appropriately!",
+              36.0f, {{ -0.3f, -0.8f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine }, 
+              Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.4f, Graphics::TextWrapping::ByWord, 3 } }
+        );
+        _textManager.AddBuffer("text11"_sid,
+            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+              "Text_with_long_first_word, but still it should be wrapped correctly",
+              36.0f, {{ -0.3f, -0.5f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine },
+              Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.3f, Graphics::TextWrapping::ByWord, 3 } }
         );
 
         _textManager.Update("forced"_true);
