@@ -67,98 +67,127 @@ namespace Kmpleete
             };
             //--------------------------------------------------------------------------
 
+            //! Utility struct to keep track of currently processed text character geometry attributes
+            struct TextCursor
+            {
+                const TextCharacter fontChar;
+                const float w;
+                const float h;
+                float xpos;
+                float ypos;
+            };
+            //--------------------------------------------------------------------------
+
+
+            void PushTextVertices(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor,
+                                  const Math::Vec2F& p1, const Math::Vec2F& p2, const Math::Vec2F& p3, const Math::Vec2F& p4)
+            {
+                const auto& fontChar = cursor.fontChar;
+
+                dynContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin,                                  stContext.color });
+                dynContext.textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), stContext.color });
+                dynContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax,                                  stContext.color });
+
+                dynContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin,                                  stContext.color });
+                dynContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax,                                  stContext.color });
+                dynContext.textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), stContext.color });
+            }
+            //--------------------------------------------------------------------------
+
+            void MoveCursorToNextCharacter(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor, const wchar_t& c)
+            {
+                dynContext.x += (cursor.fontChar.advance >> 6) * stContext.overallScale;
+                auto& currentLineWidth = dynContext.boundingBoxWidthsByLine[dynContext.textBuffer.metrics.lineCount - 1];
+                const auto currentMaxWidth = cursor.xpos + cursor.w - dynContext.textBuffer.metrics.boundingBox.position.x;
+                currentLineWidth = Math::Max(currentLineWidth, currentMaxWidth);
+
+                dynContext.previousCharIsWhitespace = (c == Whitespace);
+                if (dynContext.previousCharIsWhitespace)
+                {
+                    dynContext.boundingBoxWidthInWrappingPoint = Math::Max(dynContext.boundingBoxWidthInWrappingPoint, currentLineWidth);
+                }
+
+                ++dynContext.currentCharIndex;
+            }
+            //--------------------------------------------------------------------------
 
             bool GenerateTextVertex(const wchar_t& c, const HashMap<Localization::Codepoint, TextCharacter>& textCharacters, 
-                                    const StaticContext& staticContext, DynamicContext& dynamicContext)
+                                    const StaticContext& stContext, DynamicContext& dynContext)
             {
                 const auto fontCharIter = textCharacters.find(c);
                 if (fontCharIter == textCharacters.cend())
                 {
-                    ++dynamicContext.currentCharIndex;
+                    ++dynContext.currentCharIndex;
                     return true;
                 }
 
-                if (dynamicContext.previousCharIsWhitespace && c != Whitespace)
+                if (dynContext.previousCharIsWhitespace && c != Whitespace)
                 {
-                    dynamicContext.wordBeginIndex = dynamicContext.currentCharIndex;
+                    dynContext.wordBeginIndex = dynContext.currentCharIndex;
                 }
 
-                const auto& fontChar = fontCharIter->second;
-                const float w = fontChar.size.x * staticContext.overallScale;
-                const float h = fontChar.size.y * staticContext.overallScale;
+                auto cursor = TextCursor{
+                    .fontChar = fontCharIter->second,
+                    .w = fontCharIter->second.size.x * stContext.overallScale,
+                    .h = fontCharIter->second.size.y * stContext.overallScale,
+                    .xpos = dynContext.x + fontCharIter->second.bearing.x * stContext.overallScale,
+                    .ypos = dynContext.y + (fontCharIter->second.size.y - fontCharIter->second.bearing.y) * stContext.overallScale
+                };
 
-                float xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
-                if ((staticContext.viewportWidthConstraint > 0.0f) && ((xpos + w) >= staticContext.viewportBeginX + staticContext.viewportWidthConstraint))
+                if ((stContext.viewportWidthConstraint > 0.0f) && ((cursor.xpos + cursor.w) >= stContext.viewportBeginX + stContext.viewportWidthConstraint))
                 {
-                    if (staticContext.constraints.textWrapping == TextWrapping::ByChar)
+                    if (stContext.constraints.textWrapping == TextWrapping::ByChar)
                     {
-                        dynamicContext.x = staticContext.viewportBeginX;
-                        dynamicContext.y += staticContext.alignedScaledLineHeight;
-                        dynamicContext.textBuffer.metrics.lineCount++;
-                        dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
-                        dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
-                        xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
+                        dynContext.x = stContext.viewportBeginX;
+                        dynContext.y += stContext.alignedScaledLineHeight;
+                        dynContext.textBuffer.metrics.lineCount++;
+                        dynContext.boundingBoxWidthsByLine.push_back(0.0f);
+                        dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                        cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
+                        cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
                     }
-                    else if (staticContext.constraints.textWrapping == TextWrapping::ByWord)
+                    else if (stContext.constraints.textWrapping == TextWrapping::ByWord)
                     {
-                        dynamicContext.x = staticContext.viewportBeginX;
-                        dynamicContext.y += staticContext.alignedScaledLineHeight;
-                        const auto noCompletedWordsInCurrentLine = dynamicContext.boundingBoxWidthInWrappingPoint == 0.0f;
+                        dynContext.x = stContext.viewportBeginX;
+                        dynContext.y += stContext.alignedScaledLineHeight;
+                        const auto noCompletedWordsInCurrentLine = dynContext.boundingBoxWidthInWrappingPoint == 0.0f;
                         if (noCompletedWordsInCurrentLine)
                         {
-                            dynamicContext.textBuffer.metrics.lineCount++;
-                            dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
-                            dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
-                            xpos = dynamicContext.x + fontChar.bearing.x * staticContext.overallScale;
+                            dynContext.textBuffer.metrics.lineCount++;
+                            dynContext.boundingBoxWidthsByLine.push_back(0.0f);
+                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                            cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
+                            cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
                         }
                         else
                         {
-                            dynamicContext.boundingBoxWidthsByLine[dynamicContext.textBuffer.metrics.lineCount - 1] = dynamicContext.boundingBoxWidthInWrappingPoint;
-                            dynamicContext.boundingBoxWidthInWrappingPoint = 0.0f;
-                            dynamicContext.textBuffer.metrics.lineCount++;
-                            dynamicContext.boundingBoxWidthsByLine.push_back(0.0f);
-                            dynamicContext.textBuffer.metrics.boundingBox.size.y += staticContext.alignedScaledLineHeight;
-                            const auto truncateCount = (dynamicContext.currentCharIndex - dynamicContext.wordBeginIndex) * VerticesPerChar;
-                            dynamicContext.textBuffer.vertices.resize(dynamicContext.textBuffer.vertices.size() - truncateCount);
-                            dynamicContext.currentCharIndex = dynamicContext.wordBeginIndex;
+                            dynContext.boundingBoxWidthsByLine[dynContext.textBuffer.metrics.lineCount - 1] = dynContext.boundingBoxWidthInWrappingPoint;
+                            dynContext.boundingBoxWidthInWrappingPoint = 0.0f;
+                            dynContext.textBuffer.metrics.lineCount++;
+                            dynContext.boundingBoxWidthsByLine.push_back(0.0f);
+                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                            const auto truncateCount = (dynContext.currentCharIndex - dynContext.wordBeginIndex) * VerticesPerChar;
+                            dynContext.textBuffer.vertices.resize(dynContext.textBuffer.vertices.size() - truncateCount);
+                            dynContext.currentCharIndex = dynContext.wordBeginIndex;
                             return true;
                         }
                     }
                 }
-                if (staticContext.constraints.maxLineCount > 0 && dynamicContext.textBuffer.metrics.lineCount > staticContext.constraints.maxLineCount)
+                if (stContext.constraints.maxLineCount > 0 && dynContext.textBuffer.metrics.lineCount > stContext.constraints.maxLineCount)
                 {
-                    dynamicContext.textBuffer.metrics.lineCount = staticContext.constraints.maxLineCount;
-                    dynamicContext.textBuffer.metrics.boundingBox.size.y -= staticContext.alignedScaledLineHeight;
+                    dynContext.textBuffer.metrics.lineCount = stContext.constraints.maxLineCount;
+                    dynContext.textBuffer.metrics.boundingBox.size.y -= stContext.alignedScaledLineHeight;
                     return false;
                 }
 
-                const float ypos = dynamicContext.y + (fontChar.size.y - fontChar.bearing.y) * staticContext.overallScale;
+                const auto p1 = Math::MappedPoint({ cursor.xpos,            cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+                const auto p2 = Math::MappedPoint({ cursor.xpos,            cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+                const auto p3 = Math::MappedPoint({ cursor.xpos + cursor.w, cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+                const auto p4 = Math::MappedPoint({ cursor.xpos + cursor.w, cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
 
-                const auto p1 = Math::MappedPoint({ xpos, ypos - h },     staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-                const auto p2 = Math::MappedPoint({ xpos, ypos },         staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-                const auto p3 = Math::MappedPoint({ xpos + w, ypos },     staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-                const auto p4 = Math::MappedPoint({ xpos + w, ypos - h }, staticContext.viewportCoordinateMin, staticContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
+                PushTextVertices(stContext, dynContext, cursor, p1, p2, p3, p4);
+                MoveCursorToNextCharacter(stContext, dynContext, cursor, c);
 
-                dynamicContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin, staticContext.color });
-                dynamicContext.textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), staticContext.color });
-                dynamicContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax, staticContext.color });
-
-                dynamicContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin, staticContext.color });
-                dynamicContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax, staticContext.color });
-                dynamicContext.textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), staticContext.color });
-
-                dynamicContext.x += (fontChar.advance >> 6) * staticContext.overallScale;
-                auto& currentLineWidth = dynamicContext.boundingBoxWidthsByLine[dynamicContext.textBuffer.metrics.lineCount - 1];
-                const auto currentMaxWidth = xpos + w - dynamicContext.textBuffer.metrics.boundingBox.position.x;
-                currentLineWidth = Math::Max(currentLineWidth, currentMaxWidth);
-
-                dynamicContext.previousCharIsWhitespace = (c == Whitespace);
-                if (dynamicContext.previousCharIsWhitespace)
-                {
-                    dynamicContext.boundingBoxWidthInWrappingPoint = Math::Max(dynamicContext.boundingBoxWidthInWrappingPoint, currentLineWidth);
-                }
-
-                ++dynamicContext.currentCharIndex;
                 return true;
             }
             //--------------------------------------------------------------------------
