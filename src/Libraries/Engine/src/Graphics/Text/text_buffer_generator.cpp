@@ -78,6 +78,66 @@ namespace Kmpleete
             };
             //--------------------------------------------------------------------------
 
+            enum class ConstraintsCheckResult
+            {
+                Success,
+                ContinueNext,
+                Finish
+            };
+            //--------------------------------------------------------------------------
+
+
+            KMP_NODISCARD ConstraintsCheckResult ProcessConstraints(const StaticContext& stContext, DynamicContext& dynContext, TextCursor& cursor)
+            {
+                if ((stContext.viewportWidthConstraint > 0.0f) && ((cursor.xpos + cursor.w) >= stContext.viewportBeginX + stContext.viewportWidthConstraint))
+                {
+                    if (stContext.constraints.textWrapping == TextWrapping::ByChar)
+                    {
+                        dynContext.x = stContext.viewportBeginX;
+                        dynContext.y += stContext.alignedScaledLineHeight;
+                        dynContext.textBuffer.metrics.lineCount++;
+                        dynContext.boundingBoxWidthsByLine.push_back(0.0f);
+                        dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                        cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
+                        cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
+                    }
+                    else if (stContext.constraints.textWrapping == TextWrapping::ByWord)
+                    {
+                        dynContext.x = stContext.viewportBeginX;
+                        dynContext.y += stContext.alignedScaledLineHeight;
+                        const auto noCompletedWordsInCurrentLine = dynContext.boundingBoxWidthInWrappingPoint == 0.0f;
+                        if (noCompletedWordsInCurrentLine)
+                        {
+                            dynContext.textBuffer.metrics.lineCount++;
+                            dynContext.boundingBoxWidthsByLine.push_back(0.0f);
+                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                            cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
+                            cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
+                        }
+                        else
+                        {
+                            dynContext.boundingBoxWidthsByLine[dynContext.textBuffer.metrics.lineCount - 1] = dynContext.boundingBoxWidthInWrappingPoint;
+                            dynContext.boundingBoxWidthInWrappingPoint = 0.0f;
+                            dynContext.textBuffer.metrics.lineCount++;
+                            dynContext.boundingBoxWidthsByLine.push_back(0.0f);
+                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                            const auto truncateCount = (dynContext.currentCharIndex - dynContext.wordBeginIndex) * VerticesPerChar;
+                            dynContext.textBuffer.vertices.resize(dynContext.textBuffer.vertices.size() - truncateCount);
+                            dynContext.currentCharIndex = dynContext.wordBeginIndex;
+                            return ConstraintsCheckResult::ContinueNext;
+                        }
+                    }
+                }
+                if (stContext.constraints.maxLineCount > 0 && dynContext.textBuffer.metrics.lineCount > stContext.constraints.maxLineCount)
+                {
+                    dynContext.textBuffer.metrics.lineCount = stContext.constraints.maxLineCount;
+                    dynContext.textBuffer.metrics.boundingBox.size.y -= stContext.alignedScaledLineHeight;
+                    return ConstraintsCheckResult::Finish;
+                }
+
+                return ConstraintsCheckResult::Success;
+            }
+            //--------------------------------------------------------------------------
 
             KMP_NODISCARD Array<Math::Vec2F, 4> CreateTextCharacterVertices(const StaticContext& stContext, const TextCursor& cursor)
             {
@@ -146,49 +206,13 @@ namespace Kmpleete
                     .ypos = dynContext.y + (fontCharIter->second.size.y - fontCharIter->second.bearing.y) * stContext.overallScale
                 };
 
-                if ((stContext.viewportWidthConstraint > 0.0f) && ((cursor.xpos + cursor.w) >= stContext.viewportBeginX + stContext.viewportWidthConstraint))
+                const auto constraintsCheckResult = ProcessConstraints(stContext, dynContext, cursor);
+                if (constraintsCheckResult == ConstraintsCheckResult::ContinueNext)
                 {
-                    if (stContext.constraints.textWrapping == TextWrapping::ByChar)
-                    {
-                        dynContext.x = stContext.viewportBeginX;
-                        dynContext.y += stContext.alignedScaledLineHeight;
-                        dynContext.textBuffer.metrics.lineCount++;
-                        dynContext.boundingBoxWidthsByLine.push_back(0.0f);
-                        dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
-                        cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
-                        cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
-                    }
-                    else if (stContext.constraints.textWrapping == TextWrapping::ByWord)
-                    {
-                        dynContext.x = stContext.viewportBeginX;
-                        dynContext.y += stContext.alignedScaledLineHeight;
-                        const auto noCompletedWordsInCurrentLine = dynContext.boundingBoxWidthInWrappingPoint == 0.0f;
-                        if (noCompletedWordsInCurrentLine)
-                        {
-                            dynContext.textBuffer.metrics.lineCount++;
-                            dynContext.boundingBoxWidthsByLine.push_back(0.0f);
-                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
-                            cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
-                            cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
-                        }
-                        else
-                        {
-                            dynContext.boundingBoxWidthsByLine[dynContext.textBuffer.metrics.lineCount - 1] = dynContext.boundingBoxWidthInWrappingPoint;
-                            dynContext.boundingBoxWidthInWrappingPoint = 0.0f;
-                            dynContext.textBuffer.metrics.lineCount++;
-                            dynContext.boundingBoxWidthsByLine.push_back(0.0f);
-                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
-                            const auto truncateCount = (dynContext.currentCharIndex - dynContext.wordBeginIndex) * VerticesPerChar;
-                            dynContext.textBuffer.vertices.resize(dynContext.textBuffer.vertices.size() - truncateCount);
-                            dynContext.currentCharIndex = dynContext.wordBeginIndex;
-                            return true;
-                        }
-                    }
+                    return true;
                 }
-                if (stContext.constraints.maxLineCount > 0 && dynContext.textBuffer.metrics.lineCount > stContext.constraints.maxLineCount)
+                else if (constraintsCheckResult == ConstraintsCheckResult::Finish)
                 {
-                    dynContext.textBuffer.metrics.lineCount = stContext.constraints.maxLineCount;
-                    dynContext.textBuffer.metrics.boundingBox.size.y -= stContext.alignedScaledLineHeight;
                     return false;
                 }
 
