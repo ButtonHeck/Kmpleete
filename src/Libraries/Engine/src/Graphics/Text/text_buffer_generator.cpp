@@ -79,18 +79,30 @@ namespace Kmpleete
             //--------------------------------------------------------------------------
 
 
-            void PushTextVertices(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor,
-                                  const Math::Vec2F& p1, const Math::Vec2F& p2, const Math::Vec2F& p3, const Math::Vec2F& p4)
+            KMP_NODISCARD Array<Math::Vec2F, 4> CreateTextCharacterVertices(const StaticContext& stContext, const TextCursor& cursor)
+            {
+                using namespace Math;
+
+                return Array<Math::Vec2F, 4>{
+                    MappedPoint({ cursor.xpos,            cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
+                    MappedPoint({ cursor.xpos,            cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
+                    MappedPoint({ cursor.xpos + cursor.w, cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
+                    MappedPoint({ cursor.xpos + cursor.w, cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC)
+                };
+            }
+            //--------------------------------------------------------------------------
+
+            void PushTextVertices(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor, const Array<Math::Vec2F, 4>& positions)
             {
                 const auto& fontChar = cursor.fontChar;
 
-                dynContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin,                                  stContext.color });
-                dynContext.textBuffer.vertices.push_back({ p2, Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), stContext.color });
-                dynContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax,                                  stContext.color });
+                dynContext.textBuffer.vertices.push_back({ positions[0], fontChar.uvMin,                                  stContext.color});
+                dynContext.textBuffer.vertices.push_back({ positions[1], Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), stContext.color });
+                dynContext.textBuffer.vertices.push_back({ positions[2], fontChar.uvMax,                                  stContext.color });
 
-                dynContext.textBuffer.vertices.push_back({ p1, fontChar.uvMin,                                  stContext.color });
-                dynContext.textBuffer.vertices.push_back({ p3, fontChar.uvMax,                                  stContext.color });
-                dynContext.textBuffer.vertices.push_back({ p4, Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), stContext.color });
+                dynContext.textBuffer.vertices.push_back({ positions[0], fontChar.uvMin,                                  stContext.color });
+                dynContext.textBuffer.vertices.push_back({ positions[2], fontChar.uvMax,                                  stContext.color });
+                dynContext.textBuffer.vertices.push_back({ positions[3], Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), stContext.color });
             }
             //--------------------------------------------------------------------------
 
@@ -180,12 +192,8 @@ namespace Kmpleete
                     return false;
                 }
 
-                const auto p1 = Math::MappedPoint({ cursor.xpos,            cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-                const auto p2 = Math::MappedPoint({ cursor.xpos,            cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-                const auto p3 = Math::MappedPoint({ cursor.xpos + cursor.w, cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-                const auto p4 = Math::MappedPoint({ cursor.xpos + cursor.w, cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, Math::ViewportCoordinate::MinNDC, Math::ViewportCoordinate::MaxNDC);
-
-                PushTextVertices(stContext, dynContext, cursor, p1, p2, p3, p4);
+                const auto positions = CreateTextCharacterVertices(stContext, cursor);
+                PushTextVertices(stContext, dynContext, cursor, positions);
                 MoveCursorToNextCharacter(stContext, dynContext, cursor, c);
 
                 return true;
