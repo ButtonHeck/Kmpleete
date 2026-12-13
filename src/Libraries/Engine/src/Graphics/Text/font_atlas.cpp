@@ -38,9 +38,9 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        const HashMap<Localization::Codepoint, TextCharacter>& FontAtlas::GetTextCharacters() const noexcept
+        const HashMap<Localization::Codepoint, Glyph>& FontAtlas::GetGlyphs() const noexcept
         {
-            return _textCharacters;
+            return _glyphs;
         }
         //--------------------------------------------------------------------------
 
@@ -113,30 +113,30 @@ namespace Kmpleete
         {
             BinaryBuffer atlasBuffer(SizeT(_width) * SizeT(_height), 0);
             unsigned int offsetX = 0;
-            _textCharacters.reserve(codepoints.size());
+            _glyphs.reserve(codepoints.size());
 
-            for (const auto& glyph : renderedGlyphs)
+            for (const auto& renderedGlyph : renderedGlyphs)
             {
-                if (glyph.width > 0 && glyph.height > 0)
+                if (renderedGlyph.width > 0 && renderedGlyph.height > 0)
                 {
-                    for (int y = 0; y < glyph.height; y++)
+                    for (int y = 0; y < renderedGlyph.height; y++)
                     {
                         std::memcpy(atlasBuffer.data() + SizeT(y) * _width + offsetX,
-                                    glyphPixels.data() + glyph.pixelOffset + SizeT(y) * SizeT(glyph.width),
-                                    SizeT(glyph.width));
+                                    glyphPixels.data() + renderedGlyph.pixelOffset + SizeT(y) * SizeT(renderedGlyph.width),
+                                    SizeT(renderedGlyph.width));
                     }
                 }
 
-                const Graphics::TextCharacter character = {
+                const Graphics::Glyph glyph = {
                     .uvMin = { float(offsetX) / float(_width), 0.0f },
-                    .uvMax = { float(offsetX + glyph.width) / float(_width), float(glyph.height) / float(_height) },
-                    .size = { glyph.width, glyph.height },
-                    .bearing = { glyph.bearingX, glyph.bearingY },
-                    .advance = glyph.advance
+                    .uvMax = { float(offsetX + renderedGlyph.width) / float(_width), float(renderedGlyph.height) / float(_height) },
+                    .size = { renderedGlyph.width, renderedGlyph.height },
+                    .bearing = { renderedGlyph.bearingX, renderedGlyph.bearingY },
+                    .advance = renderedGlyph.advance
                 };
 
-                _textCharacters.insert_or_assign(glyph.codepoint, character);
-                offsetX += static_cast<unsigned int>(glyph.width) + 1;
+                _glyphs.insert_or_assign(renderedGlyph.codepoint, glyph);
+                offsetX += static_cast<unsigned int>(renderedGlyph.width) + 1;
             }
 
             _atlasImage.reset(new Image(atlasBuffer.data(), int(atlasBuffer.size()), { int(_width), int(_height) }, Graphics::ImageChannels::Grey));

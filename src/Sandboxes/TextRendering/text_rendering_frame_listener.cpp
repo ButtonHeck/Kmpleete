@@ -652,7 +652,7 @@ namespace Kmpleete
         const auto& vulkanRenderer = vulkanDevice.GetRenderer();
 
         const auto& vertices = _textManager.GetTextRenderData().vertices;
-        const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::TextCharacterVertex));
+        const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::GlyphVertex));
 
         if (vertexBufferSize == 0)
         {

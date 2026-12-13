@@ -50,15 +50,15 @@ namespace Kmpleete
             void SetBufferMaxLinesConstraint(const StringID& bufferSid, UInt32 maxLines);
 
         private:
-            using TextCharacterVerticesBufferPtr = Vector<TextCharacterVertex>*;
+            using GlyphVerticesBufferPtr = Vector<GlyphVertex>*;
 
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferLocalizationSource& parameters);
             KMP_NODISCARD SizeT _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             SizeT _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             void _ResetRenderData();
-            void _PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced);
-            void _FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices);
+            void _PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices, bool forced);
+            void _FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices);
             void _UpdateIndividualBuffers();
             void _UpdateRenderDataValidity(const StringID& bufferSid, bool renderDataStrictlyInvalid = false);
             KMP_NODISCARD bool _PreUpdateBuffer(TextBuffer& buffer, const StringID& bufferSid);

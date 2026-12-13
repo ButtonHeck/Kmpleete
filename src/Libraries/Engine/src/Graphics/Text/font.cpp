@@ -113,25 +113,25 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                      const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const
+        GlyphBuffer Font::GenerateGlyphBuffer(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
+                                              const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const
         {
-            return GenerateTextVertices(localeSid, text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color, constraints);
+            return GenerateGlyphBuffer(localeSid, text, coordinate, viewportSize, scale, float(_parameters.sizeMetrics.xPixelsPerEM), color, constraints);
         }
         //--------------------------------------------------------------------------
 
-        TextVerticesBuffer Font::GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                      const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const KMP_PROFILING(ProfileLevelImportant)
+        GlyphBuffer Font::GenerateGlyphBuffer(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
+                                              const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const KMP_PROFILING(ProfileLevelImportant)
         {
             const auto& atlasOptional = GetAtlas(localeSid);
             if (not atlasOptional.has_value())
             {
-                KMP_LOG_ERROR("cannot find atlas for locale '{}' to generate text vertices", localeSid);
-                return TextVerticesBuffer();
+                KMP_LOG_ERROR("cannot find atlas for locale '{}' to generate glyph buffer", localeSid);
+                return GlyphBuffer();
             }
 
             const auto& atlas = atlasOptional.value().get();
-            return TextBufferGenerator::GenerateTextVertices(text, atlas.GetTextCharacters(), coordinate, viewportSize, scale, pixelSize, color, constraints, _parameters);
+            return TextBufferGenerator::GenerateGlyphBuffer(text, atlas.GetGlyphs(), coordinate, viewportSize, scale, pixelSize, color, constraints, _parameters);
         }}
         //--------------------------------------------------------------------------
 

@@ -4,7 +4,7 @@
 #include "Kmpleete/Base/types_aliases.h"
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Graphics/Text/font_parameters.h"
-#include "Kmpleete/Graphics/Text/text_character.h"
+#include "Kmpleete/Graphics/Text/glyph.h"
 #include "Kmpleete/Graphics/image.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Profile/profiler.h"
@@ -28,7 +28,7 @@ namespace Kmpleete
             ~FontAtlas() = default;
 
             KMP_NODISCARD const Image& GetImage() const noexcept;
-            KMP_NODISCARD const HashMap<Localization::Codepoint, TextCharacter>& GetTextCharacters() const noexcept;
+            KMP_NODISCARD const HashMap<Localization::Codepoint, Glyph>& GetGlyphs() const noexcept;
 
         private:
             //! Intermediate description of a single rasterized glyph used to build the atlas in one pass.
@@ -56,7 +56,7 @@ namespace Kmpleete
             const FontParameters& _parameters;
             unsigned int _width;
             unsigned int _height;
-            HashMap<Localization::Codepoint, TextCharacter> _textCharacters;
+            HashMap<Localization::Codepoint, Glyph> _glyphs;
             UPtr<Image> _atlasImage;
         };
         //--------------------------------------------------------------------------

@@ -9,7 +9,7 @@
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
 #include "Kmpleete/Graphics/colors.h"
-#include "Kmpleete/Graphics/Text/text_character.h"
+#include "Kmpleete/Graphics/Text/glyph.h"
 #include "Kmpleete/Graphics/Text/text_buffer_constraints.h"
 
 #include <variant>
@@ -158,7 +158,7 @@ namespace Kmpleete
         {
             TextUniformState state;
             TextBufferParameters parameters;
-            TextVerticesBuffer buffer;
+            GlyphBuffer buffer;
             bool renderDataSynced = false;
         };
         //--------------------------------------------------------------------------
@@ -194,8 +194,8 @@ namespace Kmpleete
         {
             HashSet<StringID> bufferSids;
             Map<TextBufferClusterParameters, TextRenderBufferRange> clustersRanges;
-            Vector<TextCharacterVertex> vertices;
-            HashMap<StringID, TextVerticesBufferMetrics> metrics;
+            Vector<GlyphVertex> vertices;
+            HashMap<StringID, GlyphBufferMetrics> metrics;
             HashMap<StringID, TextRenderBufferRange> buffersRanges;
 
         private:

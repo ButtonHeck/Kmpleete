@@ -13,10 +13,10 @@ namespace Kmpleete
         namespace
         {
             static constexpr wchar_t Whitespace = ' ';
-            static constexpr auto VerticesPerChar = 6;
+            static constexpr auto VerticesPerGlyph = 6;
 
 
-            //! Data required for text vertices generation process that is constant for all vertices
+            //! Data required for glyphs vertices generation process that is constant for all glyphs
             struct StaticContext
             {
                 const float overallScale;
@@ -42,22 +42,22 @@ namespace Kmpleete
             };
             //--------------------------------------------------------------------------
 
-            //! Data required for text vertices generation process that is changing each time a new character is processed
+            //! Data required for glyphs vertices generation process that is changing each time a new character is processed
             struct DynamicContext
             {
                 float& x;
                 float& y;
-                TextVerticesBuffer& textBuffer;
+                GlyphBuffer& glyphBuffer;
                 SizeT currentCharIndex;
                 SizeT wordBeginIndex;
                 bool previousCharIsWhitespace;
                 float boundingBoxWidthInWrappingPoint;
                 Vector<float> boundingBoxWidthsByLine;
 
-                DynamicContext(float& x, float& y, TextVerticesBuffer& textBuffer) noexcept
+                DynamicContext(float& x, float& y, GlyphBuffer& glyphBuffer) noexcept
                     : x(x)
                     , y(y)
-                    , textBuffer(textBuffer)
+                    , glyphBuffer(glyphBuffer)
                     , currentCharIndex(0)
                     , wordBeginIndex(0)
                     , previousCharIsWhitespace(false)
@@ -67,10 +67,10 @@ namespace Kmpleete
             };
             //--------------------------------------------------------------------------
 
-            //! Utility struct to keep track of currently processed text character geometry attributes
+            //! Utility struct to keep track of currently processed glyph geometry attributes
             struct TextCursor
             {
-                const TextCharacter fontChar;
+                const Glyph glyph;
                 const float w;
                 const float h;
                 float xpos;
@@ -95,11 +95,11 @@ namespace Kmpleete
                     {
                         dynContext.x = stContext.viewportBeginX;
                         dynContext.y += stContext.alignedScaledLineHeight;
-                        dynContext.textBuffer.metrics.lineCount++;
+                        dynContext.glyphBuffer.metrics.lineCount++;
                         dynContext.boundingBoxWidthsByLine.push_back(0.0f);
-                        dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
-                        cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
-                        cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
+                        dynContext.glyphBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                        cursor.xpos = dynContext.x + cursor.glyph.bearing.x * stContext.overallScale;
+                        cursor.ypos = dynContext.y + (cursor.glyph.size.y - cursor.glyph.bearing.y) * stContext.overallScale;
                     }
                     else if (stContext.constraints.textWrapping == TextWrapping::ByWord)
                     {
@@ -108,30 +108,33 @@ namespace Kmpleete
                         const auto noCompletedWordsInCurrentLine = dynContext.boundingBoxWidthInWrappingPoint == 0.0f;
                         if (noCompletedWordsInCurrentLine)
                         {
-                            dynContext.textBuffer.metrics.lineCount++;
+                            dynContext.glyphBuffer.metrics.lineCount++;
                             dynContext.boundingBoxWidthsByLine.push_back(0.0f);
-                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
-                            cursor.xpos = dynContext.x + cursor.fontChar.bearing.x * stContext.overallScale;
-                            cursor.ypos = dynContext.y + (cursor.fontChar.size.y - cursor.fontChar.bearing.y) * stContext.overallScale;
+                            dynContext.glyphBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                            cursor.xpos = dynContext.x + cursor.glyph.bearing.x * stContext.overallScale;
+                            cursor.ypos = dynContext.y + (cursor.glyph.size.y - cursor.glyph.bearing.y) * stContext.overallScale;
                         }
                         else
                         {
-                            dynContext.boundingBoxWidthsByLine[dynContext.textBuffer.metrics.lineCount - 1] = dynContext.boundingBoxWidthInWrappingPoint;
+                            const auto lineIndex = dynContext.glyphBuffer.metrics.lineCount - 1;
+                            KMP_ASSERT(lineIndex >= 0);
+
+                            dynContext.boundingBoxWidthsByLine[lineIndex] = dynContext.boundingBoxWidthInWrappingPoint;
                             dynContext.boundingBoxWidthInWrappingPoint = 0.0f;
-                            dynContext.textBuffer.metrics.lineCount++;
+                            dynContext.glyphBuffer.metrics.lineCount++;
                             dynContext.boundingBoxWidthsByLine.push_back(0.0f);
-                            dynContext.textBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
-                            const auto truncateCount = (dynContext.currentCharIndex - dynContext.wordBeginIndex) * VerticesPerChar;
-                            dynContext.textBuffer.vertices.resize(dynContext.textBuffer.vertices.size() - truncateCount);
+                            dynContext.glyphBuffer.metrics.boundingBox.size.y += stContext.alignedScaledLineHeight;
+                            const auto truncateCount = (dynContext.currentCharIndex - dynContext.wordBeginIndex) * VerticesPerGlyph;
+                            dynContext.glyphBuffer.glyphsVertices.resize(dynContext.glyphBuffer.glyphsVertices.size() - truncateCount);
                             dynContext.currentCharIndex = dynContext.wordBeginIndex;
                             return ConstraintsCheckResult::ContinueNext;
                         }
                     }
                 }
-                if (stContext.constraints.maxLineCount > 0 && dynContext.textBuffer.metrics.lineCount > stContext.constraints.maxLineCount)
+                if (stContext.constraints.maxLineCount > 0 && dynContext.glyphBuffer.metrics.lineCount > stContext.constraints.maxLineCount)
                 {
-                    dynContext.textBuffer.metrics.lineCount = stContext.constraints.maxLineCount;
-                    dynContext.textBuffer.metrics.boundingBox.size.y -= stContext.alignedScaledLineHeight;
+                    dynContext.glyphBuffer.metrics.lineCount = stContext.constraints.maxLineCount;
+                    dynContext.glyphBuffer.metrics.boundingBox.size.y -= stContext.alignedScaledLineHeight;
                     return ConstraintsCheckResult::Finish;
                 }
 
@@ -144,33 +147,36 @@ namespace Kmpleete
                 using namespace Math;
 
                 return Array<Math::Vec2F, 4>{
-                    MappedPoint({ cursor.xpos,            cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
-                    MappedPoint({ cursor.xpos,            cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
-                    MappedPoint({ cursor.xpos + cursor.w, cursor.ypos },              stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
-                    MappedPoint({ cursor.xpos + cursor.w, cursor.ypos - cursor.h },   stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC)
+                    MappedPoint({ cursor.xpos,            cursor.ypos - cursor.h }, stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
+                    MappedPoint({ cursor.xpos,            cursor.ypos },            stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
+                    MappedPoint({ cursor.xpos + cursor.w, cursor.ypos },            stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
+                    MappedPoint({ cursor.xpos + cursor.w, cursor.ypos - cursor.h }, stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC)
                 };
             }
             //--------------------------------------------------------------------------
 
             void PushTextVertices(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor, const Array<Math::Vec2F, 4>& positions)
             {
-                const auto& fontChar = cursor.fontChar;
+                const auto& glyph = cursor.glyph;
 
-                dynContext.textBuffer.vertices.push_back({ positions[0], fontChar.uvMin,                                  stContext.color});
-                dynContext.textBuffer.vertices.push_back({ positions[1], Math::Vec2F(fontChar.uvMin.x, fontChar.uvMax.y), stContext.color });
-                dynContext.textBuffer.vertices.push_back({ positions[2], fontChar.uvMax,                                  stContext.color });
+                dynContext.glyphBuffer.glyphsVertices.push_back({ positions[0], glyph.uvMin,                                stContext.color });
+                dynContext.glyphBuffer.glyphsVertices.push_back({ positions[1], Math::Vec2F(glyph.uvMin.x, glyph.uvMax.y),  stContext.color });
+                dynContext.glyphBuffer.glyphsVertices.push_back({ positions[2], glyph.uvMax,                                stContext.color });
 
-                dynContext.textBuffer.vertices.push_back({ positions[0], fontChar.uvMin,                                  stContext.color });
-                dynContext.textBuffer.vertices.push_back({ positions[2], fontChar.uvMax,                                  stContext.color });
-                dynContext.textBuffer.vertices.push_back({ positions[3], Math::Vec2F(fontChar.uvMax.x, fontChar.uvMin.y), stContext.color });
+                dynContext.glyphBuffer.glyphsVertices.push_back({ positions[0], glyph.uvMin,                                stContext.color });
+                dynContext.glyphBuffer.glyphsVertices.push_back({ positions[2], glyph.uvMax,                                stContext.color });
+                dynContext.glyphBuffer.glyphsVertices.push_back({ positions[3], Math::Vec2F(glyph.uvMax.x, glyph.uvMin.y),  stContext.color });
             }
             //--------------------------------------------------------------------------
 
             void MoveCursorToNextCharacter(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor, const wchar_t& c)
             {
-                dynContext.x += (cursor.fontChar.advance >> 6) * stContext.overallScale;
-                auto& currentLineWidth = dynContext.boundingBoxWidthsByLine[dynContext.textBuffer.metrics.lineCount - 1];
-                const auto currentMaxWidth = cursor.xpos + cursor.w - dynContext.textBuffer.metrics.boundingBox.position.x;
+                const auto lineIndex = dynContext.glyphBuffer.metrics.lineCount - 1;
+                KMP_ASSERT(lineIndex >= 0);
+
+                dynContext.x += (cursor.glyph.advance >> 6) * stContext.overallScale;
+                auto& currentLineWidth = dynContext.boundingBoxWidthsByLine[lineIndex];
+                const auto currentMaxWidth = cursor.xpos + cursor.w - dynContext.glyphBuffer.metrics.boundingBox.position.x;
                 currentLineWidth = Math::Max(currentLineWidth, currentMaxWidth);
 
                 dynContext.previousCharIsWhitespace = (c == Whitespace);
@@ -183,11 +189,10 @@ namespace Kmpleete
             }
             //--------------------------------------------------------------------------
 
-            bool GenerateTextVertex(const wchar_t& c, const HashMap<Localization::Codepoint, TextCharacter>& textCharacters, 
-                                    const StaticContext& stContext, DynamicContext& dynContext)
+            bool GenerateGlyphVerticesForCharacter(const wchar_t& c, const HashMap<Localization::Codepoint, Glyph>& glyphs, const StaticContext& stContext, DynamicContext& dynContext)
             {
-                const auto fontCharIter = textCharacters.find(c);
-                if (fontCharIter == textCharacters.cend())
+                const auto glyphIter = glyphs.find(c);
+                if (glyphIter == glyphs.cend())
                 {
                     ++dynContext.currentCharIndex;
                     return true;
@@ -199,11 +204,11 @@ namespace Kmpleete
                 }
 
                 auto cursor = TextCursor{
-                    .fontChar = fontCharIter->second,
-                    .w = fontCharIter->second.size.x * stContext.overallScale,
-                    .h = fontCharIter->second.size.y * stContext.overallScale,
-                    .xpos = dynContext.x + fontCharIter->second.bearing.x * stContext.overallScale,
-                    .ypos = dynContext.y + (fontCharIter->second.size.y - fontCharIter->second.bearing.y) * stContext.overallScale
+                    .glyph = glyphIter->second,
+                    .w = glyphIter->second.size.x * stContext.overallScale,
+                    .h = glyphIter->second.size.y * stContext.overallScale,
+                    .xpos = dynContext.x + glyphIter->second.bearing.x * stContext.overallScale,
+                    .ypos = dynContext.y + (glyphIter->second.size.y - glyphIter->second.bearing.y) * stContext.overallScale
                 };
 
                 const auto constraintsCheckResult = ProcessConstraints(stContext, dynContext, cursor);
@@ -226,9 +231,9 @@ namespace Kmpleete
         }
 
 
-        TextVerticesBuffer TextBufferGenerator::GenerateTextVertices(const WString& text, const HashMap<Localization::Codepoint, TextCharacter>& textCharacters, const TextBufferCoordinate& coordinate,
-                                                                     const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, 
-                                                                     const TextBufferConstraints& constraints, const FontParameters& fontParameters) KMP_PROFILING(ProfileLevelImportant)
+        GlyphBuffer TextBufferGenerator::GenerateGlyphBuffer(const WString& text, const HashMap<Localization::Codepoint, Glyph>& glyphs, const TextBufferCoordinate& coordinate,
+                                                             const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, 
+                                                             const TextBufferConstraints& constraints, const FontParameters& fontParameters) KMP_PROFILING(ProfileLevelImportant)
         {
             KMP_ASSERT(fontParameters.sizeMetrics.xPixelsPerEM > 0);
 
@@ -253,20 +258,20 @@ namespace Kmpleete
             }
 
             const auto boundingBoxTopOffset = staticContext.overallScale * float(fontParameters.sizeMetrics.boundingBoxMaxY);
-            TextVerticesBuffer textBuffer{
-                Vector<TextCharacterVertex>(),
-                TextVerticesBufferMetrics{
+            GlyphBuffer glyphBuffer{
+                Vector<GlyphVertex>(),
+                GlyphBufferMetrics{
                     .boundingBox = Math::Rect2F{ { x, y - boundingBoxTopOffset }, { 0, staticContext.alignedScaledLineHeight } },
                     .lineCount = 1 
                 }
             };
-            textBuffer.vertices.reserve(VerticesPerChar * text.size());
+            glyphBuffer.glyphsVertices.reserve(VerticesPerGlyph * text.size());
 
-            auto dynamicContext = DynamicContext(x, y, textBuffer);
+            auto dynamicContext = DynamicContext(x, y, glyphBuffer);
             for (dynamicContext.currentCharIndex; dynamicContext.currentCharIndex < text.size();)
             {
                 const auto& c = text[dynamicContext.currentCharIndex];
-                if (not GenerateTextVertex(c, textCharacters, staticContext, dynamicContext))
+                if (not GenerateGlyphVerticesForCharacter(c, glyphs, staticContext, dynamicContext))
                 {
                     break;
                 }
@@ -274,10 +279,10 @@ namespace Kmpleete
 
             for (const auto& lineWidth : dynamicContext.boundingBoxWidthsByLine)
             {
-                textBuffer.metrics.boundingBox.size.x = Math::Max(textBuffer.metrics.boundingBox.size.x, lineWidth);
+                glyphBuffer.metrics.boundingBox.size.x = Math::Max(glyphBuffer.metrics.boundingBox.size.x, lineWidth);
             }
 
-            return textBuffer;
+            return glyphBuffer;
         }}
         //--------------------------------------------------------------------------
     }

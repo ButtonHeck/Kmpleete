@@ -7,7 +7,7 @@
 #include "Kmpleete/Graphics/colors.h"
 #include "Kmpleete/Graphics/Text/font_parameters.h"
 #include "Kmpleete/Graphics/Text/font_atlas.h"
-#include "Kmpleete/Graphics/Text/text_character.h"
+#include "Kmpleete/Graphics/Text/glyph.h"
 #include "Kmpleete/Math/geometry.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Profile/profiler.h"
@@ -47,10 +47,10 @@ namespace Kmpleete
             KMP_NODISCARD const FontParameters& GetParameters() const noexcept;
             KMP_NODISCARD bool HasStyle(FontParameters::Style flag) const noexcept;
             KMP_NODISCARD OptionalRef<const FontAtlas> GetAtlas(const Localization::LocaleStrSID& localeSid) const noexcept;
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                                  const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
-            KMP_NODISCARD TextVerticesBuffer GenerateTextVertices(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
-                                                                  const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
+            KMP_NODISCARD GlyphBuffer GenerateGlyphBuffer(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
+                                                          const Math::Size2F& viewportSize, float scale, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
+            KMP_NODISCARD GlyphBuffer GenerateGlyphBuffer(const Localization::LocaleStrSID& localeSid, const WString& text, const TextBufferCoordinate& coordinate,
+                                                          const Math::Size2F& viewportSize, float scale, float pixelSize, const Colors::Color_8I& color, const TextBufferConstraints& constraints) const;
 
         private:
             void _UpdateParameters() noexcept;

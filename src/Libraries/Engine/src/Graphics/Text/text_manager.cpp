@@ -55,7 +55,7 @@ namespace Kmpleete
             if (_renderData._validity == TextRenderData::Validity::Invalid || forced)
             {
                 _ResetRenderData();
-                Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>> sortedVertices;
+                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
                 _PrepareClusters(sortedVertices, forced);
                 _FillRenderData(sortedVertices);
             }
@@ -450,9 +450,9 @@ namespace Kmpleete
         SizeT TextManager::_AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             const auto wideText = Utils::NarrowToWide(Utils::Utf8ToNarrow(text));
-            const auto verticesBuffer = font->GenerateTextVertices(_state.locale, wideText, parameters.coordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color, parameters.constraints);
-            _buffers[bufferSid] = TextBuffer{ _state, parameters, verticesBuffer };
-            return verticesBuffer.vertices.size();
+            const auto glyphBuffer = font->GenerateGlyphBuffer(_state.locale, wideText, parameters.coordinate, viewport.size, _state.scale, parameters.pixelSize, parameters.color, parameters.constraints);
+            _buffers[bufferSid] = TextBuffer{ _state, parameters, glyphBuffer };
+            return glyphBuffer.glyphsVertices.size();
         }}
         //--------------------------------------------------------------------------
 
@@ -468,7 +468,7 @@ namespace Kmpleete
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             for (const auto& bufferSid : _renderData.bufferSids)
             {
@@ -488,7 +488,7 @@ namespace Kmpleete
                 auto vertexBufferTempIter = sortedVertices.find(clusterParameters);
                 if (vertexBufferTempIter == sortedVertices.cend())
                 {
-                    auto [iter, hasEmplaced] = sortedVertices.emplace(clusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>());
+                    auto [iter, hasEmplaced] = sortedVertices.emplace(clusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>());
                     if (not hasEmplaced)
                     {
                         KMP_LOG_ERROR("failed to emplace clustered vertices buffer for font sid '{}', layer tag '{}'", clusterParameters.fontSid, clusterParameters.layerTag);
@@ -498,14 +498,14 @@ namespace Kmpleete
                     vertexBufferTempIter = iter;
                 }
 
-                vertexBufferTempIter->second.push_back({ bufferSid, &bufferEntry.buffer.vertices });
+                vertexBufferTempIter->second.push_back({ bufferSid, &bufferEntry.buffer.glyphsVertices });
                 _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
                 bufferEntry.renderDataSynced = true;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, TextCharacterVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             UInt32 clusterOffset = 0;
             UInt32 bufferOffset = 0;
@@ -558,8 +558,8 @@ namespace Kmpleete
                 const auto& bufferRange = bufferRangeIter->second;
                 std::memcpy(
                     _renderData.vertices.data() + bufferRange.vertexOffset,
-                    bufferEntry.buffer.vertices.data(),
-                    bufferEntry.buffer.vertices.size() * sizeof(TextCharacterVertex)
+                    bufferEntry.buffer.glyphsVertices.data(),
+                    bufferEntry.buffer.glyphsVertices.size() * sizeof(GlyphVertex)
                 );
                 _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
                 bufferEntry.renderDataSynced = true;
@@ -589,7 +589,7 @@ namespace Kmpleete
         bool TextManager::_PreUpdateBuffer(TextBuffer& buffer, const StringID& bufferSid)
         {
             buffer.renderDataSynced = false;
-            const auto oldVerticesCount = buffer.buffer.vertices.size();
+            const auto oldVerticesCount = buffer.buffer.glyphsVertices.size();
             const auto newVerticesCount = AddBuffer(bufferSid, buffer.parameters, NullOptional, "replace"_true);
             return oldVerticesCount != newVerticesCount;
         }
