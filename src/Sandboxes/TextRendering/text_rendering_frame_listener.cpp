@@ -279,6 +279,12 @@ namespace Kmpleete
             const auto& clusterRangeData = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
+        if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagFirst }))
+        {
+            renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true) });
+            const auto& clusterRangeData = textRenderData.clustersRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagFirst });
+            renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
+        }
         if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true) });
@@ -483,6 +489,16 @@ namespace Kmpleete
         {
             _textManager.SetBufferFont("text6"_sid, "OpenSans-Regular.ttf"_sid);
         }
+        if (ImGui::Button("Layer 1##text6"))
+        {
+            _textManager.SetBufferLayerTag("text6"_sid, TextLayerTagFirst);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Layer 2##text6"))
+        {
+            _textManager.SetBufferLayerTag("text6"_sid, TextLayerTagSecond);
+        }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 7", &text7))
         {
             _textManager.SetBufferRender("text7"_sid, text7);

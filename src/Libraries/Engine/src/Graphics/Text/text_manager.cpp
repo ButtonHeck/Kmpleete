@@ -267,6 +267,25 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetBufferLayerTag(const StringID& bufferSid, Int32 layerTag) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.clusterParameters.layerTag == layerTag)
+            {
+                return;
+            }
+            bufferIter->second.parameters.clusterParameters.layerTag = layerTag;
+
+            bufferIter->second.state.upToDate = false;
+            _UpdateRenderDataValidity(bufferSid, "render data strictly invalid"_true);
+        }}
+        //--------------------------------------------------------------------------
+
         void TextManager::SetBufferPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
