@@ -71,6 +71,11 @@ namespace Kmpleete
     static constexpr auto TextLayerTagFirst = 0;
     static constexpr auto TextLayerTagSecond = 1;
 
+    static auto drawLayer1 = true;
+    static auto drawLayer2 = true;
+    static auto drawFontDefault = true;
+    static auto drawFontOpenSans = true;
+
 
     using namespace Graphics::VKBits;
 
@@ -267,25 +272,25 @@ namespace Kmpleete
 
         renderer.BeginRendering(drawArea, { colorAttachmentInfo }, depthStencilAttachmentInfo);
 
-        if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }))
+        if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }) && (drawFontDefault || drawLayer1))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true) });
             const auto& clusterRangeData = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
-        if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }))
+        if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }) && (drawFontDefault || drawLayer2))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true) });
             const auto& clusterRangeData = textRenderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
-        if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagFirst }))
+        if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagFirst }) && (drawFontOpenSans || drawLayer1))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true) });
             const auto& clusterRangeData = textRenderData.clustersRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagFirst });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
-        if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }))
+        if (textRenderData.clustersRanges.contains({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }) && (drawFontOpenSans || drawLayer2))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true) });
             const auto& clusterRangeData = textRenderData.clustersRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond });
@@ -335,6 +340,13 @@ namespace Kmpleete
         ImGui::Checkbox("Bounding boxes", &drawBBoxes);
         ImGui::SameLine();
         ImGui::Checkbox("Grid", &drawGrid);
+        ImGui::Checkbox("Layer 1", &drawLayer1);
+        ImGui::SameLine();
+        ImGui::Checkbox("Layer 2", &drawLayer2);
+        ImGui::SameLine();
+        ImGui::Checkbox("Default font", &drawFontDefault);
+        ImGui::SameLine();
+        ImGui::Checkbox("OpenSans font", &drawFontOpenSans);
         ImGui::Separator();
         
         static auto text1 = true;
@@ -437,10 +449,12 @@ namespace Kmpleete
         {
             _textManager.RemoveBuffer("text2"_sid);
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 3", &text3))
         {
             _textManager.SetBufferRender("text3"_sid, text3);
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 4", &text4))
         {
             _textManager.SetBufferRender("text4"_sid, text4);
@@ -453,6 +467,7 @@ namespace Kmpleete
                 _textManager.SetBufferPixelSize("text4"_sid, float(text4size));
             }
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 5", &text5))
         {
             _textManager.SetBufferRender("text5"_sid, text5);
@@ -475,6 +490,7 @@ namespace Kmpleete
         {
             _textManager.SetBufferLocalizedTextCount("text5"_sid, ++text5count);
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 6", &text6))
         {
             _textManager.SetBufferRender("text6"_sid, text6);
@@ -508,6 +524,7 @@ namespace Kmpleete
         {
             _textManager.SetBufferText("text7"_sid, "Text updated successfully!");
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 8", &text8))
         {
             _textManager.SetBufferRender("text8"_sid, text8);
@@ -520,6 +537,7 @@ namespace Kmpleete
                 _textManager.SetBufferPixelSize("text8"_sid, float(text8size));
             }
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 9", &text9))
         {
             _textManager.SetBufferRender("text9"_sid, text9);
@@ -532,6 +550,7 @@ namespace Kmpleete
                 _textManager.SetBufferPixelSize("text9"_sid, float(text9size));
             }
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 10", &text10))
         {
             _textManager.SetBufferRender("text10"_sid, text10);
@@ -544,6 +563,7 @@ namespace Kmpleete
                 _textManager.SetBufferPixelSize("text10"_sid, float(text10size));
             }
         }
+        ImGui::Separator();
         if (ImGui::Checkbox("Text 11", &text11))
         {
             _textManager.SetBufferRender("text11"_sid, text11);
