@@ -406,3 +406,163 @@ TEST_CASE("Geometry ContainsPoint 3D with offset tests", "[math][geometry]")
     REQUIRE(rectFloat.ContainsPoint(pointF, 0.5f));
 }
 //--------------------------------------------------------------------------
+
+
+TEST_CASE("Geometry MapPoint 2D tests", "[math][geometry]")
+{
+    using namespace Kmpleete::Math;
+
+    // Identity mapping: source and destination ranges are equal, the point does not change
+    {
+        Point2F point(3.0f, 4.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 10.0f, 10.0f });
+        REQUIRE((point.x == 3.0f && point.y == 4.0f));
+    }
+
+    // Scaling up: [0, 10] -> [0, 100]
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((point.x == 50.0f && point.y == 50.0f));
+    }
+
+    // Scaling down: [0, 10] -> [0, 1]
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 1.0f, 1.0f });
+        REQUIRE((point.x == 0.5f && point.y == 0.5f));
+    }
+
+    // Different source and destination origins: [0, 10] -> [20, 40]
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 20.0f, 20.0f }, { 40.0f, 40.0f });
+        REQUIRE((point.x == 30.0f && point.y == 30.0f));
+    }
+
+    // Endpoints map exactly to the destination range boundaries
+    {
+        Point2F point(0.0f, 10.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 20.0f, 20.0f }, { 40.0f, 40.0f });
+        REQUIRE((point.x == 20.0f && point.y == 40.0f));
+    }
+
+    // Negative source range: [-10, 10] -> [0, 100]
+    {
+        Point2F point(0.0f, 0.0f);
+        MapPoint(point, { -10.0f, -10.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((point.x == 50.0f && point.y == 50.0f));
+    }
+
+    // Reversed source range: [10, 0] -> [0, 100]
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((point.x == 50.0f && point.y == 50.0f));
+    }
+
+    // Inverted destination range: [0, 10] -> [100, 0]
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 100.0f, 100.0f }, { 0.0f, 0.0f });
+        REQUIRE((point.x == 50.0f && point.y == 50.0f));
+
+        point = Point2F(0.0f, 0.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 100.0f, 100.0f }, { 0.0f, 0.0f });
+        REQUIRE((point.x == 100.0f && point.y == 100.0f));
+
+        point = Point2F(10.0f, 10.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 100.0f, 100.0f }, { 0.0f, 0.0f });
+        REQUIRE((point.x == 0.0f && point.y == 0.0f));
+    }
+
+    // Axes are mapped independently
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 100.0f }, { 0.0f, 0.0f }, { 100.0f, 1000.0f });
+        REQUIRE((point.x == 50.0f && point.y == 50.0f));
+    }
+}
+//--------------------------------------------------------------------------
+
+
+TEST_CASE("Geometry MapPoint 2D degenerate range tests", "[math][geometry]")
+{
+    using namespace Kmpleete::Math;
+
+    // Degenerate source range on both axes: the point is returned unchanged
+    {
+        Point2F point(3.0f, 7.0f);
+        MapPoint(point, { 5.0f, 5.0f }, { 5.0f, 5.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((point.x == 3.0f && point.y == 7.0f));
+    }
+
+    // Degenerate source range on a single axis only
+    {
+        Point2F point(5.0f, 7.0f);
+        MapPoint(point, { 0.0f, 5.0f }, { 10.0f, 5.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((point.x == 50.0f && point.y == 7.0f));
+    }
+}
+//--------------------------------------------------------------------------
+
+
+TEST_CASE("Geometry MapPoint 2D clamp tests", "[math][geometry]")
+{
+    using namespace Kmpleete::Math;
+
+    // Values outside the source range are not clamped by default
+    {
+        Point2F point(15.0f, -5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((point.x == 150.0f && point.y == -50.0f));
+    }
+
+    // With clamping enabled, out-of-range results are clamped to the destination range
+    {
+        Point2F point(15.0f, -5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f }, true);
+        REQUIRE((point.x == 100.0f && point.y == 0.0f));
+    }
+
+    // In-range values are unaffected by clamping
+    {
+        Point2F point(5.0f, 5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f }, true);
+        REQUIRE((point.x == 50.0f && point.y == 50.0f));
+    }
+
+    // Clamping works for a negative destination range
+    {
+        Point2F point(15.0f, -5.0f);
+        MapPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { -100.0f, -100.0f }, { 0.0f, 0.0f }, true);
+        REQUIRE((point.x == 0.0f && point.y == -100.0f));
+    }
+}
+//--------------------------------------------------------------------------
+
+
+TEST_CASE("Geometry MappedPoint 2D tests", "[math][geometry]")
+{
+    using namespace Kmpleete::Math;
+
+    // MappedPoint returns a new point and leaves the source untouched
+    {
+        const Point2F point(5.0f, 5.0f);
+        const Point2F mapped = MappedPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f });
+        REQUIRE((mapped.x == 50.0f && mapped.y == 50.0f));
+        REQUIRE((point.x == 5.0f && point.y == 5.0f));
+    }
+
+    // MappedPoint result matches MapPoint for the same arguments
+    {
+        const Point2F point(15.0f, -5.0f);
+        const Point2F mapped = MappedPoint(point, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f }, true);
+
+        Point2F expected(15.0f, -5.0f);
+        MapPoint(expected, { 0.0f, 0.0f }, { 10.0f, 10.0f }, { 0.0f, 0.0f }, { 100.0f, 100.0f }, true);
+
+        REQUIRE(mapped == expected);
+    }
+}
+//--------------------------------------------------------------------------
