@@ -109,8 +109,8 @@ namespace Kmpleete
         KMP_NODISCARD const Math::Size2I& GetFramebufferSize() const noexcept;
         KMP_NODISCARD Math::Rect2F GetViewport() const noexcept;
 
-        KMP_NODISCARD Math::Vec2F ToNDC(float x, float y) const;
-        KMP_NODISCARD Math::Vec2F FromNDC(float x, float y) const;
+        KMP_NODISCARD Math::Point2F ToNDC(float x, float y) const;
+        KMP_NODISCARD Math::Point2F FromNDC(float x, float y) const;
 
         KMP_NODISCARD bool IsIconified() const noexcept;
         KMP_NODISCARD UInt32 GetDPI() const noexcept;

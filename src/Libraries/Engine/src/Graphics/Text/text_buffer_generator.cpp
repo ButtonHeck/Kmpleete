@@ -142,11 +142,11 @@ namespace Kmpleete
             }
             //--------------------------------------------------------------------------
 
-            KMP_NODISCARD Array<Math::Vec2F, 4> CreateTextCharacterVertices(const StaticContext& stContext, const TextCursor& cursor)
+            KMP_NODISCARD Array<Math::Point2F, 4> CreateTextCharacterVertices(const StaticContext& stContext, const TextCursor& cursor)
             {
                 using namespace Math;
 
-                return Array<Math::Vec2F, 4>{
+                return Array<Math::Point2F, 4>{
                     MappedPoint({ cursor.xpos,            cursor.ypos - cursor.h }, stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
                     MappedPoint({ cursor.xpos,            cursor.ypos },            stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
                     MappedPoint({ cursor.xpos + cursor.w, cursor.ypos },            stContext.viewportCoordinateMin, stContext.viewportSize, ViewportCoordinate::MinNDC, ViewportCoordinate::MaxNDC),
@@ -155,7 +155,7 @@ namespace Kmpleete
             }
             //--------------------------------------------------------------------------
 
-            void PushTextVertices(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor, const Array<Math::Vec2F, 4>& positions)
+            void PushTextVertices(const StaticContext& stContext, DynamicContext& dynContext, const TextCursor& cursor, const Array<Math::Point2F, 4>& positions)
             {
                 const auto& glyph = cursor.glyph;
 

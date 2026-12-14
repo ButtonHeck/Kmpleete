@@ -13,8 +13,8 @@ namespace Kmpleete
         class KMP_API ViewportCoordinate
         {
         public:
-            static constexpr auto MinNDC = Vec2F{ -1.0f, -1.0f };
-            static constexpr auto MaxNDC = Vec2F{ 1.0f, 1.0f };
+            static constexpr auto MinNDC = Point2F{ -1.0f, -1.0f };
+            static constexpr auto MaxNDC = Point2F{ 1.0f, 1.0f };
 
             enum class Mode
             {

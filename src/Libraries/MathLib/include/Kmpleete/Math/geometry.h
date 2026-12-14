@@ -18,21 +18,6 @@ namespace Kmpleete
     //! Definitions of commonly used geometric primitives backed by the GLM library structs/functions
     namespace Math
     {
-        using Point2I = glm::ivec2;
-        using Point2F = glm::vec2;
-
-        using Point3I = glm::ivec3;
-        using Point3F = glm::vec3;
-
-        using Point4I = glm::ivec4;
-        using Point4F = glm::vec4;
-
-        using Size2I = glm::ivec2;
-        using Size2F = glm::vec2;
-
-        using Size3I = glm::ivec3;
-        using Size3F = glm::vec3;
-
         using Vec2I = glm::ivec2;
         using Vec2F = glm::vec2;
 
@@ -41,6 +26,21 @@ namespace Kmpleete
 
         using Vec4I = glm::ivec4;
         using Vec4F = glm::vec4;
+
+        using Point2I = Vec2I;
+        using Point2F = Vec2F;
+
+        using Point3I = Vec3I;
+        using Point3F = Vec3F;
+
+        using Point4I = Vec4I;
+        using Point4F = Vec4F;
+
+        using Size2I = Vec2I;
+        using Size2F = Vec2F;
+
+        using Size3I = Vec3I;
+        using Size3F = Vec3F;
         //--------------------------------------------------------------------------
 
         static constexpr Vec3F UnitVectorX =        Vec3F{  1.0f,  0.0f,  0.0f };
@@ -166,7 +166,7 @@ namespace Kmpleete
         static constexpr Mat4 IdentityMatrix = Mat4(1.0f);
 
 
-        KMP_API void MapPoint(Vec2F& point, const Vec2F& fromMin, const Vec2F& fromMax, const Vec2F& toMin, const Vec2F& toMax, bool clamp = false);
-        KMP_NODISCARD KMP_API Vec2F MappedPoint(const Vec2F& point, const Vec2F& fromMin, const Vec2F& fromMax, const Vec2F& toMin, const Vec2F& toMax, bool clamp = false);
+        KMP_API void MapPoint(Point2F& point, const Point2F& fromMin, const Point2F& fromMax, const Point2F& toMin, const Point2F& toMax, bool clamp = false);
+        KMP_NODISCARD KMP_API Point2F MappedPoint(const Point2F& point, const Point2F& fromMin, const Point2F& fromMax, const Point2F& toMin, const Point2F& toMax, bool clamp = false);
     }
 }

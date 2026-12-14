@@ -108,7 +108,7 @@ namespace Kmpleete
     //--------------------------------------------------------------------------
 
 
-    Math::Vec2F Window::ToNDC(float x, float y) const
+    Math::Point2F Window::ToNDC(float x, float y) const
     {
         const auto& framebufferSize = GetFramebufferSize();
         return Math::MappedPoint({ x, y }, 
@@ -118,7 +118,7 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    Math::Vec2F Window::FromNDC(float x, float y) const
+    Math::Point2F Window::FromNDC(float x, float y) const
     {
         const auto& framebufferSize = GetFramebufferSize();
         return Math::MappedPoint({ x, y },
