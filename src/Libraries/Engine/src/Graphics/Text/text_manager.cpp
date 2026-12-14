@@ -248,6 +248,25 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        void TextManager::SetBufferFont(const StringID& bufferSid, const StringID& fontSid) KMP_PROFILING(ProfileLevelMinor)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.clusterParameters.fontSid == fontSid)
+            {
+                return;
+            }
+            bufferIter->second.parameters.clusterParameters.fontSid = fontSid;
+
+            bufferIter->second.state.upToDate = false;
+            _UpdateRenderDataValidity(bufferSid, "render data strictly invalid"_true);
+        }}
+        //--------------------------------------------------------------------------
+
         void TextManager::SetBufferPixelSize(const StringID& bufferSid, float pixelSize) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);

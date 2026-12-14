@@ -473,6 +473,16 @@ namespace Kmpleete
         {
             _textManager.SetBufferRender("text6"_sid, text6);
         }
+        ImGui::SameLine();
+        if (ImGui::Button("Default font##text6"))
+        {
+            _textManager.SetBufferFont("text6"_sid, Assets::FontAssetManager::DefaultFontSID);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("OpenSans font##text6"))
+        {
+            _textManager.SetBufferFont("text6"_sid, "OpenSans-Regular.ttf"_sid);
+        }
         if (ImGui::Checkbox("Text 7", &text7))
         {
             _textManager.SetBufferRender("text7"_sid, text7);
