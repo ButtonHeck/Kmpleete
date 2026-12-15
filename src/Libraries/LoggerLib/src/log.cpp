@@ -1,7 +1,7 @@
 #if not defined (KMP_CONFIG_TYPE_PRODUCTION)
 
 #include "Kmpleete/Log/log.h"
-#include "Kmpleete/Time/helper_functions.h"
+#include "Kmpleete/Time/time_functions.h"
 
 #include <spdlog/async.h>
 #include <spdlog/sinks/stdout_color_sinks.h>

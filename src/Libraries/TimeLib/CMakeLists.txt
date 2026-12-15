@@ -9,10 +9,10 @@ add_library(TimeLib)
 AddTargetSourcesGroup(TimeLib "Time"
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Time/clock.h
     ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Time/timer.h
-    ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Time/helper_functions.h
+    ${CMAKE_CURRENT_LIST_DIR}/include/Kmpleete/Time/time_functions.h
     ${CMAKE_CURRENT_LIST_DIR}/src/clock.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/timer.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/src/helper_functions.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/src/time_functions.cpp
 )
 
 SetupCompilerOptions(TimeLib)

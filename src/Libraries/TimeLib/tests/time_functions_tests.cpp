@@ -1,4 +1,4 @@
-#include "Kmpleete/Time/helper_functions.h"
+#include "Kmpleete/Time/time_functions.h"
 #include "Kmpleete/Base/pointers.h"
 #include "Kmpleete/Base/types_aliases.h"
 

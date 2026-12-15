@@ -1,4 +1,4 @@
-#include "Kmpleete/Time/helper_functions.h"
+#include "Kmpleete/Time/time_functions.h"
 #include "Kmpleete/Base/platform.h"
 
 #include <chrono>

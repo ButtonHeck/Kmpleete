@@ -1,6 +1,6 @@
 #include "Kmpleete/Core/stacktrace.h"
 #include "Kmpleete/Application/application_context.h"
-#include "Kmpleete/Time/helper_functions.h"
+#include "Kmpleete/Time/time_functions.h"
 #include "Kmpleete/Utils/string_utils.h"
 #include "Kmpleete/Filesystem/filesystem.h"
 #include "Kmpleete/Base/named_bool.h"
