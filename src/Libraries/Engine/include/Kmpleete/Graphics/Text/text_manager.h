@@ -12,6 +12,7 @@
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
 #include "Kmpleete/Graphics/Text/text_buffer.h"
+#include "Kmpleete/Graphics/Text/text_render_data.h"
 
 
 namespace Kmpleete
