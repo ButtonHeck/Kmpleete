@@ -90,7 +90,7 @@ namespace Kmpleete
         , _textManager(textManager)
         , _imguiImpl(nullptr)
         , _windowContentScaleHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnWindowContentScaleEvent))
-        , _textRenderDataChangeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnTextRenderDataChangeEvent))
+        , _textStaticRenderDataChangeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnTextStaticRenderDataChangeEvent))
         , _localeChangeHandler(_eventDispatcher, KMP_BIND(TextRenderingFrameListener::_OnLocaleChangeEvent))
     {
         _FillDictionary();
@@ -245,7 +245,7 @@ namespace Kmpleete
         const auto drawArea = VkRect2D{ VkOffset2D{.x = 0, .y = 0 }, vulkanDevice.GetCurrentExtent() };
         const auto viewport = Graphics::VKUtils::CreateViewport(_graphicsBackend.GetViewport());
         const auto& descriptorSetManager = vulkanDevice.GetDescriptorSetManager();
-        const auto& textRenderData = _textManager.GetTextRenderData();
+        const auto& textRenderData = _textManager.GetStaticTextRenderData();
 
         renderer.SetViewport(viewport);
         renderer.SetScissor(drawArea);
@@ -438,7 +438,7 @@ namespace Kmpleete
         if (ImGui::Button("Add##text2"))
         {
             _textManager.AddBuffer("text2"_sid,
-                { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
+                { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst },
                   Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid },
                   48.0f, {{ 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }} }
             );
@@ -581,7 +581,7 @@ namespace Kmpleete
         {
             const auto bboxFillColor = IM_COL32(100, 100, 100, 25);
             const auto bboxBorderColor = IM_COL32(100, 100, 100, 50);
-            const auto& textsMetrics = _textManager.GetTextRenderData().metrics;
+            const auto& textsMetrics = _textManager.GetStaticTextRenderData().metrics;
             for (const auto& [bufferSid, textMetric] : textsMetrics)
             {
                 const auto& boundingBox = textMetric.boundingBox;
@@ -650,7 +650,7 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
-    bool TextRenderingFrameListener::_OnTextRenderDataChangeEvent(Events::TextRenderDataChangeEvent&)
+    bool TextRenderingFrameListener::_OnTextStaticRenderDataChangeEvent(Events::TextStaticRenderDataChangeEvent&)
     {
         _UpdateTextBuffer(false);
         return true;
@@ -697,7 +697,7 @@ namespace Kmpleete
         auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
         const auto& vulkanRenderer = vulkanDevice.GetRenderer();
 
-        const auto& vertices = _textManager.GetTextRenderData().vertices;
+        const auto& vertices = _textManager.GetStaticTextRenderData().vertices;
         const auto vertexBufferSize = UInt32(vertices.size() * sizeof(Graphics::GlyphVertex));
 
         if (vertexBufferSize == 0)
@@ -725,58 +725,58 @@ namespace Kmpleete
     void TextRenderingFrameListener::_GenerateTextVertices()
     {
         _textManager.AddBuffer("text1"_sid, 
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst },
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"_sid },
               32.0f, {{ -0.9f, 0.0f, Math::ViewportCoordinate::Mode::NDC }}, Graphics::Colors::Red40_8I, Graphics::TextBufferConstraints{ 0.5f, Graphics::TextWrapping::ByWord, 3 } }
         );
         _textManager.AddBuffer("text2"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst },
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "untranslated"_sid },
               48.0f, {{ 20.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text3"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }, 
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst },
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "govern"_sid },
               48.0f, {{ 500.0f, 200.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text4"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "0123456789!@#$%^&*()'~`,./<>+-_=;:?"_sid },
               30.0f, {{ -0.3f, -0.9f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text5"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond }, 
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Plural, TranslationDomain, "textsParenthesis"_sid, 0 },
               48.0f, {{ 0.0f, 350.0f, Math::ViewportCoordinate::Mode::Absolute }} }
         );
         _textManager.AddBuffer("text6"_sid,
-            { { "OpenSans-Regular.ttf"_sid, TextLayerTagSecond }, 
+            { Graphics::TextBufferUsage::Static, { "OpenSans-Regular.ttf"_sid, TextLayerTagSecond },
               Graphics::TextBufferLocalizationSource{ Localization::TranslationType::Direct, TranslationDomain, "other font"_sid },
               48.0f, {{ -1.0f, 0.8f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text7"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Text from source code",
               48.0f, {{ -1.0f, -0.3f, Math::ViewportCoordinate::Mode::NDC }} }
         );
         _textManager.AddBuffer("text8"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Ascend line anchor text",
               48.0f, {{ -1.0f, -1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine } }
         );
         _textManager.AddBuffer("text9"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Descend line anchor text ggf",
               36.0f, {{ -1.0f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
         );
         _textManager.AddBuffer("text10"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Text that should be separated    by words, if not - please fix appropriately!",
               36.0f, {{ -0.3f, -0.8f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine }, 
               Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.4f, Graphics::TextWrapping::ByWord, 3 } }
         );
         _textManager.AddBuffer("text11"_sid,
-            { { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
+            { Graphics::TextBufferUsage::Static, { Assets::FontAssetManager::DefaultFontSID, TextLayerTagSecond },
               "Text_with_long_first_word, but still it should be wrapped correctly",
               36.0f, {{ -0.3f, -0.5f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine },
               Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.3f, Graphics::TextWrapping::ByWord, 3 } }

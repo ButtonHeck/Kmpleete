@@ -8,6 +8,7 @@
 #include "Kmpleete/Assets/font_asset_manager.h"
 #include "Kmpleete/Localization/localization_base.h"
 #include "Kmpleete/Localization/localization_manager.h"
+#include "Kmpleete/Math/geometry.h"
 #include "Kmpleete/Math/viewport_coordinate.h"
 #include "Kmpleete/Graphics/graphics_base.h"
 #include "Kmpleete/Graphics/graphics_backend.h"
@@ -31,8 +32,10 @@ namespace Kmpleete
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
             void SetScale(float scale);
             void Update(bool forced = false);
-            KMP_NODISCARD const TextRenderData& GetTextRenderData() const noexcept;
+
             KMP_NODISCARD BufferLayout GetTextBufferLayout(UInt32 baseLocation = 0) const noexcept;
+            KMP_NODISCARD const StaticTextRenderData& GetStaticTextRenderData() const noexcept;
+            KMP_NODISCARD const DynamicTextRenderData& GetDynamicTextRenderData() const noexcept;
 
             SizeT AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender = true, bool replace = false);
             bool RemoveBuffer(const StringID& bufferSid);
@@ -57,13 +60,20 @@ namespace Kmpleete
 
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
             KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferLocalizationSource& parameters);
+
             KMP_NODISCARD SizeT _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             SizeT _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
-            void _ResetRenderData();
-            void _PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices, bool forced);
-            void _FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices);
-            void _UpdateIndividualBuffers();
-            void _UpdateRenderDataValidity(const StringID& bufferSid, bool renderDataStrictlyInvalid = false);
+
+            void _UpdateStaticRenderData(bool forced);
+            void _UpdateDynamicRenderData(bool forced);
+            void _ResetRenderData(StaticTextRenderData& renderData);
+            void _ResetStaticRenderData();
+            void _ResetDynamicRenderData();
+            void _PrepareClusters(StaticTextRenderData& renderData, Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices, bool forced);
+            void _FillStaticRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices);
+            void _FillDynamicRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices);
+            void _UpdateIndividualBuffers(StaticTextRenderData& renderData);
+            void _UpdateRenderDataValidity(const StringID& bufferSid, TextBufferUsage usage, bool renderDataStrictlyInvalid = false);
             KMP_NODISCARD bool _PreUpdateBuffer(TextBuffer& buffer, const StringID& bufferSid);
 
         private:
@@ -73,7 +83,9 @@ namespace Kmpleete
 
             TextUniformState _state;
             HashMap<StringID, TextBuffer> _buffers;
-            TextRenderData _renderData;
+            HashMap<StringID, Math::Mat4> _dynamicTransforms;
+            StaticTextRenderData _staticRenderData;
+            DynamicTextRenderData _dynamicRenderData;
         };
         //--------------------------------------------------------------------------
     }

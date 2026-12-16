@@ -5,12 +5,29 @@
 #include "Kmpleete/Base/string_id.h"
 #include "Kmpleete/Graphics/Text/text_buffer.h"
 #include "Kmpleete/Graphics/Text/glyph.h"
+#include "Kmpleete/Math/geometry.h"
 
 
 namespace Kmpleete
 {
     namespace Graphics
     {
+        static constexpr SizeT MaxDynamicBuffersRenderCount = 64;
+
+
+        //! Enumeration of possible render data state, if render data is in Valid state it does not
+        //! need to be updated, BufferInvalid indicates that one or more of the renderable text buffer 
+        //! vertices regions should be updated, Invalid indicates that the entire vertices buffer should
+        //! be recreated (e.g. some text buffer vertices count has been changed)
+        enum class RenderDataValidity
+        {
+            Valid,
+            BufferInvalid,
+            Invalid
+        };
+        //--------------------------------------------------------------------------
+
+
         //! Vertices buffer data required during draw calls
         struct TextRenderBufferRange
         {
@@ -32,7 +49,7 @@ namespace Kmpleete
         //! text was flagged to be rendered or some renderable text's parameters were changed)
         //! TextManager updates data of this struct
         //! @see TextManager
-        struct TextRenderData
+        struct StaticTextRenderData
         {
             HashSet<StringID> bufferSids;
             Map<TextBufferClusterParameters, TextRenderBufferRange> clustersRanges;
@@ -43,20 +60,46 @@ namespace Kmpleete
         private:
             friend class TextManager;
 
-            enum class Validity
-            {
-                Valid,
-                BufferInvalid,
-                Invalid
-            };
-
-            Validity _validity = Validity::Valid;
+            RenderDataValidity _validity = RenderDataValidity::Valid;
         };
         //--------------------------------------------------------------------------
 
-        static_assert(IsCopyConstructible<TextRenderData>::value);
-        static_assert(IsCopyAssignable<TextRenderData>::value);
-        static_assert(IsMoveConstructible<TextRenderData>::value);
-        static_assert(IsMoveAssignable<TextRenderData>::value);
+        static_assert(IsCopyConstructible<StaticTextRenderData>::value);
+        static_assert(IsCopyAssignable<StaticTextRenderData>::value);
+        static_assert(IsMoveConstructible<StaticTextRenderData>::value);
+        static_assert(IsMoveAssignable<StaticTextRenderData>::value);
+
+
+        //! Same as StaticTextRenderData for dynamic text rendering
+        struct DynamicTextRenderData
+        {
+            StaticTextRenderData renderData;
+            Array<Math::Mat4, MaxDynamicBuffersRenderCount> transforms;
+            HashMap<StringID, SizeT> bufferTransformIndices;
+
+            void SetTransformsToDefault()
+            {
+                transforms.fill(Math::IdentityMatrix);
+            }
+
+            DynamicTextRenderData()
+                : renderData()
+                , transforms()
+                , bufferTransformIndices()
+            {
+                SetTransformsToDefault();
+            }
+
+        private:
+            friend class TextManager;
+
+            RenderDataValidity _validity = RenderDataValidity::Valid;
+        };
+        //--------------------------------------------------------------------------
+
+        static_assert(IsCopyConstructible<DynamicTextRenderData>::value);
+        static_assert(IsCopyAssignable<DynamicTextRenderData>::value);
+        static_assert(IsMoveConstructible<DynamicTextRenderData>::value);
+        static_assert(IsMoveAssignable<DynamicTextRenderData>::value);
     }
 }

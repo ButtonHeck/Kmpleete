@@ -53,7 +53,7 @@ namespace Kmpleete
         void _RenderImGui();
 
         bool _OnWindowContentScaleEvent(Events::WindowContentScaleEvent& event);
-        bool _OnTextRenderDataChangeEvent(Events::TextRenderDataChangeEvent& event);
+        bool _OnTextStaticRenderDataChangeEvent(Events::TextStaticRenderDataChangeEvent& event);
         bool _OnLocaleChangeEvent(Events::LocaleChangeEvent& event);
 
         void _FillDictionary();
@@ -70,7 +70,7 @@ namespace Kmpleete
         UPtr<ImGuiUtils::ImGuiImplementation> _imguiImpl;
 
         Events::EventHandlerGuard<Events::WindowContentScaleEvent> _windowContentScaleHandler;
-        Events::EventHandlerGuard<Events::TextRenderDataChangeEvent> _textRenderDataChangeHandler;
+        Events::EventHandlerGuard<Events::TextStaticRenderDataChangeEvent> _textStaticRenderDataChangeHandler;
         Events::EventHandlerGuard<Events::LocaleChangeEvent> _localeChangeHandler;
     };
     //--------------------------------------------------------------------------

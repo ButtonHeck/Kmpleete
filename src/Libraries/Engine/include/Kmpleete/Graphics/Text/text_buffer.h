@@ -109,6 +109,8 @@ namespace Kmpleete
             AscendLine,
             DescendLine
         };
+        //--------------------------------------------------------------------------
+
 
         //! Helper struct to store text buffer viewport coordinate relative to
         //! one of possible CoordinateLineAnchor value, e.g. coordinate of 0.0 on Y-axis
@@ -131,9 +133,21 @@ namespace Kmpleete
         static_assert(IsTriviallyMoveAssignable<TextBufferCoordinate>::value);
 
 
+        //! One of possible text usages enumeration, static text should better be placed
+        //! in the GPU-local memory, while dynamic should be capable of using GPU-memory
+        //! mapping capabilities
+        enum class TextBufferUsage
+        {
+            Static,
+            Dynamic
+        };
+        //--------------------------------------------------------------------------
+
+
         //! Helper struct to store parameters of a text buffer creation
         struct TextBufferParameters
         {
+            TextBufferUsage usage;
             TextBufferClusterParameters clusterParameters;
             std::variant<TextBufferLocalizationSource, String> textSourceParameters;
             float pixelSize;

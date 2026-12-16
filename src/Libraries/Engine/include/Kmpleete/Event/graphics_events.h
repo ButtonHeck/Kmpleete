@@ -13,11 +13,13 @@ namespace Kmpleete
     {
         static constexpr auto MultisamplingChangeEventTypeStr = "MultisamplingChangeEvent";
         static constexpr auto GraphicsResourcesRecreateEventTypeStr = "GraphicsResourcesRecreateEvent";
-        static constexpr auto TextRenderDataChangeEventTypeStr = "TextRenderDataChangeEvent";
+        static constexpr auto TextStaticRenderDataChangeEventTypeStr = "TextStaticRenderDataChangeEvent";
+        static constexpr auto TextDynamicRenderDataChangeEventTypeStr = "TextDynamicRenderDataChangeEvent";
 
         static constexpr auto MultisamplingChangeEventTypeID = ToStringID(MultisamplingChangeEventTypeStr);
         static constexpr auto GraphicsResourcesRecreateEventTypeID = ToStringID(GraphicsResourcesRecreateEventTypeStr);
-        static constexpr auto TextRenderDataChangeEventTypeID = ToStringID(TextRenderDataChangeEventTypeStr);
+        static constexpr auto TextStaticRenderDataChangeEventTypeID = ToStringID(TextStaticRenderDataChangeEventTypeStr);
+        static constexpr auto TextDynamicRenderDataChangeEventTypeID = ToStringID(TextDynamicRenderDataChangeEventTypeStr);
 
 
         struct GraphicsEvent : public Event
@@ -61,11 +63,50 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
 
-        struct TextRenderDataChangeEvent : public GraphicsEvent
+        struct TextStaticRenderDataChangeEvent : public GraphicsEvent
         {
-            EVENT_CLASS_TYPE(TextRenderDataChangeEventTypeStr)
+            EVENT_CLASS_TYPE(TextStaticRenderDataChangeEventTypeStr)
 
-            TextRenderDataChangeEvent() = default;
+            explicit TextStaticRenderDataChangeEvent(SizeT bufferSize) noexcept
+                : _bufferSize(bufferSize)
+            {}
+
+            KMP_NODISCARD SizeT GetBufferSize() const noexcept
+            {
+                return _bufferSize;
+            }
+
+            KMP_NODISCARD String ToString() const override
+            {
+                return Utils::Concatenate(GetName(), ": ", _bufferSize);
+            }
+
+        private:
+            const SizeT _bufferSize;
+        };
+        //--------------------------------------------------------------------------
+
+
+        struct TextDynamicRenderDataChangeEvent : public GraphicsEvent
+        {
+            EVENT_CLASS_TYPE(TextDynamicRenderDataChangeEventTypeStr)
+
+            explicit TextDynamicRenderDataChangeEvent(SizeT bufferSize) noexcept
+                : _bufferSize(bufferSize)
+            {}
+
+            KMP_NODISCARD SizeT GetBufferSize() const noexcept
+            {
+                return _bufferSize;
+            }
+
+            KMP_NODISCARD String ToString() const override
+            {
+                return Utils::Concatenate(GetName(), ": ", _bufferSize);
+            }
+
+        private:
+            const SizeT _bufferSize;
         };
         //--------------------------------------------------------------------------
     }

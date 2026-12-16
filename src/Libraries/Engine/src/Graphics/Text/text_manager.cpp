@@ -30,7 +30,8 @@ namespace Kmpleete
             if (_state.locale != localeSid)
             {
                 _state.locale = localeSid;
-                _renderData._validity = TextRenderData::Validity::Invalid;
+                _staticRenderData._validity = RenderDataValidity::Invalid;
+                _dynamicRenderData.renderData._validity = RenderDataValidity::Invalid;
             }
         }
         //--------------------------------------------------------------------------
@@ -40,39 +41,19 @@ namespace Kmpleete
             if (_state.scale != scale)
             {
                 _state.scale = scale;
-                _renderData._validity = TextRenderData::Validity::Invalid;
+                _staticRenderData._validity = RenderDataValidity::Invalid;
+                _dynamicRenderData.renderData._validity = RenderDataValidity::Invalid;
             }
         }
         //--------------------------------------------------------------------------
 
         void TextManager::Update(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            if (_renderData._validity == TextRenderData::Validity::Valid && not forced)
-            {
-                return;
-            }
-
-            if (_renderData._validity == TextRenderData::Validity::Invalid || forced)
-            {
-                _ResetRenderData();
-                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
-                _PrepareClusters(sortedVertices, forced);
-                _FillRenderData(sortedVertices);
-            }
-            else
-            {
-                _UpdateIndividualBuffers();
-            }
-
-            Events::QueueEvent(CreateUPtr<Events::TextRenderDataChangeEvent>());
+            _UpdateStaticRenderData(forced);
+            _UpdateDynamicRenderData(forced);
         }}
         //--------------------------------------------------------------------------
 
-        const TextRenderData& TextManager::GetTextRenderData() const noexcept
-        {
-            return _renderData;
-        }
-        //--------------------------------------------------------------------------
 
         BufferLayout TextManager::GetTextBufferLayout(UInt32 baseLocation /*= 0*/) const noexcept
         {
@@ -82,6 +63,19 @@ namespace Kmpleete
             };
         }
         //--------------------------------------------------------------------------
+
+        const StaticTextRenderData& TextManager::GetStaticTextRenderData() const noexcept
+        {
+            return _staticRenderData;
+        }
+        //--------------------------------------------------------------------------
+
+        const DynamicTextRenderData& TextManager::GetDynamicTextRenderData() const noexcept
+        {
+            return _dynamicRenderData;
+        }
+        //--------------------------------------------------------------------------
+
 
         SizeT TextManager::AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender /*= true*/, bool replace /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
@@ -123,6 +117,11 @@ namespace Kmpleete
                 SetBufferRender(bufferSid, setRender.value());
             }
 
+            if (storeParameters.usage == TextBufferUsage::Dynamic && (not _dynamicTransforms.contains(bufferSid) || replace))
+            {
+                _dynamicTransforms[bufferSid] = Math::IdentityMatrix;
+            }
+
             return verticesBuffered;
         }}
         //--------------------------------------------------------------------------
@@ -130,6 +129,7 @@ namespace Kmpleete
         bool TextManager::RemoveBuffer(const StringID& bufferSid) KMP_PROFILING(ProfileLevelImportant)
         {
             SetBufferRender(bufferSid, false);
+            _dynamicTransforms.erase(bufferSid);
             return _buffers.erase(bufferSid) != 0;
         }}
         //--------------------------------------------------------------------------
@@ -143,20 +143,21 @@ namespace Kmpleete
                 return;
             }
 
+            auto& renderData = bufferIter->second.parameters.usage == TextBufferUsage::Static ? _staticRenderData : _dynamicRenderData.renderData;
             if (render)
             {
-                const auto [iter, isAdded] = _renderData.bufferSids.insert(bufferSid);
+                const auto [iter, isAdded] = renderData.bufferSids.insert(bufferSid);
                 if (isAdded)
                 {
-                    _renderData._validity = TextRenderData::Validity::Invalid;
+                    renderData._validity = RenderDataValidity::Invalid;
                 }
             }
             else
             {
-                const auto erased = (_renderData.bufferSids.erase(bufferSid) != 0);
+                const auto erased = (renderData.bufferSids.erase(bufferSid) != 0);
                 if (erased)
                 {
-                    _renderData._validity = TextRenderData::Validity::Invalid;
+                    renderData._validity = RenderDataValidity::Invalid;
                 }
             }
         }}
@@ -188,7 +189,7 @@ namespace Kmpleete
             bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
 
             bufferIter->second.state.upToDate = false;
-            _UpdateRenderDataValidity(bufferSid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage);
         }}
         //--------------------------------------------------------------------------
 
@@ -208,7 +209,7 @@ namespace Kmpleete
             bufferIter->second.parameters.coordinate.anchor = lineAnchor;
 
             bufferIter->second.state.upToDate = false;
-            _UpdateRenderDataValidity(bufferSid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage);
         }}
         //--------------------------------------------------------------------------
 
@@ -228,7 +229,7 @@ namespace Kmpleete
             bufferIter->second.parameters.viewportSid = viewportSid;
 
             bufferIter->second.state.upToDate = false;
-            _UpdateRenderDataValidity(bufferSid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage);
         }}
         //--------------------------------------------------------------------------
 
@@ -248,7 +249,7 @@ namespace Kmpleete
             bufferIter->second.parameters.color = color;
 
             bufferIter->second.state.upToDate = false;
-            _UpdateRenderDataValidity(bufferSid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage);
         }}
         //--------------------------------------------------------------------------
 
@@ -268,7 +269,7 @@ namespace Kmpleete
             bufferIter->second.parameters.clusterParameters.fontSid = fontSid;
 
             bufferIter->second.state.upToDate = false;
-            _UpdateRenderDataValidity(bufferSid, "render data strictly invalid"_true);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, "render data strictly invalid"_true);
         }}
         //--------------------------------------------------------------------------
 
@@ -288,7 +289,7 @@ namespace Kmpleete
             bufferIter->second.parameters.clusterParameters.layerTag = layerTag;
 
             bufferIter->second.state.upToDate = false;
-            _UpdateRenderDataValidity(bufferSid, "render data strictly invalid"_true);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, "render data strictly invalid"_true);
         }}
         //--------------------------------------------------------------------------
 
@@ -314,7 +315,7 @@ namespace Kmpleete
             bufferIter->second.parameters.pixelSize = pixelSize;
 
             const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
-            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -340,7 +341,7 @@ namespace Kmpleete
             textLocalizedParameters.count = count;
 
             const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
-            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -366,7 +367,7 @@ namespace Kmpleete
             bufferText = text;
 
             const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
-            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -386,7 +387,7 @@ namespace Kmpleete
             bufferIter->second.parameters.constraints.normalizedWidthConstraint = widthConstraint;
 
             const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
-            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -406,7 +407,7 @@ namespace Kmpleete
             bufferIter->second.parameters.constraints.maxLineCount = maxLines;
 
             const auto renderDataMarkStrictlyInvalid = _PreUpdateBuffer(bufferIter->second, bufferSid);
-            _UpdateRenderDataValidity(bufferSid, renderDataMarkStrictlyInvalid);
+            _UpdateRenderDataValidity(bufferSid, bufferIter->second.parameters.usage, renderDataMarkStrictlyInvalid);
         }}
         //--------------------------------------------------------------------------
 
@@ -464,6 +465,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+
         SizeT TextManager::_TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportant)
         {
             SizeT verticesBuffered = 0ULL;
@@ -505,21 +507,83 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_ResetRenderData()
+
+        void TextManager::_UpdateStaticRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            _renderData._validity = TextRenderData::Validity::Valid;
-            _renderData.clustersRanges.clear();
-            _renderData.vertices.clear();
-            _renderData.metrics.clear();
-            _renderData.metrics.reserve(_renderData.bufferSids.size());
-            _renderData.buffersRanges.clear();
-            _renderData.buffersRanges.reserve(_renderData.bufferSids.size());
+            if (_staticRenderData._validity == RenderDataValidity::Valid && not forced)
+            {
+                return;
+            }
+
+            if (_staticRenderData._validity == RenderDataValidity::Invalid || forced)
+            {
+                _ResetStaticRenderData();
+                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
+                _PrepareClusters(_staticRenderData, sortedVertices, forced);
+                _FillStaticRenderData(sortedVertices);
+            }
+            else
+            {
+                _UpdateIndividualBuffers(_staticRenderData);
+            }
+
+            Events::QueueEvent(CreateUPtr<Events::TextStaticRenderDataChangeEvent>(_staticRenderData.vertices.size() * sizeof(GlyphVertex)));
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_UpdateDynamicRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            if (_dynamicRenderData.renderData._validity == RenderDataValidity::Valid && not forced)
+            {
+                return;
+            }
+
+            if (_dynamicRenderData.renderData._validity == RenderDataValidity::Invalid || forced)
+            {
+                _ResetDynamicRenderData();
+                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
+                _PrepareClusters(_dynamicRenderData.renderData, sortedVertices, forced);
+                _FillDynamicRenderData(sortedVertices);
+            }
+            else
+            {
+                _UpdateIndividualBuffers(_dynamicRenderData.renderData);
+            }
+
+            Events::QueueEvent(CreateUPtr<Events::TextDynamicRenderDataChangeEvent>(_dynamicRenderData.renderData.vertices.size() * sizeof(GlyphVertex)));
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_ResetRenderData(StaticTextRenderData& renderData)
+        {
+            renderData._validity = RenderDataValidity::Valid;
+            renderData.clustersRanges.clear();
+            renderData.vertices.clear();
+            renderData.metrics.clear();
+            renderData.metrics.reserve(renderData.bufferSids.size());
+            renderData.buffersRanges.clear();
+            renderData.buffersRanges.reserve(renderData.bufferSids.size());
         }
         //--------------------------------------------------------------------------
 
-        void TextManager::_PrepareClusters(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_ResetStaticRenderData()
         {
-            for (const auto& bufferSid : _renderData.bufferSids)
+            _ResetRenderData(_staticRenderData);
+        }
+        //--------------------------------------------------------------------------
+
+        void TextManager::_ResetDynamicRenderData()
+        {
+            _ResetRenderData(_dynamicRenderData.renderData);
+            _dynamicRenderData.SetTransformsToDefault();
+            _dynamicRenderData.bufferTransformIndices.clear();
+            _dynamicRenderData.bufferTransformIndices.reserve(_dynamicRenderData.renderData.bufferSids.size());
+        }
+        //--------------------------------------------------------------------------
+
+        void TextManager::_PrepareClusters(StaticTextRenderData& renderData, Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices, bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            for (const auto& bufferSid : renderData.bufferSids)
             {
                 const auto& bufferIter = _buffers.find(bufferSid);
                 if (bufferIter == _buffers.cend())
@@ -548,13 +612,13 @@ namespace Kmpleete
                 }
 
                 vertexBufferTempIter->second.push_back({ bufferSid, &bufferEntry.buffer.glyphsVertices });
-                _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
+                renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
                 bufferEntry.renderDataSynced = true;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_FillRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillStaticRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             UInt32 clusterOffset = 0;
             UInt32 bufferOffset = 0;
@@ -563,23 +627,61 @@ namespace Kmpleete
                 for (const auto& [bufferSid, bufferVerticesPtr] : bufferPtrs)
                 {
                     KMP_ASSERT(bufferVerticesPtr);
-                    Utils::AppendVectors(*bufferVerticesPtr, _renderData.vertices);
+                    Utils::AppendVectors(*bufferVerticesPtr, _staticRenderData.vertices);
 
                     const auto bufferVertexCount = UInt32(bufferVerticesPtr->size());
-                    _renderData.buffersRanges[bufferSid] = TextRenderBufferRange{ .vertexCount = bufferVertexCount, .vertexOffset = bufferOffset };
+                    _staticRenderData.buffersRanges[bufferSid] = TextRenderBufferRange{ .vertexCount = bufferVertexCount, .vertexOffset = bufferOffset };
                     bufferOffset += bufferVertexCount;
                 }
 
-                const auto vertexCount = UInt32(_renderData.vertices.size()) - clusterOffset;
-                _renderData.clustersRanges[clusterParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = clusterOffset };
+                const auto vertexCount = UInt32(_staticRenderData.vertices.size()) - clusterOffset;
+                _staticRenderData.clustersRanges[clusterParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = clusterOffset };
                 clusterOffset += vertexCount;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_UpdateIndividualBuffers() KMP_PROFILING(ProfileLevelImportantVerbose)
+        void TextManager::_FillDynamicRenderData(Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>>& sortedVertices) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
-            for (const auto& bufferSid : _renderData.bufferSids)
+            UInt32 clusterOffset = 0;
+            UInt32 bufferOffset = 0;
+            SizeT bufferTransformIndex = 0;
+            for (auto& [clusterParameters, bufferPtrs] : sortedVertices)
+            {
+                for (const auto& [bufferSid, bufferVerticesPtr] : bufferPtrs)
+                {
+                    KMP_ASSERT(bufferVerticesPtr);
+                    Utils::AppendVectors(*bufferVerticesPtr, _dynamicRenderData.renderData.vertices);
+
+                    const auto bufferVertexCount = UInt32(bufferVerticesPtr->size());
+                    _dynamicRenderData.renderData.buffersRanges[bufferSid] = TextRenderBufferRange{ .vertexCount = bufferVertexCount, .vertexOffset = bufferOffset };
+                    bufferOffset += bufferVertexCount;
+
+                    const auto transformIter = _dynamicTransforms.find(bufferSid);
+                    if (transformIter != _dynamicTransforms.cend() && (bufferTransformIndex + 1 < MaxDynamicBuffersRenderCount))
+                    {
+                        const auto& bufferTransform = transformIter->second;
+                        _dynamicRenderData.transforms[bufferTransformIndex] = bufferTransform;
+                        _dynamicRenderData.bufferTransformIndices[bufferSid] = bufferTransformIndex;
+                        ++bufferTransformIndex;
+                    }
+                    else
+                    {
+                        _dynamicRenderData.transforms[bufferTransformIndex] = Math::IdentityMatrix;
+                        _dynamicRenderData.bufferTransformIndices[bufferSid] = bufferTransformIndex;
+                    }
+                }
+
+                const auto vertexCount = UInt32(_dynamicRenderData.renderData.vertices.size()) - clusterOffset;
+                _dynamicRenderData.renderData.clustersRanges[clusterParameters] = TextRenderBufferRange{ .vertexCount = vertexCount, .vertexOffset = clusterOffset };
+                clusterOffset += vertexCount;
+            }
+        }}
+        //--------------------------------------------------------------------------
+
+        void TextManager::_UpdateIndividualBuffers(StaticTextRenderData& renderData) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            for (const auto& bufferSid : renderData.bufferSids)
             {
                 const auto& bufferIter = _buffers.find(bufferSid);
                 if (bufferIter == _buffers.cend())
@@ -593,8 +695,8 @@ namespace Kmpleete
                     continue;
                 }
 
-                const auto& bufferRangeIter = _renderData.buffersRanges.find(bufferSid);
-                if (bufferRangeIter == _renderData.buffersRanges.cend())
+                const auto& bufferRangeIter = renderData.buffersRanges.find(bufferSid);
+                if (bufferRangeIter == renderData.buffersRanges.cend())
                 {
                     continue;
                 }
@@ -606,29 +708,30 @@ namespace Kmpleete
 
                 const auto& bufferRange = bufferRangeIter->second;
                 std::memcpy(
-                    _renderData.vertices.data() + bufferRange.vertexOffset,
+                    renderData.vertices.data() + bufferRange.vertexOffset,
                     bufferEntry.buffer.glyphsVertices.data(),
                     bufferEntry.buffer.glyphsVertices.size() * sizeof(GlyphVertex)
                 );
-                _renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
+                renderData.metrics[bufferSid] = bufferEntry.buffer.metrics;
                 bufferEntry.renderDataSynced = true;
             }
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::_UpdateRenderDataValidity(const StringID& bufferSid, bool renderDataStrictlyInvalid /*= false*/)
+        void TextManager::_UpdateRenderDataValidity(const StringID& bufferSid, TextBufferUsage usage, bool renderDataStrictlyInvalid /*= false*/)
         {
-            if (_renderData.bufferSids.contains(bufferSid))
+            auto& renderData = usage == TextBufferUsage::Static ? _staticRenderData : _dynamicRenderData.renderData;
+            if (renderData.bufferSids.contains(bufferSid))
             {
                 if (renderDataStrictlyInvalid)
                 {
-                    _renderData._validity = TextRenderData::Validity::Invalid;
+                    renderData._validity = RenderDataValidity::Invalid;
                 }
                 else
                 {
-                    _renderData._validity = (_renderData._validity == TextRenderData::Validity::Invalid
-                        ? TextRenderData::Validity::Invalid
-                        : TextRenderData::Validity::BufferInvalid
+                    renderData._validity = (renderData._validity == RenderDataValidity::Invalid
+                        ? RenderDataValidity::Invalid
+                        : RenderDataValidity::BufferInvalid
                     );
                 }
             }
