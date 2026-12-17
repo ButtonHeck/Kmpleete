@@ -31,7 +31,10 @@ namespace Kmpleete
 
             void ProcessLocaleChange(const Localization::LocaleStrSID& localeSid);
             void SetScale(float scale);
+
             void Update(bool forced = false);
+            bool UpdateStaticRenderData(bool forced);
+            bool UpdateDynamicRenderData(bool forced);
 
             KMP_NODISCARD BufferLayout GetTextBufferLayout(UInt32 baseLocation = 0) const noexcept;
             KMP_NODISCARD const StaticTextRenderData& GetStaticTextRenderData() const noexcept;
@@ -55,6 +58,10 @@ namespace Kmpleete
             void SetBufferWidthConstraint(const StringID& bufferSid, float widthConstraint);
             void SetBufferMaxLinesConstraint(const StringID& bufferSid, UInt32 maxLines);
 
+            KMP_NODISCARD const Math::Mat4& GetBufferTransform(const StringID& bufferSid) const noexcept;
+            KMP_NODISCARD UInt32 GetBufferTransformIndex(const StringID& bufferSid) const noexcept;
+            void SetBufferTransform(const StringID& bufferSid, const Math::Mat4& transform);
+
         private:
             using GlyphVerticesBufferPtr = Vector<GlyphVertex>*;
 
@@ -64,8 +71,6 @@ namespace Kmpleete
             KMP_NODISCARD SizeT _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             SizeT _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
 
-            void _UpdateStaticRenderData(bool forced);
-            void _UpdateDynamicRenderData(bool forced);
             void _ResetRenderData(StaticTextRenderData& renderData);
             void _ResetStaticRenderData();
             void _ResetDynamicRenderData();

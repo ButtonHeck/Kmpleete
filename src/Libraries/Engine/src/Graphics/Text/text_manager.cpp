@@ -49,8 +49,60 @@ namespace Kmpleete
 
         void TextManager::Update(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportant)
         {
-            _UpdateStaticRenderData(forced);
-            _UpdateDynamicRenderData(forced);
+            if (UpdateStaticRenderData(forced))
+            {
+                Events::QueueEvent(CreateUPtr<Events::TextStaticRenderDataChangeEvent>(_staticRenderData.vertices.size() * sizeof(GlyphVertex)));
+            }
+            if (UpdateDynamicRenderData(forced))
+            {
+                Events::QueueEvent(CreateUPtr<Events::TextDynamicRenderDataChangeEvent>(_dynamicRenderData.renderData.vertices.size() * sizeof(GlyphVertex)));
+            }
+        }}
+        //--------------------------------------------------------------------------
+
+        bool TextManager::UpdateStaticRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            if (_staticRenderData._validity == RenderDataValidity::Valid && not forced)
+            {
+                return false;
+            }
+
+            if (_staticRenderData._validity == RenderDataValidity::Invalid || forced)
+            {
+                _ResetStaticRenderData();
+                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
+                _PrepareClusters(_staticRenderData, sortedVertices, forced);
+                _FillStaticRenderData(sortedVertices);
+            }
+            else
+            {
+                _UpdateIndividualBuffers(_staticRenderData);
+            }
+
+            return true;
+        }}
+        //--------------------------------------------------------------------------
+
+        bool TextManager::UpdateDynamicRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            if (_dynamicRenderData.renderData._validity == RenderDataValidity::Valid && not forced)
+            {
+                return false;
+            }
+
+            if (_dynamicRenderData.renderData._validity == RenderDataValidity::Invalid || forced)
+            {
+                _ResetDynamicRenderData();
+                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
+                _PrepareClusters(_dynamicRenderData.renderData, sortedVertices, forced);
+                _FillDynamicRenderData(sortedVertices);
+            }
+            else
+            {
+                _UpdateIndividualBuffers(_dynamicRenderData.renderData);
+            }
+
+            return true;
         }}
         //--------------------------------------------------------------------------
 
@@ -412,6 +464,62 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
 
+        const Math::Mat4& TextManager::GetBufferTransform(const StringID& bufferSid) const noexcept
+        {
+            const auto& transformIter = _dynamicTransforms.find(bufferSid);
+            if (transformIter == _dynamicTransforms.cend())
+            {
+                return Math::IdentityMatrix;
+            }
+
+            return transformIter->second;
+        }
+        //--------------------------------------------------------------------------
+
+        UInt32 TextManager::GetBufferTransformIndex(const StringID& bufferSid) const noexcept
+        {
+            const auto transformIndexIter = _dynamicRenderData.bufferTransformIndices.find(bufferSid);
+            if (transformIndexIter != _dynamicRenderData.bufferTransformIndices.cend())
+            {
+                return transformIndexIter->second;
+            }
+
+            return InvalidBufferTransformIndex;
+        }
+        //--------------------------------------------------------------------------
+
+        void TextManager::SetBufferTransform(const StringID& bufferSid, const Math::Mat4& transform)
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter == _buffers.cend())
+            {
+                return;
+            }
+
+            if (bufferIter->second.parameters.usage != TextBufferUsage::Dynamic)
+            {
+                return;
+            }
+
+            KMP_ASSERT(_dynamicTransforms.contains(bufferSid));
+            _dynamicTransforms[bufferSid] = transform;
+
+            if (not _dynamicRenderData.renderData.bufferSids.contains(bufferSid))
+            {
+                return;
+            }
+
+            const auto& transformIndexIter = _dynamicRenderData.bufferTransformIndices.find(bufferSid);
+            if (transformIndexIter == _dynamicRenderData.bufferTransformIndices.cend())
+            {
+                return;
+            }
+
+            _dynamicRenderData.transforms[transformIndexIter->second] = transform;
+        }
+        //--------------------------------------------------------------------------
+
+
         const Localization::TranslationStr& TextManager::_FindText(const TextBufferParameters& parameters) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (std::holds_alternative<String>(parameters.textSourceParameters))
@@ -508,52 +616,6 @@ namespace Kmpleete
         //--------------------------------------------------------------------------
 
 
-        void TextManager::_UpdateStaticRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
-        {
-            if (_staticRenderData._validity == RenderDataValidity::Valid && not forced)
-            {
-                return;
-            }
-
-            if (_staticRenderData._validity == RenderDataValidity::Invalid || forced)
-            {
-                _ResetStaticRenderData();
-                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
-                _PrepareClusters(_staticRenderData, sortedVertices, forced);
-                _FillStaticRenderData(sortedVertices);
-            }
-            else
-            {
-                _UpdateIndividualBuffers(_staticRenderData);
-            }
-
-            Events::QueueEvent(CreateUPtr<Events::TextStaticRenderDataChangeEvent>(_staticRenderData.vertices.size() * sizeof(GlyphVertex)));
-        }}
-        //--------------------------------------------------------------------------
-
-        void TextManager::_UpdateDynamicRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
-        {
-            if (_dynamicRenderData.renderData._validity == RenderDataValidity::Valid && not forced)
-            {
-                return;
-            }
-
-            if (_dynamicRenderData.renderData._validity == RenderDataValidity::Invalid || forced)
-            {
-                _ResetDynamicRenderData();
-                Map<TextBufferClusterParameters, Vector<Pair<StringID, GlyphVerticesBufferPtr>>> sortedVertices;
-                _PrepareClusters(_dynamicRenderData.renderData, sortedVertices, forced);
-                _FillDynamicRenderData(sortedVertices);
-            }
-            else
-            {
-                _UpdateIndividualBuffers(_dynamicRenderData.renderData);
-            }
-
-            Events::QueueEvent(CreateUPtr<Events::TextDynamicRenderDataChangeEvent>(_dynamicRenderData.renderData.vertices.size() * sizeof(GlyphVertex)));
-        }}
-        //--------------------------------------------------------------------------
-
         void TextManager::_ResetRenderData(StaticTextRenderData& renderData)
         {
             renderData._validity = RenderDataValidity::Valid;
@@ -645,7 +707,7 @@ namespace Kmpleete
         {
             UInt32 clusterOffset = 0;
             UInt32 bufferOffset = 0;
-            SizeT bufferTransformIndex = 0;
+            UInt32 bufferTransformIndex = 0;
             for (auto& [clusterParameters, bufferPtrs] : sortedVertices)
             {
                 for (const auto& [bufferSid, bufferVerticesPtr] : bufferPtrs)

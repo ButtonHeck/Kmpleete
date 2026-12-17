@@ -12,7 +12,8 @@ namespace Kmpleete
 {
     namespace Graphics
     {
-        static constexpr SizeT MaxDynamicBuffersRenderCount = 64;
+        static constexpr auto MaxDynamicBuffersRenderCount = 64;
+        static constexpr auto InvalidBufferTransformIndex = MaxDynamicBuffersRenderCount;
 
 
         //! Enumeration of possible render data state, if render data is in Valid state it does not
@@ -75,7 +76,7 @@ namespace Kmpleete
         {
             StaticTextRenderData renderData;
             Array<Math::Mat4, MaxDynamicBuffersRenderCount> transforms;
-            HashMap<StringID, SizeT> bufferTransformIndices;
+            HashMap<StringID, UInt32> bufferTransformIndices;
 
             void SetTransformsToDefault()
             {
