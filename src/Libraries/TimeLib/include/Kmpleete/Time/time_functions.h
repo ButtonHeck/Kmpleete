@@ -9,6 +9,8 @@ namespace Kmpleete
     //! Utility functions related with the time
     namespace Time
     {
-        KMP_NODISCARD KMP_API String GetCurrentTimeString(const char* format = "%Y-%m-%d %T");
+        static constexpr auto DefaultFormat = "%Y-%m-%d %T";
+
+        KMP_NODISCARD KMP_API String GetCurrentTimeString(const char* format = DefaultFormat, bool printMsec = false);
     }
 }
