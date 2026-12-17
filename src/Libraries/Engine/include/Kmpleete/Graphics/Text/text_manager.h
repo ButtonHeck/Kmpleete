@@ -33,8 +33,8 @@ namespace Kmpleete
             void SetScale(float scale);
 
             void Update(bool forced = false);
-            bool UpdateStaticRenderData(bool forced);
-            bool UpdateDynamicRenderData(bool forced);
+            bool UpdateStaticRenderData(bool forced = false);
+            bool UpdateDynamicRenderData(bool forced = false);
 
             KMP_NODISCARD BufferLayout GetTextBufferLayout(UInt32 baseLocation = 0) const noexcept;
             KMP_NODISCARD const StaticTextRenderData& GetStaticTextRenderData() const noexcept;

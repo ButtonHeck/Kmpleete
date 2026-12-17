@@ -60,7 +60,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        bool TextManager::UpdateStaticRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        bool TextManager::UpdateStaticRenderData(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (_staticRenderData._validity == RenderDataValidity::Valid && not forced)
             {
@@ -83,7 +83,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        bool TextManager::UpdateDynamicRenderData(bool forced) KMP_PROFILING(ProfileLevelImportantVerbose)
+        bool TextManager::UpdateDynamicRenderData(bool forced /*= false*/) KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             if (_dynamicRenderData.renderData._validity == RenderDataValidity::Valid && not forced)
             {
@@ -235,7 +235,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.coordinate.viewportCoordinate == coordinate)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.coordinate.viewportCoordinate = coordinate;
@@ -255,7 +254,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.coordinate.anchor == lineAnchor)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.coordinate.anchor = lineAnchor;
@@ -275,7 +273,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.viewportSid == viewportSid)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.viewportSid = viewportSid;
@@ -295,7 +292,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.color == color)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.color = color;
@@ -315,7 +311,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.clusterParameters.fontSid == fontSid)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.clusterParameters.fontSid = fontSid;
@@ -335,7 +330,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.clusterParameters.layerTag == layerTag)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.clusterParameters.layerTag = layerTag;
@@ -361,7 +355,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.pixelSize == pixelSize)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.pixelSize = pixelSize;
@@ -387,7 +380,6 @@ namespace Kmpleete
             auto& textLocalizedParameters = std::get<TextBufferLocalizationSource>(bufferIter->second.parameters.textSourceParameters);
             if (textLocalizedParameters.count.has_value() && textLocalizedParameters.count.value() == count)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             textLocalizedParameters.count = count;
@@ -413,7 +405,6 @@ namespace Kmpleete
             auto& bufferText = std::get<String>(bufferIter->second.parameters.textSourceParameters);
             if (bufferText == text)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferText = text;
@@ -433,7 +424,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.constraints.normalizedWidthConstraint == widthConstraint)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.constraints.normalizedWidthConstraint = widthConstraint;
@@ -453,7 +443,6 @@ namespace Kmpleete
 
             if (bufferIter->second.parameters.constraints.maxLineCount == maxLines)
             {
-                KMP_LOG_INFO("parameter has not changed");
                 return;
             }
             bufferIter->second.parameters.constraints.maxLineCount = maxLines;
