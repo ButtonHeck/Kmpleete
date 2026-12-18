@@ -19,7 +19,7 @@ namespace Kmpleete
 {
     namespace Graphics
     {
-        static constexpr Int32 DefaultTextBufferLayerTag = 0;
+        static constexpr StringID DefaultTextBufferLayerTag = 0ULL;
 
 
         //! Helper struct to keep current uniform state for both text manager and its buffer entries
@@ -57,7 +57,7 @@ namespace Kmpleete
         struct TextBufferClusterParameters
         {
             StringID fontSid;
-            Int32 layerTag = DefaultTextBufferLayerTag;
+            StringID layerTag = DefaultTextBufferLayerTag;
 
             KMP_NODISCARD inline bool operator<(const TextBufferClusterParameters& other) const noexcept
             {

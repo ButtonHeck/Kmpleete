@@ -78,8 +78,6 @@ namespace Kmpleete
 
     static constexpr auto TextLayerTagFirst = 0;
     static constexpr auto TextLayerTagSecond = 1;
-    static constexpr auto DynamicText1Tag = 0;
-    static constexpr auto DynamicText2Tag = 1;
 
     static auto drawLayer1 = true;
     static auto drawLayer2 = true;
@@ -401,7 +399,7 @@ namespace Kmpleete
 
         renderer.BindGraphicsPipeline(PipelineDynamic_SID);
         renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBufferDynamic_SID)->GetVkBuffer() }, { 0 });
-        if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, DynamicText1Tag }))
+        if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, "text1_dynamic"_sid }))
         {
             const auto dynamicTransformIndex = _textManager.GetBufferTransformIndex("text1_dynamic"_sid);
             renderer.BindDescriptorSets(PipelineLayoutDynamic_SID, 0, { 
@@ -409,10 +407,10 @@ namespace Kmpleete
                 descriptorSetManager.GetDescriptorSet(TransformsDS_SID, 0, "per frame"_true)
             });
             renderer.PushConstants(PipelineLayoutDynamic_SID, VK_ShaderStage_Vertex, 0, sizeof(UInt32), &dynamicTransformIndex);
-            const auto& clusterRangeData = textDynamicRenderData.renderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, DynamicText1Tag });
+            const auto& clusterRangeData = textDynamicRenderData.renderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, "text1_dynamic"_sid });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
-        if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, DynamicText2Tag }))
+        if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, "text2_dynamic"_sid }))
         {
             const auto dynamicTransformIndex = _textManager.GetBufferTransformIndex("text2_dynamic"_sid);
             renderer.BindDescriptorSets(PipelineLayoutDynamic_SID, 0, {
@@ -420,7 +418,7 @@ namespace Kmpleete
                 descriptorSetManager.GetDescriptorSet(TransformsDS_SID, 0, "per frame"_true)
                 });
             renderer.PushConstants(PipelineLayoutDynamic_SID, VK_ShaderStage_Vertex, 0, sizeof(UInt32), &dynamicTransformIndex);
-            const auto& clusterRangeData = textDynamicRenderData.renderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, DynamicText2Tag });
+            const auto& clusterRangeData = textDynamicRenderData.renderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, "text2_dynamic"_sid });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
 
@@ -926,12 +924,12 @@ namespace Kmpleete
 
         const auto currentTime = Time::GetCurrentTimeString(Time::DefaultFormat, "print msec"_true);
         _textManager.AddBuffer("text1_dynamic"_sid,
-            { Graphics::TextBufferUsage::Dynamic, { Assets::FontAssetManager::DefaultFontSID, DynamicText1Tag },
+            { Graphics::TextBufferUsage::Dynamic, { Assets::FontAssetManager::DefaultFontSID },
               currentTime,
               48.0f, {{ -0.2f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
         );
         _textManager.AddBuffer("text2_dynamic"_sid,
-            { Graphics::TextBufferUsage::Dynamic, { Assets::FontAssetManager::DefaultFontSID, DynamicText2Tag },
+            { Graphics::TextBufferUsage::Dynamic, { Assets::FontAssetManager::DefaultFontSID },
               "rotating text",
               30, {{ -0.2f, 0.5f, Math::ViewportCoordinate::Mode::NDC }} }
         );

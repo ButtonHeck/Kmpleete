@@ -52,7 +52,7 @@ namespace Kmpleete
             void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);
             void SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color);
             void SetBufferFont(const StringID& bufferSid, const StringID& fontSid);
-            void SetBufferLayerTag(const StringID& bufferSid, Int32 layerTag);
+            void SetBufferLayerTag(const StringID& bufferSid, const StringID& layerTag);
             void SetBufferPixelSize(const StringID& bufferSid, float pixelSize);
             void SetBufferLocalizedTextCount(const StringID& bufferSid, int count);
             void SetBufferText(const StringID& bufferSid, const String& text);

@@ -143,6 +143,11 @@ namespace Kmpleete
             const auto* font = &fontAsset->GetFont();
             KMP_ASSERT(font);
 
+            if (storeParameters.usage == TextBufferUsage::Dynamic)
+            {
+                storeParameters.clusterParameters.layerTag = bufferSid;
+            }
+
             const auto viewportIter = _viewports.find(storeParameters.viewportSid);
             if (viewportIter == _viewports.cend())
             {
@@ -332,11 +337,17 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void TextManager::SetBufferLayerTag(const StringID& bufferSid, Int32 layerTag) KMP_PROFILING(ProfileLevelMinor)
+        void TextManager::SetBufferLayerTag(const StringID& bufferSid, const StringID& layerTag) KMP_PROFILING(ProfileLevelMinor)
         {
             const auto& bufferIter = _buffers.find(bufferSid);
             if (bufferIter == _buffers.cend())
             {
+                return;
+            }
+
+            if (bufferIter->second.parameters.usage == TextBufferUsage::Dynamic)
+            {
+                KMP_LOG_WARN("settings layer tag to dynamic buffer is prohibited");
                 return;
             }
 
