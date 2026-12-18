@@ -41,6 +41,7 @@ namespace Kmpleete
             KMP_NODISCARD const DynamicTextRenderData& GetDynamicTextRenderData() const noexcept;
 
             SizeT AddBuffer(const StringID& bufferSid, const TextBufferParameters& parameters, Optional<bool> setRender = true, bool replace = false);
+            Nullable<const TextBuffer*> GetBuffer(const StringID& bufferSid) const noexcept;
             bool RemoveBuffer(const StringID& bufferSid);
 
             void SetBufferRender(const StringID& bufferSid, bool render);

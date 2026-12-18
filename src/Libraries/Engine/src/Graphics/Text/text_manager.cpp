@@ -178,6 +178,18 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
+        Nullable<const TextBuffer*> TextManager::GetBuffer(const StringID& bufferSid) const noexcept
+        {
+            const auto& bufferIter = _buffers.find(bufferSid);
+            if (bufferIter != _buffers.cend())
+            {
+                return &bufferIter->second;
+            }
+
+            return nullptr;
+        }
+        //--------------------------------------------------------------------------
+
         bool TextManager::RemoveBuffer(const StringID& bufferSid) KMP_PROFILING(ProfileLevelImportant)
         {
             SetBufferRender(bufferSid, false);
