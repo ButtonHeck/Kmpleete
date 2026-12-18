@@ -281,13 +281,12 @@ namespace Kmpleete
             //   PixelsToNDC * Translate(centerPx) * Rotate(angle) * Translate(-centerPx) * NDCToPixels
             // i.e. vertices are converted from NDC to pixels, rotated around the text center in
             // pixel space (no aspect-ratio induced shear) and converted back to NDC.
-            const auto& viewport = _graphicsBackend.GetViewport();
-            const auto& metrics = _textManager.GetDynamicTextRenderData().renderData.metrics;
-            const auto metricsIter = metrics.find("text2_dynamic"_sid);
-            if (metricsIter != metrics.cend() && viewport.size.x > 0.0f && viewport.size.y > 0.0f)
+            const auto& viewport = _graphicsBackend.GetViewport(rotatingTextBuffer->parameters.viewportSid);
+            const auto& metrics = rotatingTextBuffer->buffer.metrics;
+            if (viewport.size.x > 0.0f && viewport.size.y > 0.0f)
             {
                 // The metrics bounding box is expressed in absolute (pixel) coordinates
-                const auto boundingBoxCenterPx = metricsIter->second.boundingBox.GetCenter();
+                const auto boundingBoxCenterPx = metrics.boundingBox.GetCenter();
 
                 // NDC [-1, 1] -> pixels [0, size]:  px = (ndc + 1) * size / 2
                 const auto ndcToPixels = glm::scale(Math::IdentityMatrix, Math::Vec3F{ viewport.size.x * 0.5f, viewport.size.y * 0.5f, 1.0f })
@@ -304,11 +303,7 @@ namespace Kmpleete
                 _textManager.SetBufferTransform("text2_dynamic"_sid, rotatingTextTransform);
             }
         }
-        ++degree;
-        if (degree >= 360)
-        {
-            degree %= 360;
-        }
+        ++degree %= 360;
 
         _textManager.UpdateDynamicRenderData(false);
     }
@@ -496,6 +491,8 @@ namespace Kmpleete
         static int text10size = 36;
         static auto text11 = true;
         static int text11size = 36;
+        static auto text1dynamic = true;
+        static auto text2dynamic = true;
 
         if (ImGui::Checkbox("Text 1", &text1))
         {
@@ -700,6 +697,16 @@ namespace Kmpleete
             {
                 _textManager.SetBufferPixelSize("text11"_sid, float(text11size));
             }
+        }
+        ImGui::Separator();
+        if (ImGui::Checkbox("Text 1 dynamic", &text1dynamic))
+        {
+            _textManager.SetBufferRender("text1_dynamic"_sid, text1dynamic);
+        }
+        ImGui::Separator();
+        if (ImGui::Checkbox("Text 2 dynamic", &text2dynamic))
+        {
+            _textManager.SetBufferRender("text2_dynamic"_sid, text2dynamic);
         }
 
         if (drawBBoxes)
