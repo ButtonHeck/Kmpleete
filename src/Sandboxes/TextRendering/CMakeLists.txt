@@ -16,6 +16,7 @@ set(TextRendering_SOURCES
 set(TextRendering_SHADERS
     ${KmpleeteSandboxResourcesFolder}/text_rendering.vert
     ${KmpleeteSandboxResourcesFolder}/text_rendering.frag
+    ${KmpleeteSandboxResourcesFolder}/text_rendering_dynamic.vert
 )
 source_group("Shaders" FILES ${TextRendering_SHADERS})
 

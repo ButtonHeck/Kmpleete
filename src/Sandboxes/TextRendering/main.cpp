@@ -29,9 +29,10 @@ namespace Kmpleete
 
                 vulkanParameters.descriptorPoolSizes = {
                     { VKBits::VK_DescriptorType_SampledImage, 2 },
-                    { VKBits::VK_DescriptorType_Sampler, 1 }
+                    { VKBits::VK_DescriptorType_Sampler, 1 },
+                    { VKBits::VK_DescriptorType_UniformBuffer, 1 }
                 };
-                vulkanParameters.maxDescriptorSets = 2 * NumConcurrentFrames;
+                vulkanParameters.maxDescriptorSets = 3 * NumConcurrentFrames;
             }
         }
         //--------------------------------------------------------------------------

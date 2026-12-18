@@ -41,6 +41,7 @@ namespace Kmpleete
                                    Assets::AssetsManager& assetsManager, Localization::LocalizationManager& localizationManager, Graphics::TextManager& textManager);
         ~TextRenderingFrameListener() = default;
 
+        void Update(float frameTimestep, bool applicationIsIconified) override;
         void Render() override;
 
     private:
@@ -59,6 +60,7 @@ namespace Kmpleete
         void _FillDictionary();
 
         void _UpdateTextBuffer(bool create);
+        void _CreateDynamicTextBuffer();
         void _GenerateTextVertices();
 
     private:

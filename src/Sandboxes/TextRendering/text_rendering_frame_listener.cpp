@@ -34,25 +34,32 @@
 #include "Kmpleete/Assets/assets_manager.h"
 #include "Kmpleete/Assets/font_asset_manager.h"
 #include "Kmpleete/Assets/font_asset.h"
+#include "Kmpleete/Time/time_functions.h"
 #include "Kmpleete/Log/log.h"
 
 
 namespace Kmpleete
 {
     static constexpr auto FontDSLayout_SID = "FontAtlasLayout_DS"_sid;
+    static constexpr auto TransformsDSLayout_SID = "TransformsLayout_DS"_sid;
     static constexpr auto FontDS_SID = "FontAtlas_Set"_sid;
     static constexpr auto Font2DS_SID = "FontAtlas2_Set"_sid;
+    static constexpr auto TransformsDS_SID = "Transforms_Set"_sid;
 
     static constexpr auto PipelineLayout_SID = "PipelineLayout"_sid;
     static constexpr auto Pipeline_SID = "TextRendering_Pipeline"_sid;
+    static constexpr auto PipelineLayoutDynamic_SID = "PipelineLayoutDynamic"_sid;
+    static constexpr auto PipelineDynamic_SID = "TextRendering_PipelineDynamic"_sid;
 
     static constexpr auto VertexShader_SID = "TextRendering_vertex"_sid;
+    static constexpr auto VertexShaderDynamic_SID = "TextRenderingDynamic_vertex"_sid;
     static constexpr auto FragmentShader_SID = "TextRendering_fragment"_sid;
 
     static constexpr auto TextureFontAtlas_SID = "texture_font_atlas"_sid;
 
     static constexpr auto SamplerBindingIndex = 0;
     static constexpr auto TextureBindingIndex = 1;
+    static constexpr auto TransformsBindingIndex = 0;
 
     static constexpr auto VertexBufferBinding = 0;
 
@@ -64,12 +71,15 @@ namespace Kmpleete
     static constexpr auto MS_DepthStencilAttachment = "depth_attachment_ms"_sid;
 
     static constexpr auto VertexBuffer_SID = "vertex_buffer"_sid;
-    static constexpr auto UniformBuffers_SID = "uniform_buffers"_sid;
+    static constexpr auto VertexBufferDynamic_SID = "vertex_buffer_dynamic"_sid;
+    static constexpr auto TransformsUniformBuffer_SID = "transforms_buffer"_sid;
 
     static constexpr auto TranslationDomain = ToStringID(KMP_TR_DOMAIN_TEXT_RENDERING);
 
     static constexpr auto TextLayerTagFirst = 0;
     static constexpr auto TextLayerTagSecond = 1;
+    static constexpr auto DynamicText1Tag = 0;
+    static constexpr auto DynamicText2Tag = 1;
 
     static auto drawLayer1 = true;
     static auto drawLayer2 = true;
@@ -105,6 +115,7 @@ namespace Kmpleete
 
         _GenerateTextVertices();
         _UpdateTextBuffer(true);
+        _CreateDynamicTextBuffer();
         _InitializeUniformBuffers(vulkanDevice);
         _InitializePipeline(vulkanDevice, vulkanPhysicalDevice.GetVulkanContext());
         _InitializeImGui();
@@ -118,12 +129,17 @@ namespace Kmpleete
         const auto& defaultFontAtlasTexture = defaultFontAsset.GetAtlasTexture(currentLocaleSid);
         auto& descriptorSetManager = vulkanDevice.GetDescriptorSetManager();
         const auto& samplersStorage = vulkanDevice.GetSamplersStorage();
+        auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
 
         VkDescriptorSetLayoutBinding samplerLayoutBinding{ SamplerBindingIndex, VK_DescriptorType_Sampler, 1, VK_ShaderStage_Fragment };
         VkDescriptorSetLayoutBinding textureLayoutBinding{ TextureBindingIndex, VK_DescriptorType_SampledImage, 1, VK_ShaderStage_Fragment };
+        VkDescriptorSetLayoutBinding transformsLayoutBinding{ TransformsBindingIndex, VK_DescriptorType_UniformBuffer, 1, VK_ShaderStage_Vertex };
+
         const auto fontRenderingLayout = descriptorSetManager.AddDescriptorSetLayout(FontDSLayout_SID, { samplerLayoutBinding, textureLayoutBinding });
         descriptorSetManager.AllocateDescriptorSets(fontRenderingLayout, FontDS_SID, 1, "per frame"_true);
         descriptorSetManager.AllocateDescriptorSets(fontRenderingLayout, Font2DS_SID, 1, "per frame"_true);
+        const auto transformsLayout = descriptorSetManager.AddDescriptorSetLayout(TransformsDSLayout_SID, { transformsLayoutBinding });
+        descriptorSetManager.AllocateDescriptorSets(transformsLayout, TransformsDS_SID, 1, "per frame"_true);
 
         descriptorSetManager.SetSamplerDescriptor(FontDS_SID, 0, "per frame"_true, samplersStorage.GetSampler(Graphics::SamplerDefaultLinearSid), SamplerBindingIndex);
         descriptorSetManager.SetSampledImageDescriptor(
@@ -136,6 +152,16 @@ namespace Kmpleete
             Font2DS_SID, 0, "per frame"_true,
             dynamic_cast<const Graphics::VulkanTexture&>(_assetsManager.GetFontAssetManager().GetAsset("OpenSans-Regular.ttf"_sid).GetAtlasTexture(_localizationManager.GetLocaleSID()).value().get()).GetVkImageView(), TextureBindingIndex
         );
+
+        const auto& dynamicRenderData = _textManager.GetDynamicTextRenderData();
+        const auto transformsBufferSize = sizeof(dynamicRenderData.transforms);
+        vulkanBufferManager.CreateUniformBuffer(TransformsUniformBuffer_SID, transformsBufferSize, "per frame"_true);
+        for (auto i = 0; i < Graphics::NumConcurrentFrames; i++)
+        {
+            auto transformsBuffer = vulkanBufferManager.GetBuffer(TransformsUniformBuffer_SID, i);
+            transformsBuffer->Map();
+            descriptorSetManager.SetUniformBufferDescriptor(TransformsDS_SID, 0, "per frame"_true, i, *transformsBuffer, transformsBuffer->GetSize(), 0, TransformsBindingIndex);
+        }
     }
     //--------------------------------------------------------------------------
 
@@ -147,27 +173,40 @@ namespace Kmpleete
 
         auto& pipelineManager = vulkanDevice.GetPipelineManager();
         pipelineManager.AddPipelineLayoutWithSetsSids(PipelineLayout_SID, { FontDSLayout_SID });
+        pipelineManager.AddPipelineLayoutWithSetsSids(PipelineLayoutDynamic_SID, { FontDSLayout_SID, TransformsDSLayout_SID }, { { VK_ShaderStage_Vertex, 0, sizeof(UInt32) } });
 
         auto& shaderManager = vulkanDevice.GetShaderManager();
-        const auto vertexShaderPath = Filepath(KMP_SANDBOX_RESOURCES_FOLDER).append("spv/text_rendering.vert.spv");
-        const auto fragmentShaderPath = Filepath(KMP_SANDBOX_RESOURCES_FOLDER).append("spv/text_rendering.frag.spv");
         shaderManager.AddShaderModules({
-            { VertexShader_SID, vertexShaderPath, Graphics::ShaderSourceType::BinaryFile, ShaderCompiler::ShaderType::Vertex },
-            { FragmentShader_SID, fragmentShaderPath, Graphics::ShaderSourceType::BinaryFile, ShaderCompiler::ShaderType::Fragment }
+            { VertexShader_SID, Filepath(KMP_SANDBOX_RESOURCES_FOLDER).append("spv/text_rendering.vert.spv"), Graphics::ShaderSourceType::BinaryFile, ShaderCompiler::ShaderType::Vertex },
+            { VertexShaderDynamic_SID, Filepath(KMP_SANDBOX_RESOURCES_FOLDER).append("spv/text_rendering_dynamic.vert.spv"), Graphics::ShaderSourceType::BinaryFile, ShaderCompiler::ShaderType::Vertex },
+            { FragmentShader_SID, Filepath(KMP_SANDBOX_RESOURCES_FOLDER).append("spv/text_rendering.frag.spv"), Graphics::ShaderSourceType::BinaryFile, ShaderCompiler::ShaderType::Fragment }
         });
+
+
         const auto shaderStages = shaderManager.GetShaderStageCreateInfos({
             { VertexShader_SID, VK_ShaderStage_Vertex, "main" },
             { FragmentShader_SID, VK_ShaderStage_Fragment, "main" }
         });
-
         auto pipelineParams = Graphics::VulkanGraphicsPipelineParameters();
         pipelineParams.SetRenderingDepthStencilFormats(vulkanContext.defaultDepthFormat, vulkanContext.defaultDepthFormat);
         pipelineParams.AddColorAttachmentInfo(vulkanContext.surfaceFormatLinear.format, Graphics::VKPresets::ColorBlendAttachmentState_AlphaBlending);
         pipelineParams.AddShaderStages(shaderStages);
         pipelineParams.AddVertexBufferAttributesBindings(*vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBuffer_SID), VertexBufferBinding);
         pipelineParams.AddDynamicStates({ VK_Dynamic_Viewport, VK_Dynamic_Scissor, VK_Dynamic_RasterizationSamples });
-
         pipelineManager.AddGraphicsPipeline(Pipeline_SID, PipelineLayout_SID, pipelineParams, ApplicationContext::GetApplicationDataPath() / "text_rendering_pipeline_cache.bin");
+
+
+        const auto shaderStagesDynamic = shaderManager.GetShaderStageCreateInfos({
+            { VertexShaderDynamic_SID, VK_ShaderStage_Vertex, "main" },
+            { FragmentShader_SID, VK_ShaderStage_Fragment, "main" }
+        });
+        auto pipelineParamsDynamic = Graphics::VulkanGraphicsPipelineParameters();
+        pipelineParamsDynamic.SetRenderingDepthStencilFormats(vulkanContext.defaultDepthFormat, vulkanContext.defaultDepthFormat);
+        pipelineParamsDynamic.AddColorAttachmentInfo(vulkanContext.surfaceFormatLinear.format, Graphics::VKPresets::ColorBlendAttachmentState_AlphaBlending);
+        pipelineParamsDynamic.AddShaderStages(shaderStagesDynamic);
+        pipelineParamsDynamic.AddVertexBufferAttributesBindings(*vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBufferDynamic_SID), VertexBufferBinding);
+        pipelineParamsDynamic.AddDynamicStates({ VK_Dynamic_Viewport, VK_Dynamic_Scissor, VK_Dynamic_RasterizationSamples });
+        pipelineManager.AddGraphicsPipeline(PipelineDynamic_SID, PipelineLayoutDynamic_SID, pipelineParamsDynamic, ApplicationContext::GetApplicationDataPath() / "text_rendering_dynamic_pipeline_cache.bin");
     }
     //--------------------------------------------------------------------------
 
@@ -229,6 +268,54 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
+    void TextRenderingFrameListener::Update(KMP_MB_UNUSED float frameTimestep, KMP_MB_UNUSED bool applicationIsIconified)
+    {
+        const auto currentTime = Time::GetCurrentTimeString(Time::DefaultFormat, "print msec"_true);
+        _textManager.SetBufferText("text1_dynamic"_sid, currentTime);
+
+        static int degree = 0;
+        const auto* rotatingTextBuffer = _textManager.GetBuffer("text2_dynamic"_sid);
+        if (rotatingTextBuffer)
+        {
+            // Vertex positions are stored in NDC, so a plain rotation spins the text around the NDC
+            // origin (screen center). To perform a mathematically strict rotation in screen pixels
+            // around the text's own center the transform is built as:
+            //   PixelsToNDC * Translate(centerPx) * Rotate(angle) * Translate(-centerPx) * NDCToPixels
+            // i.e. vertices are converted from NDC to pixels, rotated around the text center in
+            // pixel space (no aspect-ratio induced shear) and converted back to NDC.
+            const auto& viewport = _graphicsBackend.GetViewport();
+            const auto& metrics = _textManager.GetDynamicTextRenderData().renderData.metrics;
+            const auto metricsIter = metrics.find("text2_dynamic"_sid);
+            if (metricsIter != metrics.cend() && viewport.size.x > 0.0f && viewport.size.y > 0.0f)
+            {
+                // The metrics bounding box is expressed in absolute (pixel) coordinates
+                const auto boundingBoxCenterPx = metricsIter->second.boundingBox.GetCenter();
+
+                // NDC [-1, 1] -> pixels [0, size]:  px = (ndc + 1) * size / 2
+                const auto ndcToPixels = glm::scale(Math::IdentityMatrix, Math::Vec3F{ viewport.size.x * 0.5f, viewport.size.y * 0.5f, 1.0f })
+                    * glm::translate(Math::IdentityMatrix, Math::Vec3F{ 1.0f, 1.0f, 0.0f });
+                // pixels [0, size] -> NDC [-1, 1]:  ndc = px / size * 2 - 1
+                const auto pixelsToNdc = glm::translate(Math::IdentityMatrix, Math::Vec3F{ -1.0f, -1.0f, 0.0f })
+                    * glm::scale(Math::IdentityMatrix, Math::Vec3F{ 2.0f / viewport.size.x, 2.0f / viewport.size.y, 1.0f });
+
+                Math::Mat4 rotateAroundCenterPx = glm::translate(Math::IdentityMatrix, Math::Vec3F{ boundingBoxCenterPx, 0.0f });
+                rotateAroundCenterPx = glm::rotate(rotateAroundCenterPx, glm::radians(float(degree)), Math::UnitVectorZ);
+                rotateAroundCenterPx = glm::translate(rotateAroundCenterPx, Math::Vec3F{ -boundingBoxCenterPx, 0.0f });
+
+                const auto rotatingTextTransform = pixelsToNdc * rotateAroundCenterPx * ndcToPixels;
+                _textManager.SetBufferTransform("text2_dynamic"_sid, rotatingTextTransform);
+            }
+        }
+        ++degree;
+        if (degree >= 360)
+        {
+            degree %= 360;
+        }
+
+        _textManager.UpdateDynamicRenderData(false);
+    }
+    //--------------------------------------------------------------------------
+
     void TextRenderingFrameListener::Render()
     {
         _RenderTexts();
@@ -241,17 +328,26 @@ namespace Kmpleete
         const auto& vulkanGraphicsBackend = dynamic_cast<const Graphics::VulkanGraphicsBackend&>(_graphicsBackend);
         const auto& vulkanDevice = vulkanGraphicsBackend.GetLogicalDevice();
         const auto& vulkanTextureAttachmentManager = vulkanDevice.GetTextureAttachmentManager();
+        const auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
         const auto& renderer = vulkanDevice.GetRenderer();
         const auto drawArea = VkRect2D{ VkOffset2D{.x = 0, .y = 0 }, vulkanDevice.GetCurrentExtent() };
         const auto viewport = Graphics::VKUtils::CreateViewport(_graphicsBackend.GetViewport());
         const auto& descriptorSetManager = vulkanDevice.GetDescriptorSetManager();
         const auto& textRenderData = _textManager.GetStaticTextRenderData();
+        const auto& textDynamicRenderData = _textManager.GetDynamicTextRenderData();
+        const auto currentBufferIndex = vulkanGraphicsBackend.GetCurrentBufferIndex();
 
-        renderer.SetViewport(viewport);
-        renderer.SetScissor(drawArea);
-        renderer.SetRasterizationSamples(vulkanDevice.GetMultisampling());
-        renderer.BindGraphicsPipeline(Pipeline_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBuffer_SID)->GetVkBuffer() }, { 0 });
+        vulkanBufferManager.GetVertexBuffer(VertexBufferDynamic_SID)->CopyToMappedMemory(
+            0, 
+            (void*)textDynamicRenderData.renderData.vertices.data(), 
+            textDynamicRenderData.renderData.vertices.size() * sizeof(Graphics::GlyphVertex)
+        );
+        vulkanBufferManager.GetBuffer(TransformsUniformBuffer_SID, currentBufferIndex)->CopyToMappedMemory(
+            0,
+            (void*)textDynamicRenderData.transforms.data(),
+            sizeof(textDynamicRenderData.transforms)
+        );
+
 
         auto colorImageBarrierParameters = Graphics::VKPresets::MemoryBarrierParameters_ColorAttachment_PrepareWriting;
         renderer.InsertImageMemoryBarrier(vulkanTextureAttachmentManager.GetTextureAttachment(MS_ColorAttachment), colorImageBarrierParameters);
@@ -271,7 +367,13 @@ namespace Kmpleete
         );
 
         renderer.BeginRendering(drawArea, { colorAttachmentInfo }, depthStencilAttachmentInfo);
+        renderer.SetViewport(viewport);
+        renderer.SetScissor(drawArea);
+        renderer.SetRasterizationSamples(vulkanDevice.GetMultisampling());
 
+
+        renderer.BindGraphicsPipeline(Pipeline_SID);
+        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBuffer_SID)->GetVkBuffer() }, { 0 });
         if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }) && (drawFontDefault || drawLayer1))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true) });
@@ -294,6 +396,31 @@ namespace Kmpleete
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(Font2DS_SID, 0, "per frame"_true) });
             const auto& clusterRangeData = textRenderData.clustersRanges.at({ "OpenSans-Regular.ttf"_sid, TextLayerTagSecond });
+            renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
+        }
+
+        renderer.BindGraphicsPipeline(PipelineDynamic_SID);
+        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBufferDynamic_SID)->GetVkBuffer() }, { 0 });
+        if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, DynamicText1Tag }))
+        {
+            const auto dynamicTransformIndex = _textManager.GetBufferTransformIndex("text1_dynamic"_sid);
+            renderer.BindDescriptorSets(PipelineLayoutDynamic_SID, 0, { 
+                descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true), 
+                descriptorSetManager.GetDescriptorSet(TransformsDS_SID, 0, "per frame"_true)
+            });
+            renderer.PushConstants(PipelineLayoutDynamic_SID, VK_ShaderStage_Vertex, 0, sizeof(UInt32), &dynamicTransformIndex);
+            const auto& clusterRangeData = textDynamicRenderData.renderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, DynamicText1Tag });
+            renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
+        }
+        if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, DynamicText2Tag }))
+        {
+            const auto dynamicTransformIndex = _textManager.GetBufferTransformIndex("text2_dynamic"_sid);
+            renderer.BindDescriptorSets(PipelineLayoutDynamic_SID, 0, {
+                descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true),
+                descriptorSetManager.GetDescriptorSet(TransformsDS_SID, 0, "per frame"_true)
+                });
+            renderer.PushConstants(PipelineLayoutDynamic_SID, VK_ShaderStage_Vertex, 0, sizeof(UInt32), &dynamicTransformIndex);
+            const auto& clusterRangeData = textDynamicRenderData.renderData.clustersRanges.at({ Assets::FontAssetManager::DefaultFontSID, DynamicText2Tag });
             renderer.Draw(clusterRangeData.vertexCount, 1, clusterRangeData.vertexOffset, 0);
         }
 
@@ -722,6 +849,21 @@ namespace Kmpleete
     }
     //--------------------------------------------------------------------------
 
+    void TextRenderingFrameListener::_CreateDynamicTextBuffer()
+    {
+        auto& vulkanDevice = dynamic_cast<Graphics::VulkanLogicalDevice&>(_graphicsBackend.GetLogicalDevice());
+        auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
+        const auto& dynamicTextRenderData = _textManager.GetDynamicTextRenderData();
+
+        vulkanBufferManager.CreateVertexBuffer(VertexBufferDynamic_SID, 
+            { 0, VK_Memory_HostVisible | VK_Memory_HostCoherent, dynamicTextRenderData.renderData.vertices.size() * sizeof(Graphics::GlyphVertex) },
+            { _textManager.GetTextBufferLayout(VertexPositionAttributeIndex) }
+        );
+        auto dynamicVertexBuffer = vulkanBufferManager.GetVertexBuffer(VertexBufferDynamic_SID);
+        dynamicVertexBuffer->Map();
+    }
+    //--------------------------------------------------------------------------
+
     void TextRenderingFrameListener::_GenerateTextVertices()
     {
         _textManager.AddBuffer("text1"_sid, 
@@ -780,6 +922,18 @@ namespace Kmpleete
               "Text_with_long_first_word, but still it should be wrapped correctly",
               36.0f, {{ -0.3f, -0.5f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::AscendLine },
               Graphics::Colors::Black_8I, Graphics::TextBufferConstraints{ 0.3f, Graphics::TextWrapping::ByWord, 3 } }
+        );
+
+        const auto currentTime = Time::GetCurrentTimeString(Time::DefaultFormat, "print msec"_true);
+        _textManager.AddBuffer("text1_dynamic"_sid,
+            { Graphics::TextBufferUsage::Dynamic, { Assets::FontAssetManager::DefaultFontSID, DynamicText1Tag },
+              currentTime,
+              48.0f, {{ -0.2f, 1.0f, Math::ViewportCoordinate::Mode::NDC }, Graphics::CoordinateLineAnchor::DescendLine } }
+        );
+        _textManager.AddBuffer("text2_dynamic"_sid,
+            { Graphics::TextBufferUsage::Dynamic, { Assets::FontAssetManager::DefaultFontSID, DynamicText2Tag },
+              "rotating text",
+              30, {{ -0.2f, 0.5f, Math::ViewportCoordinate::Mode::NDC }} }
         );
 
         _textManager.Update("forced"_true);
