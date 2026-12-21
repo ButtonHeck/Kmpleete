@@ -90,11 +90,6 @@ namespace Kmpleete
             {
                 SetTransformsToDefault();
             }
-
-        private:
-            friend class TextManager;
-
-            RenderDataValidity _validity = RenderDataValidity::Valid;
         };
         //--------------------------------------------------------------------------
 

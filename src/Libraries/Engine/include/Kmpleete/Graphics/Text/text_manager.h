@@ -62,8 +62,8 @@ namespace Kmpleete
 
             void SetBufferViewportCoordinate(const StringID& bufferSid, const Math::ViewportCoordinate& coordinate);
             void SetBufferViewportCoordinateLineAnchor(const StringID& bufferSid, const CoordinateLineAnchor& lineAnchor);
-            void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);
             void SetBufferColor(const StringID& bufferSid, const Colors::Color_8I& color);
+            void SetBufferViewport(const StringID& bufferSid, const StringID& viewportSid);
             void SetBufferFont(const StringID& bufferSid, const StringID& fontSid);
             void SetBufferLayerTag(const StringID& bufferSid, const StringID& layerTag);
             void SetBufferPixelSize(const StringID& bufferSid, float pixelSize);
@@ -79,8 +79,8 @@ namespace Kmpleete
         private:
             using GlyphVerticesBufferPtr = Vector<GlyphVertex>*;
 
-            KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters);
-            KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferLocalizationSource& parameters);
+            KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferParameters& parameters) const;
+            KMP_NODISCARD const Localization::TranslationStr& _FindText(const TextBufferLocalizationSource& parameters) const;
 
             KMP_NODISCARD SizeT _TryAddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
             SizeT _AddTextBuffer(const StringID& bufferSid, const String& text, Nullable<const Font*> font, const Math::Rect2F& viewport, const TextBufferParameters& parameters);
