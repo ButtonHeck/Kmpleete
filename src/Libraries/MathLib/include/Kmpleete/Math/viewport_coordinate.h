@@ -9,7 +9,12 @@ namespace Kmpleete
 {
     namespace Math
     {
-        //! TODO: comments
+        //! Coordinate of a point within a viewport that can be expressed either in absolute
+        //! pixels (Mode::Absolute) or in normalized device coordinates (Mode::NDC), ranging
+        //! from ViewportCoordinate::MinNDC to ViewportCoordinate::MaxNDC. Provides conversion
+        //! between the two representations: ToAbsolute maps the coordinate into pixel space
+        //! using the destination viewport size, while ToNDC maps it back using the source one.
+        //! @see geometry.h
         class KMP_API ViewportCoordinate
         {
         public:

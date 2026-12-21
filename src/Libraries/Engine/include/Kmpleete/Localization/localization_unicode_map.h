@@ -9,7 +9,13 @@ namespace Kmpleete
 {
     namespace Localization
     {
-        //TODO: comments
+        //! Mapping of locales to the sets of Unicode codepoints required to render text in
+        //! them, used to build the corresponding font atlases. Initialize must be called once
+        //! at startup to populate the per-locale codepoint ranges (the basic Latin table for
+        //! the English locale, extended with the Cyrillic range for the Russian one);
+        //! GetCodepointVector then returns the codepoints for the requested locale, or an
+        //! empty vector if the locale is unknown.
+        //! @see localization_base.h
         class KMP_API UnicodeMap
         {
             KMP_DISABLE_COPY_MOVE(UnicodeMap)

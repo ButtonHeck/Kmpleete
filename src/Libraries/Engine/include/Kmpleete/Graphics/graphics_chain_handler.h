@@ -11,7 +11,13 @@ namespace Kmpleete
 {
     namespace Graphics
     {
-        //TODO: comments
+        //! Owner and driver of the graphics chain units, keeping them in a StringID-keyed
+        //! registry. Units register themselves on construction via AddHandler (duplicate SIDs
+        //! are rejected); the handler then drives the frame lifecycle by dispatching
+        //! HandleStartFrame and HandleEndFrame to the unit with the matching SID. SIDs of the
+        //! standard units are exposed as LogicalDeviceUnitSID, SwapchainUnitSID and
+        //! RendererUnitSID.
+        //! @see graphics_chain_unit.h
         class KMP_API GraphicsChainHandler
         {
             KMP_DISABLE_COPY_MOVE(GraphicsChainHandler)
