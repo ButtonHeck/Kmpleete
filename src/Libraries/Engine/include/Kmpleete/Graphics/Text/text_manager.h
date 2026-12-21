@@ -20,7 +20,20 @@ namespace Kmpleete
 {
     namespace Graphics
     {
-        //! TODO: comments
+        //! Manager of text buffers and text render data, responsible for creating/removing text buffers
+        //! (stored by StringID) and generating vertex data for rendering them. Rendering is split into
+        //! static and dynamic render data - the former is intended to be placed into the GPU-local memory,
+        //! while the latter relies on GPU-memory mapping capabilities. Vertices are clustered by font and
+        //! layer tag in order to minimize pipeline state changes during rendering.
+        //! Text content of a buffer may either be set directly or fetched from the LocalizationManager
+        //! using the buffer localization source parameters; each time a locale change occurs, this manager
+        //! marks its render data as invalid so that it will be regenerated on the next update.
+        //! On a successful update a corresponding TextStaticRenderDataChangeEvent or
+        //! TextDynamicRenderDataChangeEvent is emitted.
+        //! @see text_buffer.h
+        //! @see text_render_data.h
+        //! @see Localization::LocalizationManager
+        //! @see Assets::FontAssetManager
         class KMP_API TextManager
         {
             KMP_DISABLE_COPY_MOVE(TextManager)
