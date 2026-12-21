@@ -199,11 +199,7 @@ namespace Kmpleete
         renderer.SetScissor(drawArea);
         renderer.SetRasterizationSamples(vulkanDevice.GetMultisampling());
         renderer.BindGraphicsPipeline(Pipeline_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, {
-            vulkanBufferManager.GetVertexBuffer(VertexBuffer_SID)->GetVkBuffer(),
-            vulkanBufferManager.GetVertexBuffer(VertexBufferPosInstanced_SID)->GetVkBuffer(),
-            vulkanBufferManager.GetVertexBuffer(VertexBufferColorsInstanced_SID)->GetVkBuffer() 
-        }, { 0, 0, 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBuffer_SID, VertexBufferPosInstanced_SID, VertexBufferColorsInstanced_SID }, { 0, 0, 0 });
         renderer.BindIndexBuffer(*vulkanBufferManager.GetBuffer(IndexBuffer_SID));
 
         auto colorImageBarrierParameters = Graphics::VKPresets::MemoryBarrierParameters_ColorAttachment_PrepareWriting;
@@ -229,7 +225,7 @@ namespace Kmpleete
         depthStencilAttachmentInfo.loadOp = VK_AttachmentLoad_Load;
 
         renderer.BeginRendering(drawArea, { colorAttachmentInfo }, depthStencilAttachmentInfo);
-        renderer.BindVertexBuffers(InstancePositionBufferBinding, { vulkanBufferManager.GetVertexBuffer(VertexBufferPosInstanced_SID)->GetVkBuffer() }, { sizeof(Vertex) * NumInstancesInRow });
+        renderer.BindVertexBuffers(InstancePositionBufferBinding, { VertexBufferPosInstanced_SID }, { sizeof(Vertex) * NumInstancesInRow });
         renderer.DrawIndexed(3, NumInstancesInRow, 0, 0, 0);
         renderer.EndRendering();
     }

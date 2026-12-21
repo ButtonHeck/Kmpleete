@@ -522,7 +522,7 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        bool VulkanRenderer::BindVertexBuffers(UInt32 firstBinding, const Vector<VkBuffer>& vertexBuffers, const Vector<VkDeviceSize>& offsets) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        bool VulkanRenderer::BindVertexVkBuffers(UInt32 firstBinding, const Vector<VkBuffer>& vertexBuffers, const Vector<VkDeviceSize>& offsets) const KMP_PROFILING(ProfileLevelImportantVerbose)
         {
             KMP_ASSERT(_currentCommandBuffer);
 
@@ -537,7 +537,20 @@ namespace Kmpleete
         }}
         //--------------------------------------------------------------------------
 
-        void VulkanRenderer::BindVertexBuffers2(UInt32 firstBinding, const Vector<VkBuffer>& buffers, const Vector<VkDeviceSize>& offsets, const Vector<VkDeviceSize>& sizes, const Vector<VkDeviceSize>& strides) const KMP_PROFILING(ProfileLevelMinor)
+        bool VulkanRenderer::BindVertexBuffers(UInt32 firstBinding, const Vector<StringID>& vertexBuffersSids, const Vector<VkDeviceSize>& offsets) const KMP_PROFILING(ProfileLevelImportantVerbose)
+        {
+            Vector<VkBuffer> vertexBuffers;
+            vertexBuffers.reserve(vertexBuffersSids.size());
+            for (const auto& vertexBufferSid : vertexBuffersSids)
+            {
+                vertexBuffers.push_back(_bufferManager.GetVertexBuffer(vertexBufferSid)->GetVkBuffer());
+            }
+
+            return BindVertexVkBuffers(firstBinding, vertexBuffers, offsets);
+        }}
+        //--------------------------------------------------------------------------
+
+        bool VulkanRenderer::BindVertexVkBuffers2(UInt32 firstBinding, const Vector<VkBuffer>& buffers, const Vector<VkDeviceSize>& offsets, const Vector<VkDeviceSize>& sizes, const Vector<VkDeviceSize>& strides) const KMP_PROFILING(ProfileLevelMinor)
         {
             KMP_ASSERT(_currentCommandBuffer);
 
@@ -547,10 +560,24 @@ namespace Kmpleete
                 buffers.empty())
             {
                 KMP_LOG_ERROR("vertex buffers size doesn't match size of the offsets/sizes/strides or vertex buffers are empty");
-                return;
+                return false;
             }
 
             vkCmdBindVertexBuffers2(_currentCommandBuffer, firstBinding, UInt32(buffers.size()), buffers.data(), offsets.data(), sizes.data(), strides.data());
+            return true;
+        }}
+        //--------------------------------------------------------------------------
+
+        bool VulkanRenderer::BindVertexBuffers2(UInt32 firstBinding, const Vector<StringID>& vertexBuffersSids, const Vector<VkDeviceSize>& offsets, const Vector<VkDeviceSize>& sizes, const Vector<VkDeviceSize>& strides) const KMP_PROFILING(ProfileLevelMinor)
+        {
+            Vector<VkBuffer> vertexBuffers;
+            vertexBuffers.reserve(vertexBuffersSids.size());
+            for (const auto& vertexBufferSid : vertexBuffersSids)
+            {
+                vertexBuffers.push_back(_bufferManager.GetVertexBuffer(vertexBufferSid)->GetVkBuffer());
+            }
+
+            return BindVertexVkBuffers2(firstBinding, vertexBuffers, offsets, sizes, strides);
         }}
         //--------------------------------------------------------------------------
 

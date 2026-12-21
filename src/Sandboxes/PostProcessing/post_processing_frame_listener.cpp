@@ -311,7 +311,7 @@ namespace Kmpleete
 
         // 1.1 Start with the offscreen pipeline rendering
         renderer.BindGraphicsPipeline(Pipeline_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBuffer_SID)->GetVkBuffer() }, { 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBuffer_SID }, { 0 });
         renderer.SetRasterizationSamples(currentMSAA);
 
         // 1.2 Prepare color attachments and insert memory barriers for writing to attachment (and use single sampled resolve texture when MSAA > 1)
@@ -342,7 +342,7 @@ namespace Kmpleete
 
         // 2.1 Bind actual screen rendering pipeline
         renderer.BindGraphicsPipeline(PipelineResolve_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBufferResolve_SID)->GetVkBuffer() }, { 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBufferResolve_SID }, { 0 });
         renderer.SetRasterizationSamples(VK_SampleCount_1); // either single sampled image or a swapchain image is used here - always sample count 1
 
         // 2.2 Prepare color attachments and insert memory barriers for reading previously written image from shader (use resolve texture when MSAA > 1)

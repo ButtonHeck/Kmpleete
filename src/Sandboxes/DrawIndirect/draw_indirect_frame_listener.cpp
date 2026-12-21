@@ -229,7 +229,7 @@ namespace Kmpleete
         renderer.SetScissor(drawArea);
         renderer.SetRasterizationSamples(vulkanDevice.GetMultisampling());
         renderer.BindGraphicsPipeline(Pipeline_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanBufferManager.GetVertexBuffer(VertexBuffer_SID)->GetVkBuffer(), vulkanBufferManager.GetVertexBuffer(VertexBufferInstanced_SID)->GetVkBuffer() }, { 0, 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBuffer_SID, VertexBufferInstanced_SID }, { 0, 0 });
         renderer.BindIndexBuffer(*vulkanBufferManager.GetBuffer(IndexBuffer_SID));
 
         auto colorImageBarrierParameters = Graphics::VKPresets::MemoryBarrierParameters_ColorAttachment_PrepareWriting;

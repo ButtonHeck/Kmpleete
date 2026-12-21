@@ -345,7 +345,7 @@ namespace Kmpleete
 
 
         renderer.BindGraphicsPipeline(Pipeline_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBuffer_SID)->GetVkBuffer() }, { 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBuffer_SID }, { 0 });
         if (textRenderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, TextLayerTagFirst }) && (drawFontDefault || drawLayer1))
         {
             renderer.BindDescriptorSets(PipelineLayout_SID, 0, { descriptorSetManager.GetDescriptorSet(FontDS_SID, 0, "per frame"_true) });
@@ -372,7 +372,7 @@ namespace Kmpleete
         }
 
         renderer.BindGraphicsPipeline(PipelineDynamic_SID);
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanDevice.GetBufferManager().GetVertexBuffer(VertexBufferDynamic_SID)->GetVkBuffer() }, { 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBufferDynamic_SID }, { 0 });
         if (textDynamicRenderData.renderData.clustersRanges.contains({ Assets::FontAssetManager::DefaultFontSID, "text1_dynamic"_sid }))
         {
             const auto dynamicTransformIndex = _textManager.GetBufferTransformIndex("text1_dynamic"_sid);

@@ -187,7 +187,6 @@ namespace Kmpleete
     {
         const auto& vulkanGraphicsBackend = dynamic_cast<const Graphics::VulkanGraphicsBackend&>(_graphicsBackend);
         const auto& vulkanDevice = vulkanGraphicsBackend.GetLogicalDevice();
-        const auto& vulkanBufferManager = vulkanDevice.GetBufferManager();
         const auto& vulkanTextureAttachmentManager = vulkanDevice.GetTextureAttachmentManager();
         const auto& renderer = vulkanDevice.GetRenderer();
         const auto drawArea = VkRect2D{ VkOffset2D{ .x = 0, .y = 0 }, vulkanDevice.GetCurrentExtent() };
@@ -215,14 +214,14 @@ namespace Kmpleete
         renderer.SetRasterizationSamples(vulkanDevice.GetMultisampling());
 
         // fixed color drawing
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanBufferManager.GetVertexBuffer(VertexBufferFixed_SID)->GetVkBuffer()}, {0});
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBufferFixed_SID }, { 0 });
         renderer.BindGraphicsPipeline(Pipeline_FixedColor_Fill_SID);
         renderer.Draw(3, 1, 0, 0);
         renderer.BindGraphicsPipeline(Pipeline_FixedColor_Line_SID);
         renderer.Draw(3, 1, 3, 0);
 
         // buffered color drawing
-        renderer.BindVertexBuffers(VertexBufferBinding, { vulkanBufferManager.GetVertexBuffer(VertexBufferBuffered_SID)->GetVkBuffer() }, { 0 });
+        renderer.BindVertexBuffers(VertexBufferBinding, { VertexBufferBuffered_SID }, { 0 });
         renderer.BindGraphicsPipeline(Pipeline_BufferedColor_Fill_SID);
         renderer.Draw(3, 1, 0, 0);
         renderer.BindGraphicsPipeline(Pipeline_BufferedColor_Line_SID);
