@@ -36,5 +36,17 @@ namespace Kmpleete
                    glm::scale(Math::IdentityMatrix, Math::Vec3F{ 2.0f / viewportSize.x, 2.0f / viewportSize.y, 1.0f });
         }
         //--------------------------------------------------------------------------
+
+        Mat4 Get2DTextRotationTransform(const Size2F& viewportSize, const Point2F& rotationPoint, float rotationDegrees)
+        {
+            Math::Mat4 rotation = glm::translate(Math::IdentityMatrix, Math::Vec3F{ rotationPoint, 0.0f });
+            rotation = glm::rotate(rotation, glm::radians(float(rotationDegrees)), UnitVectorZ);
+            rotation = glm::translate(rotation, Math::Vec3F{ -rotationPoint, 0.0f });
+
+            const auto ndcToPixels = Math::GetViewportTransformNDCToPixels(viewportSize);
+            const auto pixelsToNdc = Math::GetViewportTransformPixelsToNDC(viewportSize);
+            return pixelsToNdc * rotation * ndcToPixels;
+        }
+        //--------------------------------------------------------------------------
     }
 }

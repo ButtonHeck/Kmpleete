@@ -275,32 +275,11 @@ namespace Kmpleete
         const auto* rotatingTextBuffer = _textManager.GetBuffer("text2_dynamic"_sid);
         if (rotatingTextBuffer)
         {
-            // Vertex positions are stored in NDC, so a plain rotation spins the text around the NDC
-            // origin (screen center). To perform a mathematically strict rotation in screen pixels
-            // around the text's own center the transform is built as:
-            //   PixelsToNDC * Translate(centerPx) * Rotate(angle) * Translate(-centerPx) * NDCToPixels
-            // i.e. vertices are converted from NDC to pixels, rotated around the text center in
-            // pixel space (no aspect-ratio induced shear) and converted back to NDC.
             const auto& viewport = _graphicsBackend.GetViewport(rotatingTextBuffer->parameters.viewportSid);
             const auto& metrics = rotatingTextBuffer->buffer.metrics;
             if (viewport.size.x > 0.0f && viewport.size.y > 0.0f)
             {
-                // The metrics bounding box is expressed in absolute (pixel) coordinates
-                const auto boundingBoxCenterPx = metrics.boundingBox.GetCenter();
-
-                // NDC [-1, 1] -> pixels [0, size]:  px = (ndc + 1) * size / 2
-                const auto ndcToPixels = glm::scale(Math::IdentityMatrix, Math::Vec3F{ viewport.size.x * 0.5f, viewport.size.y * 0.5f, 1.0f })
-                    * glm::translate(Math::IdentityMatrix, Math::Vec3F{ 1.0f, 1.0f, 0.0f });
-                // pixels [0, size] -> NDC [-1, 1]:  ndc = px / size * 2 - 1
-                const auto pixelsToNdc = glm::translate(Math::IdentityMatrix, Math::Vec3F{ -1.0f, -1.0f, 0.0f })
-                    * glm::scale(Math::IdentityMatrix, Math::Vec3F{ 2.0f / viewport.size.x, 2.0f / viewport.size.y, 1.0f });
-
-                Math::Mat4 rotateAroundCenterPx = glm::translate(Math::IdentityMatrix, Math::Vec3F{ boundingBoxCenterPx, 0.0f });
-                rotateAroundCenterPx = glm::rotate(rotateAroundCenterPx, glm::radians(float(degree)), Math::UnitVectorZ);
-                rotateAroundCenterPx = glm::translate(rotateAroundCenterPx, Math::Vec3F{ -boundingBoxCenterPx, 0.0f });
-
-                const auto rotatingTextTransform = pixelsToNdc * rotateAroundCenterPx * ndcToPixels;
-                _textManager.SetBufferTransform("text2_dynamic"_sid, rotatingTextTransform);
+                _textManager.SetBufferTransform("text2_dynamic"_sid, Math::Get2DTextRotationTransform(viewport.size, metrics.boundingBox.GetCenter(), float(degree)));
             }
         }
         ++degree %= 360;

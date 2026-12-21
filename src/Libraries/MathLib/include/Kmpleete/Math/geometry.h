@@ -171,5 +171,6 @@ namespace Kmpleete
 
         KMP_NODISCARD KMP_API Mat4 GetViewportTransformNDCToPixels(const Size2F& viewportSize);
         KMP_NODISCARD KMP_API Mat4 GetViewportTransformPixelsToNDC(const Size2F& viewportSize);
+        KMP_NODISCARD KMP_API Mat4 Get2DTextRotationTransform(const Size2F& viewportSize, const Point2F& rotationPoint, float rotationDegrees);
     }
 }
