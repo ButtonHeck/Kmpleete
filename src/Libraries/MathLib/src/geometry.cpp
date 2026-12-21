@@ -21,5 +21,20 @@ namespace Kmpleete
             };
         }
         //--------------------------------------------------------------------------
+
+
+        Mat4 GetViewportTransformNDCToPixels(const Size2F& viewportSize)
+        {
+            return glm::scale(Math::IdentityMatrix, Vec3F{ viewportSize.x * 0.5f, viewportSize.y * 0.5f, 1.0f }) *
+                   glm::translate(Math::IdentityMatrix, Vec3F{ 1.0f, 1.0f, 0.0f });
+        }
+        //--------------------------------------------------------------------------
+
+        Mat4 GetViewportTransformPixelsToNDC(const Size2F& viewportSize)
+        {
+            return glm::translate(Math::IdentityMatrix, Math::Vec3F{ -1.0f, -1.0f, 0.0f }) *
+                   glm::scale(Math::IdentityMatrix, Math::Vec3F{ 2.0f / viewportSize.x, 2.0f / viewportSize.y, 1.0f });
+        }
+        //--------------------------------------------------------------------------
     }
 }

@@ -168,5 +168,8 @@ namespace Kmpleete
 
         KMP_API void MapPoint(Point2F& point, const Point2F& fromMin, const Point2F& fromMax, const Point2F& toMin, const Point2F& toMax, bool clamp = false);
         KMP_NODISCARD KMP_API Point2F MappedPoint(const Point2F& point, const Point2F& fromMin, const Point2F& fromMax, const Point2F& toMin, const Point2F& toMax, bool clamp = false);
+
+        KMP_NODISCARD KMP_API Mat4 GetViewportTransformNDCToPixels(const Size2F& viewportSize);
+        KMP_NODISCARD KMP_API Mat4 GetViewportTransformPixelsToNDC(const Size2F& viewportSize);
     }
 }
